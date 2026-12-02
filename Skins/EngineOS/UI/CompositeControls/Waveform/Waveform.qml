@@ -50,9 +50,79 @@ Control {
                 }
             }
 
+            Rectangle {
+                id: azWaveSidebar
+                x: 0; y: 0; width: 136; height: parent.height
+                color: "#161920"; border.color: "#262C36"; border.width: 1; z: 20
+                readonly property var dv: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.performanceViewController && PlanckGUI.views.performanceViewController.deckController) ? PlanckGUI.views.performanceViewController.deckController.deckViews[waveform.deckIndex - 1] : null
+                readonly property var dd: dv ? dv.deckData : null
+                readonly property var td: waveform.deckIndex === 1 ? Planck.trackDataDeck1 : (waveform.deckIndex === 2 ? Planck.trackDataDeck2 : (waveform.deckIndex === 3 ? Planck.trackDataDeck3 : Planck.trackDataDeck4))
+                readonly property var scHead: (typeof root !== "undefined" && root && root.scShadowHeadOf) ? root.scShadowHeadOf(waveform.deckIndex) : null
+                readonly property bool loaded: dd ? dd.songLoaded : false
+                readonly property string sourceLabel: {
+                    if (!loaded) return "---"
+                    const rawUrl = (td && td.url ? String(td.url) : "") + " " + (td && td.filePath ? String(td.filePath) : "") + " " + (td && td.provider ? String(td.provider) : "") + " " + (dd && dd.sourceName ? String(dd.sourceName) : "")
+                    const low = rawUrl.toLowerCase()
+                    if (low.indexOf("spotify") >= 0) return "SPOTIFY"
+                    if (low.indexOf("deezer") >= 0) return "DEEZER"
+                    if (low.indexOf("tidal") >= 0) return "TIDAL"
+                    if (low.indexOf("beatport") >= 0) return "BEATPORT"
+                    if (low.indexOf("beatsource") >= 0) return "BEATSOURCE"
+                    if (low.indexOf("soundcloud") >= 0) return "SOUNDCLOUD"
+                    if (low.indexOf("netease") >= 0) return "NETEASE"
+                    const pProv = Planck.librarianController && Planck.librarianController.streamingInterfaceController ? Planck.librarianController.streamingInterfaceController.selectedProviderName : ""
+                    if (low.indexOf("stream") >= 0 || low.indexOf("http") >= 0) return pProv ? String(pProv).toUpperCase() : "STREAM"
+                    const pDev = Planck.getProperty("/Client/Librarian/DevicesController/CurrentDeviceType")
+                    const devStr = (pDev && pDev.translator && pDev.translator.string) ? String(pDev.translator.string).toUpperCase() : ""
+                    if (devStr.indexOf("SD") >= 0) return "SD"
+                    if (devStr.indexOf("INTERNAL") >= 0 || devStr.indexOf("SSD") >= 0 || devStr.indexOf("SATA") >= 0) return "SSD"
+                    return "USB"
+                }
+                readonly property string keyLabel: !loaded ? "---" : ((scHead && scHead.keyName && scHead.keyName !== "-") ? scHead.keyName : ((td && td.key && String(td.key) !== "") ? String(td.key) : "---"))
+                readonly property string beatJumpVal: (dv && dv.beatJumpView && dv.beatJumpView.beatJumpLabel) ? dv.beatJumpView.beatJumpLabel : "16"
+                readonly property bool quantizeOn: { const pq = Planck.getProperty("/Client/Preferences/Profile/Application/Quantize"); return (pq && pq.translator) ? pq.translator.state : true }
+                ColumnLayout {
+                    anchors.fill: parent; spacing: 0
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.preferredHeight: 23
+                        color: waveform.activeDeck ? "#0078D7" : "#4A505C"
+                        Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "DECK " + waveform.deckIndex; color: waveform.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: Style.fontH3.family; font.pixelSize: 12; font.bold: true }
+                        Rectangle { anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; width: 17; height: 17; radius: 9; color: "#161920"; border.color: "#CBD5E1"; border.width: 1.2; Text { anchors.centerIn: parent; text: "+"; color: "#FFFFFF"; font.pixelSize: 12; font.bold: true } }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"
+                        Row {
+                            x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: 6
+                            Rectangle { width: 14; height: 15; radius: 2; color: "#CBD5E1"; anchors.verticalCenter: parent.verticalCenter; Text { anchors.centerIn: parent; text: (azWaveSidebar.sourceLabel === "USB" || azWaveSidebar.sourceLabel === "SD" || azWaveSidebar.sourceLabel === "SSD") ? "U" : "S"; color: "#0B0E14"; font.pixelSize: 9; font.bold: true } }
+                            Text { anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.sourceLabel; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 14; elide: Text.ElideRight; width: 102 }
+                        }
+                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"
+                        Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "KEY"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 10; font.bold: true }
+                        Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.keyLabel; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 15 }
+                        Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: "transparent"; border.color: "#8C93A0"; border.width: 1; Text { anchors.centerIn: parent; text: "▸"; color: "#CBD5E1"; font.pixelSize: 10 } }
+                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"
+                        Column { x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: -2; Text { text: "BEAT"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } Text { text: "JUMP"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } }
+                        Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.beatJumpVal; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 15 }
+                        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"
+                        Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "Q"; color: azWaveSidebar.quantizeOn ? "#FF5A1F" : "#64748B"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true }
+                        Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.quantizeOn ? "1" : "OFF"; color: azWaveSidebar.quantizeOn ? "#FF5A1F" : "#64748B"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true }
+                    }
+                }
+            }
+
             RotateableSlipWaveformLabeled {
                 id: horizontalWaveform
                 anchors.left: parent.left
+                anchors.leftMargin: 138
                 anchors.right: parent.right
                 anchors.top: horizontalOverviewLoader.visible && parent.overviewAtTopSide
                     ? horizontalOverviewLoader.bottom

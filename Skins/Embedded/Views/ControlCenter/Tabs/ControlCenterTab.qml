@@ -118,12 +118,11 @@ Item {
 								Rectangle { width: 12; height: 10; color: "#ffa500" }
 								Rectangle { width: 18; height: 10; color: "#0055e2" }
 							}
-							Row {
+							Rectangle {
 								visible: seg.waveId === "blue"
 								x: 1; y: 1
-								Rectangle { width: 12; height: 10; color: "#b8f4ff" }
-								Rectangle { width: 12; height: 10; color: "#00b8ff" }
-								Rectangle { width: 18; height: 10; color: "#0055ff" }
+								width: 42; height: 10
+								color: "#0077ff"
 							}
 						}
 						Text {

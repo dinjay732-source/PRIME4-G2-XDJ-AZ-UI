@@ -58,32 +58,39 @@ Control {
                 readonly property var dd: dv ? dv.deckData : null
                 readonly property var scHead: (typeof root !== "undefined" && root && root.scShadowHeadOf) ? root.scShadowHeadOf(waveform.deckIndex) : null
                 readonly property bool loaded: dd ? dd.songLoaded : false
-                readonly property string liveSource: {
+                readonly property string curSongName: (dv && dv.artistSongView) ? String(dv.artistSongView.songName || "") : ""
+                property string savedSource: "USB"
+
+                function detectSourceNow() {
                     if (!loaded) return "---"
-                    const art = (dv && dv.artistSongView && dv.artistSongView.albumArtPath) ? String(dv.artistSongView.albumArtPath).toLowerCase() : ""
-                    const scScope = (typeof root !== "undefined" && root && root.scDeckScope) ? String(root.scDeckScope(waveform.deckIndex) || "").toUpperCase() : ""
+                    const art = (dv && dv.artistSongView && dv.artistSongView.albumArtPath) ? String(dv.artistSongView.albumArtPath) : ""
+                    const scScope = (typeof root !== "undefined" && root && root.scScope) ? String(root.scScope || "").toUpperCase() : ""
                     const selProv = (Planck.librarianController && Planck.librarianController.streamingInterfaceController) ? String(Planck.librarianController.streamingInterfaceController.selectedProviderName || "").toUpperCase() : ""
-                    const devName = (PlanckGUI.views && PlanckGUI.views.sourceScreenView && PlanckGUI.views.sourceScreenView.sourceName) ? String(PlanckGUI.views.sourceScreenView.sourceName).toUpperCase() : ""
+                    const colStr = (Planck.getProperty("/Client/Librarian/Collections") && Planck.getProperty("/Client/Librarian/Collections").translator) ? String(Planck.getProperty("/Client/Librarian/Collections").translator.string || "") : ""
                     const pDev = Planck.getProperty("/Client/Librarian/DevicesController/CurrentDeviceType")
                     const devType = (pDev && pDev.translator && pDev.translator.string) ? String(pDev.translator.string).toUpperCase() : ""
-                    if (scScope !== "") return scScope
-                    if (art.indexOf("spotify") >= 0) return "SPOTIFY"
-                    if (art.indexOf("deezer") >= 0) return "DEEZER"
-                    if (art.indexOf("tidal") >= 0) return "TIDAL"
-                    if (art.indexOf("beatport") >= 0) return "BEATPORT"
-                    if (art.indexOf("beatsource") >= 0) return "BEATSOURCE"
-                    if (art.indexOf("soundcloud") >= 0) return "SOUNDCLOUD"
-                    if (art.indexOf("netease") >= 0) return "NETEASE"
-                    if (art.indexOf("streaming") >= 0) return selProv !== "" ? selProv : "STREAM"
-                    if (devName.indexOf("SPOTIFY") >= 0 || devName.indexOf("DEEZER") >= 0 || devName.indexOf("TIDAL") >= 0 || devName.indexOf("BEATPORT") >= 0 || devName.indexOf("BEATSOURCE") >= 0 || devName.indexOf("SOUNDCLOUD") >= 0 || devName.indexOf("NETEASE") >= 0) return devName
-                    if (devType.indexOf("USB") >= 0 || devName.indexOf("USB") >= 0) return "USB"
-                    if (devType.indexOf("SD") >= 0 || devName.indexOf("SD") >= 0) return "SD"
+
+                    const isStreamTrack = (art === "" || art.indexOf("image://streaming/") === 0 || colStr.indexOf("Streaming") >= 0)
+                    if (isStreamTrack) {
+                        if (scScope !== "") return scScope
+                        if (selProv !== "") return selProv
+                        return "STREAM"
+                    }
+                    if (devType.indexOf("USB") >= 0) return "USB"
+                    if (devType.indexOf("SD") >= 0) return "SD"
                     if (devType.indexOf("INTERNAL") >= 0 || devType.indexOf("SSD") >= 0 || devType.indexOf("SATA") >= 0) return "SSD"
                     return "USB"
                 }
+
+                onCurSongNameChanged: { if (loaded && curSongName !== "") savedSource = detectSourceNow() }
+                onLoadedChanged: { if (loaded) savedSource = detectSourceNow() }
+                Component.onCompleted: { if (loaded) savedSource = detectSourceNow() }
+
+                readonly property string liveSource: !loaded ? "---" : savedSource
                 readonly property string keyLabel: !loaded ? "---" : ((scHead && scHead.keyName && scHead.keyName !== "-") ? scHead.keyName : ((dv && dv.keyEditor && dv.keyEditor.getViewModel() && dv.keyEditor.getViewModel().currentKey) ? dv.keyEditor.getViewModel().currentKey : "---"))
                 readonly property string beatJumpVal: (dv && dv.beatJumpView && dv.beatJumpView.beatJumpLabel) ? dv.beatJumpView.beatJumpLabel : "16"
                 readonly property bool quantizeOn: { const pq = Planck.getProperty("/Client/Preferences/Profile/Application/Quantize"); return (pq && pq.translator) ? pq.translator.state : true }
+
                 ColumnLayout {
                     anchors.fill: parent; spacing: 0
                     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 23; color: waveform.activeDeck ? "#0078D7" : "#4A505C"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "DECK " + waveform.deckIndex; color: waveform.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: Style.fontH3.family; font.pixelSize: 12; font.bold: true } Rectangle { anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; width: 17; height: 17; radius: 9; color: "#161920"; border.color: "#CBD5E1"; border.width: 1.2; Text { anchors.centerIn: parent; text: "+"; color: "#FFFFFF"; font.pixelSize: 12; font.bold: true } } }

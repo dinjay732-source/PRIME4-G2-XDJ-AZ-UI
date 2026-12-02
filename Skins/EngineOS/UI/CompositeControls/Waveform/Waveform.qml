@@ -93,7 +93,50 @@ Control {
 
                 ColumnLayout {
                     anchors.fill: parent; spacing: 0
-                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 23; color: waveform.activeDeck ? "#0078D7" : "#4A505C"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "DECK " + waveform.deckIndex; color: waveform.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: Style.fontH3.family; font.pixelSize: 12; font.bold: true } Rectangle { anchors.right: parent.right; anchors.rightMargin: 5; anchors.verticalCenter: parent.verticalCenter; width: 17; height: 17; radius: 9; color: "#161920"; border.color: "#CBD5E1"; border.width: 1.2; Text { anchors.centerIn: parent; text: "+"; color: "#FFFFFF"; font.pixelSize: 12; font.bold: true } } }
+                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 23; color: waveform.activeDeck ? "#0078D7" : "#4A505C"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "DECK " + waveform.deckIndex; color: waveform.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: Style.fontH3.family; font.pixelSize: 12; font.bold: true } Rectangle {
+                        id: ejectBtn
+                        anchors.right: parent.right; anchors.rightMargin: 5
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 19; height: 19; radius: 9.5
+                        color: ejectMa.pressed ? "#334155" : "#161920"
+                        border.color: azWaveSidebar.loaded ? "#FFFFFF" : "#64748B"
+                        border.width: 1.2
+                        Text {
+                            anchors.centerIn: parent
+                            anchors.verticalCenterOffset: -0.5
+                            text: "⏏"
+                            color: azWaveSidebar.loaded ? "#FFFFFF" : "#64748B"
+                            font.pixelSize: 11
+                        }
+                        Timer {
+                            id: unloadResetTimer
+                            interval: 60; repeat: false
+                            onTriggered: {
+                                const d = waveform.deckIndex;
+                                const u1 = Planck.getProperty("/Engine/Deck" + d + "/Unload");
+                                const u2 = Planck.getProperty("/Engine/Deck" + d + "/Track/Unload");
+                                if (u1 && u1.translator) u1.translator.state = false;
+                                if (u2 && u2.translator) u2.translator.state = false;
+                            }
+                        }
+                        MouseArea {
+                            id: ejectMa
+                            anchors.fill: parent
+                            anchors.margins: -8
+                            onClicked: {
+                                const d = waveform.deckIndex;
+                                const pPlay = Planck.getProperty("/Engine/Deck" + d + "/Play");
+                                if (pPlay && pPlay.translator && pPlay.translator.state) pPlay.translator.state = false;
+                                const pUnSync = Planck.getProperty("/Engine/Deck" + d + "/UnSync");
+                                if (pUnSync && pUnSync.translator) pUnSync.translator.state = true;
+                                const u1 = Planck.getProperty("/Engine/Deck" + d + "/Unload");
+                                const u2 = Planck.getProperty("/Engine/Deck" + d + "/Track/Unload");
+                                if (u1 && u1.translator) u1.translator.state = true;
+                                if (u2 && u2.translator) u2.translator.state = true;
+                                unloadResetTimer.start();
+                            }
+                        }
+                    } }
                     Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"; Row { x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: 6; Rectangle { width: 14; height: 15; radius: 2; color: "#CBD5E1"; anchors.verticalCenter: parent.verticalCenter; Text { anchors.centerIn: parent; text: (azWaveSidebar.liveSource === "USB" || azWaveSidebar.liveSource === "SD" || azWaveSidebar.liveSource === "SSD") ? "U" : "S"; color: "#0B0E14"; font.pixelSize: 9; font.bold: true } } Text { anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.liveSource; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 14; elide: Text.ElideRight; width: 102 } } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } }
                     Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "KEY"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 10; font.bold: true } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.keyLabel; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 15 } Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: "transparent"; border.color: "#8C93A0"; border.width: 1; Text { anchors.centerIn: parent; text: "▸"; color: "#CBD5E1"; font.pixelSize: 10 } } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } }
                     Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"; Column { x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: -2; Text { text: "BEAT"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } Text { text: "JUMP"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.beatJumpVal; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 15 } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } }

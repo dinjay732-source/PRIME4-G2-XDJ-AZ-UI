@@ -26,13 +26,20 @@ RowLayout {
 
     spacing: 8
 
-    AlbumArt {
+    Rectangle {
         Layout.fillHeight: true
-        Layout.minimumWidth: height
-        Layout.maximumWidth: height
-        deckIndex: deckTrackDataContent.deckIndex
-        enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
+        Layout.minimumWidth: 46
+        Layout.maximumWidth: 46
+        radius: 2
+        color: deckTrackDataContent.activeDeck ? "#0088EE" : "#7C828D"
+        Column {
+            anchors.centerIn: parent
+            spacing: -2
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "DECK"; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 10; font.bold: true }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: deckTrackDataContent.deckIndex; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 22; font.bold: true }
+        }
     }
+    Text { text: "♪"; color: "#CBD5E1"; font.pixelSize: 20; visible: deckTrackDataContent.songLoaded }
 
     ArtistSong {
         Layout.fillHeight: true
@@ -45,8 +52,8 @@ RowLayout {
         view: deckTrackDataContent.deckView.artistSongView
         scroll: deckTrackDataContent.activeDeck
 
-        songTextFont: Style.makeFont("sans-serif", 22, Font.Normal)
-        artistTextFont: Style.makeFont("sans-serif", 16, Font.Light)
+        songTextFont: Style.makeFont("sans-serif", 21, Font.Normal)
+        artistTextFont: Style.makeFont("sans-serif", 13, Font.Light)
         enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
     }
 
@@ -56,16 +63,25 @@ RowLayout {
         Layout.fillHeight: true
         spacing: 0
 
-        DeckInfoTimeInfo {
+        ColumnLayout {
             Layout.fillHeight: true
-            Layout.rightMargin: 16
-
-            textAligned: Text.AlignRight
-            showMilliseconds: false
-            extraTouchHeight: 24
-            timeFont: Style.makeFont("sans-serif", 28, Font.DemiBold)
-
-            deckIndex: deckTrackDataContent.deckIndex
+            Layout.rightMargin: 12
+            spacing: -2
+            Row {
+                Layout.alignment: Qt.AlignRight
+                spacing: 3
+                Text { text: "REMAIN"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
+                Text { text: "/ TIME"; color: "#7C828D"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
+            }
+            DeckInfoTimeInfo {
+                Layout.fillHeight: true
+                Layout.minimumWidth: 96
+                textAligned: Text.AlignRight
+                showMilliseconds: false
+                extraTouchHeight: 24
+                timeFont: Style.makeFont("sans-serif", 28, Font.Light)
+                deckIndex: deckTrackDataContent.deckIndex
+            }
         }
 
         Separator {
@@ -73,8 +89,9 @@ RowLayout {
         }
 
         KeyInfo {
+            visible: false
             Layout.fillHeight: true
-            font: Style.makeFont("sans-serif", 22, Font.DemiBold)
+            font: Style.fontH0
             offsetFont: Style.fontH3
             deckIndex: deckTrackDataContent.deckIndex
             displayOffset: true
@@ -85,12 +102,20 @@ RowLayout {
             height: 32
         }
 
-        BpmInfo {
-            objectName: "PerformanceView_Deck_BpmInfo"
-            Layout.preferredWidth: 104
-
-            deckIndex: deckTrackDataContent.deckIndex
-            font: Style.makeFont("sans-serif", 32, Font.DemiBold)
+        Rectangle {
+            Layout.fillHeight: true
+            Layout.preferredWidth: 112
+            color: "#05070A"
+            border.color: "#FFFFFF"
+            border.width: 2
+            Text { x: 6; y: 2; text: "BPM"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 10; font.bold: true }
+            BpmInfo {
+                objectName: "PerformanceView_Deck_BpmInfo"
+                anchors.right: parent.right; anchors.rightMargin: 6; anchors.bottom: parent.bottom; anchors.bottomMargin: -2
+                width: parent.width - 10
+                deckIndex: deckTrackDataContent.deckIndex
+                font: Style.makeFont("sans-serif", 30, Font.Normal)
+            }
         }
     }
 

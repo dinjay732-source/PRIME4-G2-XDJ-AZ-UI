@@ -75,6 +75,16 @@ AIRMainWindow {
 	property string scVersion: ""
 	property string scLang: "en"
 	property string scWave: "denon"
+	function scLoadAzBlue() {
+		const xhr = new XMLHttpRequest()
+		xhr.open("GET", "file:///data/enginex/ui/az_wave_blue", false)
+		try { xhr.send(); if (xhr.responseText && xhr.responseText.trim() === "1") scWave = "blue" } catch (e) {}
+	}
+	function scSaveAzBlue(on) {
+		const xhr = new XMLHttpRequest()
+		xhr.open("PUT", "file:///data/enginex/ui/az_wave_blue", true)
+		try { xhr.send(on ? "1" : "0") } catch (e) {}
+	}
 	property string scQuality: "flac"
 	property string scNeteaseMode: "official"
 	property bool scMasterLimiter: false // #58, applied by engine_ui_hook.c
@@ -3536,7 +3546,7 @@ AIRMainWindow {
 		if (v.version) scVersion = v.version
 		if (v.buildTag !== undefined) scBuildTag = String(v.buildTag || "")
 		if (v.language) scLang = v.language
-		if (v.waveform && scWave !== "blue") scWave = v.waveform
+		scLoadAzBlue(); if (v.waveform && scWave !== "blue") scWave = v.waveform
 		scQuality = v.quality || "flac"
 		scNeteaseMode = v.neteaseMode || "official"
 		scUpdateRepo = v.githubRepo || scUpdateRepo
@@ -3749,7 +3759,8 @@ AIRMainWindow {
 	}
 	// Settings and the Control Center selector both switch the palette here.
 	function scSetWave(id) {
-		if (id === "blue") { scWave = "blue"; scCall("waveform=3band"); return }
+		if (id === "blue") { scWave = "blue"; scSaveAzBlue(true); scCall("waveform=3band"); return }
+		scSaveAzBlue(false)
 		if (id === "rgb" && scWave !== "rgb") {
 			PlanckGUI.views.prompts.post({
 				type: Prompt.Default,

@@ -98,7 +98,7 @@ FocusScope {
     readonly property bool showBrowseView: pShowBrowseView && pShowBrowseView.translator
         ? pShowBrowseView.translator.state
         : false
-    readonly property bool showOverView: showBrowseView && PlanckGUI.views.browseViewController.showTrackOverview && (typeof root === "undefined" || root.scTracklistWaveform === undefined || root.scTracklistWaveform)
+    readonly property bool showOverView: showBrowseView
 
     readonly property QObjProperty pSongEditMode: Planck.getProperty("/Client/Librarian/SongEditMode")
     property bool songEditMode: pSongEditMode && pSongEditMode.translator && pSongEditMode.translator.state
@@ -1009,15 +1009,19 @@ FocusScope {
                     }
                     ProviderIcon {
                         id: providerIcon
+                        transform: Translate { x: 162 }
                     }
                     Explicit {
                         id: explicitImage
+                        transform: Translate { x: 162 }
                     }
                     StemsIcon {
                         id: stemsIcon
+                        transform: Translate { x: 162 }
                     }
                     Song {
                         id: songTextItem
+                        transform: Translate { x: 162 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1029,6 +1033,7 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
+                        transform: Translate { x: 162 }
                         objectName: "artist_tracklist"
                     }
                     Key {
@@ -1056,6 +1061,11 @@ FocusScope {
                     Overview {
                         id: overviewItem
                         objectName: "overview_tracklist"
+                        x: 56
+                        y: 8
+                        width: 146
+                        height: parent.height - 16
+                        z: 5
                         visible: hasValidData && trackList.showOverView
                     }
 

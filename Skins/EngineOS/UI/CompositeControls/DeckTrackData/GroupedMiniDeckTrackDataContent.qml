@@ -104,8 +104,9 @@ Control {
                             objectName: "PerformanceView_Deck_BpmInfo"
                             anchors.right: parent.right
                             anchors.rightMargin: 6
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: -2
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.verticalCenterOffset: 4
+                            layoutAlignment: Qt.AlignRight | Qt.AlignVCenter
                             width: parent.width - 10
                             deckIndex: deckTrackDataContent.deckIndex
                             font: Style.makeFont("sans-serif", 32, Font.Normal)

@@ -63,17 +63,46 @@ RowLayout {
         Layout.fillHeight: true
         spacing: 0
 
+        Item {
+            id: azTopRemain
+            Layout.fillHeight: true
+            Layout.preferredWidth: 108
+            Layout.rightMargin: 10
+            visible: deckTrackDataContent.songLoaded
+            property bool showElapsed: false
+            readonly property var td: deckTrackDataContent.deckIndex === 1 ? Planck.trackDataDeck1 : (deckTrackDataContent.deckIndex === 2 ? Planck.trackDataDeck2 : (deckTrackDataContent.deckIndex === 3 ? Planck.trackDataDeck3 : Planck.trackDataDeck4))
+            readonly property real totalSec: (td && td.lengthInSamples > 0) ? (td.lengthInSamples / 44100.0) : 0
+            readonly property real ratio: Math.max(0, Math.min(1, deckTrackDataContent.deckData ? (deckTrackDataContent.deckData.songPosition || 0) : 0))
+            readonly property real dispSec: showElapsed ? (totalSec * ratio) : Math.max(0, totalSec * (1.0 - ratio))
+            readonly property string timeStr: {
+                const sTot = Math.floor(dispSec)
+                const m = Math.floor(sTot / 60)
+                const s = sTot % 60
+                return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s
+            }
+            Row {
+                anchors.right: parent.right
+                y: 1; spacing: 3
+                Text { text: azTopRemain.showElapsed ? "ELAPSED" : "REMAIN"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
+                Text { text: "/ TIME"; color: "#7C828D"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
+            }
+            Text {
+                anchors.right: parent.right
+                y: 12
+                text: azTopRemain.totalSec > 0 ? azTopRemain.timeStr : "00:00"
+                color: "#FFFFFF"
+                font.family: "sans-serif"
+                font.pixelSize: 28
+                font.weight: Font.Light
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: azTopRemain.showElapsed = !azTopRemain.showElapsed
+            }
+        }
         ColumnLayout {
             visible: false
             Layout.fillHeight: true
-            Layout.rightMargin: 12
-            spacing: -2
-            Row {
-                Layout.alignment: Qt.AlignRight
-                spacing: 3
-                Text { text: "REMAIN"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
-                Text { text: "/ TIME"; color: "#7C828D"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
-            }
             DeckInfoTimeInfo {
             visible: false
                 Layout.fillHeight: true
@@ -106,17 +135,19 @@ RowLayout {
 
         Rectangle {
             Layout.fillHeight: true
-            Layout.preferredWidth: 112
+            Layout.preferredWidth: 156
+            Layout.minimumWidth: 156
             color: "#05070A"
             border.color: "#FFFFFF"
             border.width: 2
-            Text { x: 6; y: 2; text: "BPM"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 10; font.bold: true }
+            Text { x: 7; y: 2; text: "BPM"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 11; font.bold: true }
             BpmInfo {
                 objectName: "PerformanceView_Deck_BpmInfo"
-                anchors.right: parent.right; anchors.rightMargin: 6; anchors.bottom: parent.bottom; anchors.bottomMargin: -2
-                width: parent.width - 10
+                anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 5; layoutAlignment: Qt.AlignRight | Qt.AlignVCenter
+                width: parent.width - 12
                 deckIndex: deckTrackDataContent.deckIndex
-                font: Style.makeFont("sans-serif", 30, Font.Normal)
+                font: Style.makeFont("sans-serif", 42, Font.Normal)
+                fractionTextFont: Style.makeFont("sans-serif", 30, Font.Normal)
             }
         }
     }

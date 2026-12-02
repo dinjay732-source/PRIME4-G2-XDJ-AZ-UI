@@ -68,6 +68,7 @@ Control {
                     Layout.bottomMargin: 3
                     Layout.topMargin: 3
                     DeckInfoTimeInfo {
+            visible: false
                         Layout.fillHeight: true
                         Layout.rightMargin: 16
                         textAligned: Text.AlignHCenter

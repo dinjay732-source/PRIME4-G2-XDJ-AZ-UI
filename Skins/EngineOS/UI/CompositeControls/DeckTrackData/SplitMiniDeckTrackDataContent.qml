@@ -127,6 +127,7 @@ RowLayout {
         }
 
         DeckInfoTimeInfo {
+            visible: false
             Layout.fillHeight: true
             Layout.minimumWidth: 148
 

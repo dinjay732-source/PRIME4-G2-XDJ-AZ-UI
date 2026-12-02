@@ -75,8 +75,8 @@ Item {
         objectName: "Deck_WaveformOverview_ViewContainer"
         anchors {
             fill: parent
-            leftMargin: parent.invisibleActiveAreaWidthAtBeginning
-            rightMargin: parent.invisibleActiveAreaWidthAtEnd
+            leftMargin: waveformOverview.songLoaded ? 148 : 0
+            rightMargin: waveformOverview.songLoaded ? 128 : 0
         }
 
         WaveformOverviewView {

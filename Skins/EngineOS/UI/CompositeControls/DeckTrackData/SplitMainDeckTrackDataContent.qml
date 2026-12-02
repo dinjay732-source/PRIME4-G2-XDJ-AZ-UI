@@ -58,6 +58,7 @@ RowLayout {
         spacing: 0
 
         DeckInfoTimeInfo {
+            visible: false
             Layout.fillHeight: true
             Layout.rightMargin: 40
 

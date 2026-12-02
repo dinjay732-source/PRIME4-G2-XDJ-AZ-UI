@@ -64,6 +64,7 @@ RowLayout {
         spacing: 0
 
         ColumnLayout {
+            visible: false
             Layout.fillHeight: true
             Layout.rightMargin: 12
             spacing: -2
@@ -74,6 +75,7 @@ RowLayout {
                 Text { text: "/ TIME"; color: "#7C828D"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
             }
             DeckInfoTimeInfo {
+            visible: false
                 Layout.fillHeight: true
                 Layout.minimumWidth: 96
                 textAligned: Text.AlignRight

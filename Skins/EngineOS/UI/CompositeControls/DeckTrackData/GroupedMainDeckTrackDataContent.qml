@@ -134,14 +134,15 @@ RowLayout {
         }
 
         Rectangle {
-            Layout.fillHeight: true
-            Layout.minimumHeight: 54
+            Layout.preferredHeight: 68
+            Layout.minimumHeight: 68
             Layout.preferredWidth: 148
             Layout.minimumWidth: 148
+            Layout.alignment: Qt.AlignVCenter
             color: "#000000"
             border.color: "#FFFFFF"
             border.width: 1.5
-            Text { x: 8; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontDisplay.family; font.pixelSize: 13; font.weight: Font.Normal }
+            Text { x: 8; y: 5; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 14; font.weight: Font.Normal }
             BpmInfo {
                 id: nativeBpmRef
                 objectName: "PerformanceView_Deck_BpmInfo"
@@ -150,9 +151,9 @@ RowLayout {
             }
             Row {
                 anchors.right: parent.right
-                anchors.rightMargin: 10
+                anchors.rightMargin: 9
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: 5
+                anchors.bottomMargin: 4
                 spacing: 1
                 readonly property var pCur: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/CurrentBPM")
                 readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
@@ -162,16 +163,16 @@ RowLayout {
                     id: bpmMainInt
                     text: parent.parts[0]
                     color: "#FFFFFF"
-                    font.family: Style.fontDisplay.family
-                    font.pixelSize: 42
-                    font.weight: Font.Normal
+                    font.family: Style.fontH3.family
+                    font.pixelSize: 46
+                    font.weight: Font.Light
                     lineHeight: 0.85
                 }
                 Text {
                     anchors.baseline: bpmMainInt.baseline
                     text: "." + (parent.parts[1] || "0")
                     color: "#FFFFFF"
-                    font.family: Style.fontDisplay.family
+                    font.family: Style.fontH3.family
                     font.pixelSize: 22
                     font.weight: Font.Normal
                     lineHeight: 0.85

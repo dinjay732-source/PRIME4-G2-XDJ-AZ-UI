@@ -1,14 +1,13 @@
-✅ **Verified compatible with EngineX-OS 5.3.0.5 r2** on Denon DJ PRIME 4 G2.
-
 # AlphaTheta XDJ-AZ Custom UI Theme for Denon DJ PRIME 4 G2 (EngineX-OS)
 
-Interfaccia QML per Denon DJ PRIME 4 G2 ispirata ad AlphaTheta XDJ-AZ e Pioneer CDJ, con waveform monocromatica Blue in stile classico CDJ.
+Interfaccia QML personalizzata per portare il layout AlphaTheta XDJ-AZ, le forme d'onda blu monocromatiche, la navigazione in stile Rekordbox e la compatibilità con **EngineX-OS 5.3.0.5 r2** su Denon DJ PRIME 4 G2.
 
 ## ✨ Caratteristiche principali
-- **Performance View (2 & 4 Deck):** Waveform ad alto contrasto, badge attivi `DECK 1–4`, tasto Eject (`⏏`) interattivo, rilevamento sorgente dinamico e griglie Hot Cue 1:1.
-- **Modalità Classic CDJ Monochrome `BLUE`:** Opzione waveform blu monocromatica (`#0077FF` / `#00367A`) stile CDJ-1000/CDJ-2000.
-- **Vista Browse (Rekordbox / XDJ-AZ):** Sidebar verticale, copertine quadrate con supporto nativo `5.3.0.5 r2` e anteprime waveform inline.
-- **100% Nativo:** Mantiene pienamente attivi Stems, streaming e lettura USB Rekordbox.
+- **Performance View AlphaTheta XDJ-AZ:** Forme d'onda ad alto contrasto, badge dei deck attivi, tasti eject, rilevamento sorgente e griglie Hot Cue.
+- **Classic CDJ Blue Waveform Mode:** Forme d'onda monocromatiche blu ispirate ai classici lettori CDJ.
+- **Rekordbox Browse View:** Barra laterale verticale, copertine quadrate con supporto streaming e liste tracce a righe alterne.
+- **Prestazioni native:** Mantiene supporto per Stems, streaming e USB Rekordbox.
 
 ## 🚀 Installazione
-Scarica l'archivio **`PRIME4-G2-XDJ-AZ-UI.zip`** dalla pagina [Releases](https://github.com) ed esegui `./install.sh` via SSH (`root@<deck-ip>`).
+1. Scarica `PRIME4-G2-XDJ-AZ-UI.zip` da [GitHub Releases](https://github.com).
+2. Connettiti al PRIME 4 G2 via SSH (`root@<deck-ip>`) ed esegui `./install.sh`.

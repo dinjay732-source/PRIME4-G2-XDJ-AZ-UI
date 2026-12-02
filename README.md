@@ -1,16 +1,14 @@
-> ✅ **Verified compatible with EngineX-OS 5.3.0.5 r2** on Denon DJ PRIME 4 G2.
+✅ **Verified compatible with EngineX-OS 5.3.0.5 r2** on Denon DJ PRIME 4 G2.
+
 # AlphaTheta XDJ-AZ Custom UI Theme for Denon DJ PRIME 4 G2 (EngineX-OS)
 
-A QML interface overhaul bringing AlphaTheta XDJ-AZ and Rekordbox layouts, typography, and Pioneer Blue Waveforms to the Denon DJ PRIME 4 G2.
+Interfaccia QML per Denon DJ PRIME 4 G2 ispirata ad AlphaTheta XDJ-AZ e Pioneer CDJ, con waveform monocromatica Blue in stile classico CDJ.
 
-## ✨ Key Features
-- **AlphaTheta XDJ-AZ Performance View:** High-contrast waveforms, interactive deck Eject (`⏏`) button, source detection, Hot Cue squares matched 1:1, and club-standard bottom deck strip.
-- **Pioneer / Rekordbox "Blue" Waveform Mode:** Selectable 4th waveform color option (`BLUE`).
-- **Rekordbox / XDJ-AZ Browse View:** Vertical left sidebar and zebra-striped tracklists with inline waveform previews.
-- **100% Native Power:** Keeps native Stems, streaming services, and Rekordbox USB reading intact.
+## ✨ Caratteristiche principali
+- **Performance View (2 & 4 Deck):** Waveform ad alto contrasto, badge attivi `DECK 1–4`, tasto Eject (`⏏`) interattivo, rilevamento sorgente dinamico e griglie Hot Cue 1:1.
+- **Modalità Classic CDJ Monochrome `BLUE`:** Opzione waveform blu monocromatica (`#0077FF` / `#00367A`) stile CDJ-1000/CDJ-2000.
+- **Vista Browse (Rekordbox / XDJ-AZ):** Sidebar verticale, copertine quadrate con supporto nativo `5.3.0.5 r2` e anteprime waveform inline.
+- **100% Nativo:** Mantiene pienamente attivi Stems, streaming e lettura USB Rekordbox.
 
-## 🚀 Installation & Usage
-Refer to the repository documentation for SSH installation steps on the Denon DJ PRIME 4 G2 and instructions for restoring the stock UI.
-
-## ✅ Firmware Compatibility
-- **Denon DJ PRIME 4 G2** — Verified & tested up to **EngineX-OS `5.3.0.5 r2`**.
+## 🚀 Installazione
+Scarica l'archivio **`PRIME4-G2-XDJ-AZ-UI.zip`** dalla pagina [Releases](https://github.com) ed esegui `./install.sh` via SSH (`root@<deck-ip>`).

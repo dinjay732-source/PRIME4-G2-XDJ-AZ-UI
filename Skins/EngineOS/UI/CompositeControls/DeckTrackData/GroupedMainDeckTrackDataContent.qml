@@ -142,12 +142,24 @@ RowLayout {
             border.width: 2
             Text { x: 7; y: 2; text: "BPM"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 11; font.bold: true }
             BpmInfo {
+                id: nativeBpmRef
                 objectName: "PerformanceView_Deck_BpmInfo"
-                anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 5; layoutAlignment: Qt.AlignRight | Qt.AlignVCenter
-                width: parent.width - 12
+                visible: false
                 deckIndex: deckTrackDataContent.deckIndex
-                font: Style.makeFont("sans-serif", 42, Font.Normal)
-                fractionTextFont: Style.makeFont("sans-serif", 30, Font.Normal)
+            }
+            Text {
+                anchors.right: parent.right
+                anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 5
+                readonly property var pCur: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/CurrentBPM")
+                readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
+                text: !deckTrackDataContent.songLoaded ? "---.--" : (val > 0 ? val.toFixed(2) : ((nativeBpmRef.bpmInfoView && nativeBpmRef.bpmInfoView.bpmText) ? (nativeBpmRef.bpmInfoView.bpmText + (nativeBpmRef.bpmInfoView.bpmFractionalText || "")) : "---.--"))
+                color: "#FFFFFF"
+                font.family: "sans-serif"
+                font.pixelSize: 40
+                font.weight: Font.Normal
+                font.letterSpacing: -0.5
             }
         }
     }

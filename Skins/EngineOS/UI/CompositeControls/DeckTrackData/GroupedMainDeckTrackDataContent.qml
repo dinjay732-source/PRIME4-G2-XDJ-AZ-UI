@@ -135,31 +135,45 @@ RowLayout {
 
         Rectangle {
             Layout.fillHeight: true
-            Layout.preferredWidth: 156
-            Layout.minimumWidth: 156
-            color: "#05070A"
+            Layout.preferredWidth: 146
+            Layout.minimumWidth: 146
+            color: "#000000"
             border.color: "#FFFFFF"
-            border.width: 2
-            Text { x: 7; y: 2; text: "BPM"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 11; font.bold: true }
+            border.width: 1.5
+            Text { x: 7; y: 3; text: "BPM"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 13; font.weight: Font.Normal }
             BpmInfo {
                 id: nativeBpmRef
                 objectName: "PerformanceView_Deck_BpmInfo"
                 visible: false
                 deckIndex: deckTrackDataContent.deckIndex
             }
-            Text {
+            Row {
                 anchors.right: parent.right
                 anchors.rightMargin: 8
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 5
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 2
+                spacing: 0
                 readonly property var pCur: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/CurrentBPM")
                 readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
-                text: !deckTrackDataContent.songLoaded ? "---.--" : (val > 0 ? val.toFixed(2) : ((nativeBpmRef.bpmInfoView && nativeBpmRef.bpmInfoView.bpmText) ? (nativeBpmRef.bpmInfoView.bpmText + (nativeBpmRef.bpmInfoView.bpmFractionalText || "")) : "---.--"))
-                color: "#FFFFFF"
-                font.family: "sans-serif"
-                font.pixelSize: 40
-                font.weight: Font.Normal
-                font.letterSpacing: -0.5
+                readonly property string fullStr: !deckTrackDataContent.songLoaded ? "---.0" : (val > 0 ? val.toFixed(1) : ((nativeBpmRef.bpmInfoView && nativeBpmRef.bpmInfoView.bpmText) ? (nativeBpmRef.bpmInfoView.bpmText + ".0") : "---.0"))
+                readonly property var parts: fullStr.split(".")
+                Text {
+                    id: bpmMainInt
+                    text: parent.parts[0]
+                    color: "#FFFFFF"
+                    font.family: "sans-serif"
+                    font.pixelSize: 44
+                    font.weight: Font.Light
+                    font.letterSpacing: -1
+                }
+                Text {
+                    anchors.baseline: bpmMainInt.baseline
+                    text: "." + (parent.parts[1] || "0")
+                    color: "#FFFFFF"
+                    font.family: "sans-serif"
+                    font.pixelSize: 22
+                    font.weight: Font.Normal
+                }
             }
         }
     }

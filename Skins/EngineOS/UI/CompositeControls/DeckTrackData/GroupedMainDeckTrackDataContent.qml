@@ -135,12 +135,13 @@ RowLayout {
 
         Rectangle {
             Layout.fillHeight: true
-            Layout.preferredWidth: 146
-            Layout.minimumWidth: 146
+            Layout.minimumHeight: 54
+            Layout.preferredWidth: 148
+            Layout.minimumWidth: 148
             color: "#000000"
             border.color: "#FFFFFF"
             border.width: 1.5
-            Text { x: 7; y: 3; text: "BPM"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 13; font.weight: Font.Normal }
+            Text { x: 8; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontDisplay.family; font.pixelSize: 13; font.weight: Font.Normal }
             BpmInfo {
                 id: nativeBpmRef
                 objectName: "PerformanceView_Deck_BpmInfo"
@@ -149,10 +150,10 @@ RowLayout {
             }
             Row {
                 anchors.right: parent.right
-                anchors.rightMargin: 8
+                anchors.rightMargin: 10
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: 2
-                spacing: 0
+                anchors.bottomMargin: 5
+                spacing: 1
                 readonly property var pCur: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/CurrentBPM")
                 readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
                 readonly property string fullStr: !deckTrackDataContent.songLoaded ? "---.0" : (val > 0 ? val.toFixed(1) : ((nativeBpmRef.bpmInfoView && nativeBpmRef.bpmInfoView.bpmText) ? (nativeBpmRef.bpmInfoView.bpmText + ".0") : "---.0"))
@@ -161,18 +162,19 @@ RowLayout {
                     id: bpmMainInt
                     text: parent.parts[0]
                     color: "#FFFFFF"
-                    font.family: "sans-serif"
-                    font.pixelSize: 44
-                    font.weight: Font.Light
-                    font.letterSpacing: -1
+                    font.family: Style.fontDisplay.family
+                    font.pixelSize: 42
+                    font.weight: Font.Normal
+                    lineHeight: 0.85
                 }
                 Text {
                     anchors.baseline: bpmMainInt.baseline
                     text: "." + (parent.parts[1] || "0")
                     color: "#FFFFFF"
-                    font.family: "sans-serif"
+                    font.family: Style.fontDisplay.family
                     font.pixelSize: 22
                     font.weight: Font.Normal
+                    lineHeight: 0.85
                 }
             }
         }

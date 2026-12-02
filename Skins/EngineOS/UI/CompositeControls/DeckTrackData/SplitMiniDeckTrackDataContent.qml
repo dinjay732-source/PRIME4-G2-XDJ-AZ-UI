@@ -28,12 +28,52 @@ RowLayout {
 
     spacing: 16
 
-    AlbumArt {
-        Layout.fillHeight: true
-        Layout.minimumWidth: height
-        Layout.maximumWidth: height
-        deckIndex: deckTrackDataContent.deckIndex
-        enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
+    Rectangle {
+        Layout.fillHeight: true; Layout.minimumWidth: 44; Layout.maximumWidth: 44; radius: 2
+        color: deckTrackDataContent.activeDeck ? "#0088EE" : "#7C828D"
+        Column { anchors.centerIn: parent; spacing: -2
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "DECK"; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: deckTrackDataContent.deckIndex; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 20; font.bold: true }
+        }
+    }
+    Rectangle {
+        id: perfVinylDisc
+        Layout.preferredWidth: 42
+        Layout.preferredHeight: 42
+        Layout.alignment: Qt.AlignVCenter
+        radius: 21
+        color: "#090B0F"
+        border.color: "#334155"
+        border.width: 1
+        visible: deckTrackDataContent.songLoaded
+        readonly property var pPlay: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/PlayState")
+        readonly property bool isPlaying: pPlay && pPlay.translator ? pPlay.translator.state : false
+        readonly property string artUrl: (deckTrackDataContent.deckView && deckTrackDataContent.deckView.artistSongView) ? deckTrackDataContent.deckView.artistSongView.albumArtPath : ""
+
+        RotationAnimator on rotation {
+            from: 0; to: 360
+            duration: 1800
+            loops: Animation.Infinite
+            running: perfVinylDisc.isPlaying && perfVinylDisc.visible
+        }
+
+        Rectangle { anchors.centerIn: parent; width: 35; height: 35; radius: 17.5; color: "transparent"; border.color: "#1E2530"; border.width: 1 }
+        Rectangle { anchors.centerIn: parent; width: 29; height: 29; radius: 14.5; color: "transparent"; border.color: "#222936"; border.width: 1 }
+        Image {
+            anchors.centerIn: parent
+            width: 22; height: 22
+            sourceSize.width: 128; sourceSize.height: 128
+            fillMode: Image.PreserveAspectCrop
+            smooth: true; mipmap: true
+            source: (typeof root !== "undefined" && root && root.scDeckArtUrl) ? root.scDeckArtUrl(deckTrackDataContent.deckIndex, perfVinylDisc.artUrl, 0, deckTrackDataContent.deckView && deckTrackDataContent.deckView.artistSongView ? deckTrackDataContent.deckView.artistSongView.songName : "") : perfVinylDisc.artUrl
+        }
+        Rectangle { anchors.centerIn: parent; width: 32; height: 32; radius: 16; color: "transparent"; border.color: "#090B0F"; border.width: 5 }
+        Rectangle { anchors.centerIn: parent; width: 23; height: 23; radius: 11.5; color: "transparent"; border.color: "#475569"; border.width: 1 }
+        Rectangle {
+            anchors.centerIn: parent
+            width: 6; height: 6; radius: 3
+            color: "#05070A"; border.color: "#E2E8F0"; border.width: 1
+        }
     }
 
     ArtistSong {

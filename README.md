@@ -1,3 +1,4 @@
+> ✅ **Verified compatible with EngineX-OS 5.3.0.5 r2** on Denon DJ PRIME 4 G2.
 # AlphaTheta XDJ-AZ Custom UI Theme for Denon DJ PRIME 4 G2 (EngineX-OS)
 
 A QML interface overhaul bringing AlphaTheta XDJ-AZ and Rekordbox layouts, typography, and Pioneer Blue Waveforms to the Denon DJ PRIME 4 G2.

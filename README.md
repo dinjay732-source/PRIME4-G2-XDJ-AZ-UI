@@ -10,3 +10,6 @@ A QML interface overhaul bringing AlphaTheta XDJ-AZ and Rekordbox layouts, typog
 
 ## 🚀 Installation & Usage
 Refer to the repository documentation for SSH installation steps on the Denon DJ PRIME 4 G2 and instructions for restoring the stock UI.
+
+## ✅ Firmware Compatibility
+- **Denon DJ PRIME 4 G2** — Verified & tested up to **EngineX-OS `5.3.0.5 r2`**.

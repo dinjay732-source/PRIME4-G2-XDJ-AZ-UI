@@ -3862,7 +3862,7 @@ AIRMainWindow {
 	function scRowArt(title, artist, gen) {
 		const url = "http://127.0.0.1:8080/v1/enginex/art?song=" + encodeURIComponent(title) + "&artist=" + encodeURIComponent(artist)
 		const miss = scArtMisses[scScope + "|" + url]
-		return miss && Date.now() - miss.at < 600000 ? "qrc:/AlbumArtPlaceholder.png" : url
+		return miss && Date.now() - miss.at < 3500 ? "qrc:/AlbumArtPlaceholder.png" : url
 	}
 	function scRowArtSeen(url, failed) { // failed: the row's Image reached Image.Error (its own file has QtQuick's Image)
 		if (!failed || String(url).indexOf("http://127.0.0.1:8080/v1/enginex/art?") !== 0) return

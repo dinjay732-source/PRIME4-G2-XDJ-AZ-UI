@@ -1009,19 +1009,19 @@ FocusScope {
                     }
                     ProviderIcon {
                         id: providerIcon
-                        transform: Translate { x: 162 }
+                        transform: Translate { x: trackList.compactStyle ? 162 : 0 }
                     }
                     Explicit {
                         id: explicitImage
-                        transform: Translate { x: 162 }
+                        transform: Translate { x: trackList.compactStyle ? 162 : 0 }
                     }
                     StemsIcon {
                         id: stemsIcon
-                        transform: Translate { x: 162 }
+                        transform: Translate { x: trackList.compactStyle ? 162 : 0 }
                     }
                     Song {
                         id: songTextItem
-                        transform: Translate { x: 162 }
+                        transform: Translate { x: trackList.compactStyle ? 162 : 0 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1033,7 +1033,7 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
-                        transform: Translate { x: 162 }
+                        transform: Translate { x: trackList.compactStyle ? 162 : 0 }
                         objectName: "artist_tracklist"
                     }
                     Key {
@@ -1066,7 +1066,7 @@ FocusScope {
                         width: 146
                         height: parent.height - 16
                         z: 5
-                        visible: hasValidData && trackList.showOverView
+                        visible: hasValidData && trackList.showOverView && trackList.compactStyle
                     }
 
                     SamplerLoadHint {

@@ -2,7 +2,7 @@ import QtQuick 2.0
 
 Image {
     anchors.left: playOrderItem.visible ? playOrderItem.right : parent.left
-    anchors.leftMargin: row.state.indexOf("Compact") >= 0 ? 156 : 0
+    anchors.leftMargin: row.state.indexOf("Compact") >= 0 ? 152 : 0
     width: parent.height
     height: parent.height
     sourceSize.width: parent.height

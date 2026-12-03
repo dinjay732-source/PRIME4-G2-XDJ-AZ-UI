@@ -1009,19 +1009,19 @@ FocusScope {
                     }
                     ProviderIcon {
                         id: providerIcon
-                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 162 : 0 }
                     }
                     Explicit {
                         id: explicitImage
-                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 162 : 0 }
                     }
                     StemsIcon {
                         id: stemsIcon
-                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 162 : 0 }
                     }
                     Song {
                         id: songTextItem
-                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 162 : 0 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1033,7 +1033,7 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
-                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 162 : 0 }
                         objectName: "artist_tracklist"
                     }
                     Key {

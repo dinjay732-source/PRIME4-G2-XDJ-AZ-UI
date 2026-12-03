@@ -1061,9 +1061,9 @@ FocusScope {
                     Overview {
                         id: overviewItem
                         objectName: "overview_tracklist"
-                        x: 56
+                        x: 72
                         y: 8
-                        width: 146
+                        width: 130
                         height: parent.height - 16
                         z: 5
                         visible: hasValidData && trackList.showOverView && trackList.compactStyle

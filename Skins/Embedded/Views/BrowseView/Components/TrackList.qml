@@ -1066,7 +1066,7 @@ FocusScope {
                         width: Math.max(80, 206 - x)
                         height: parent.height - 16
                         z: 5
-                        visible: hasValidData && trackList.showOverView && trackList.compactStyle && trackList.height < 500
+                        visible: hasValidData && trackList.showOverView && row.state.indexOf("Compact") >= 0
                     }
 
                     SamplerLoadHint {

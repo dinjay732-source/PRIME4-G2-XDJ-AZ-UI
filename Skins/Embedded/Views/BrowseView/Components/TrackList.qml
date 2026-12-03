@@ -1061,9 +1061,10 @@ FocusScope {
                     Overview {
                         id: overviewItem
                         objectName: "overview_tracklist"
-                        x: albumArtImageItem.visible ? (albumArtImageItem.x + albumArtImageItem.width + 6) : 12
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
                         y: 8
-                        width: Math.max(80, 206 - x)
+                        width: 146
                         height: parent.height - 16
                         z: 5
                         visible: hasValidData && trackList.showOverView && row.state.indexOf("Compact") >= 0

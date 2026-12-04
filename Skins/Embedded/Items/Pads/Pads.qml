@@ -24,6 +24,9 @@ Control {
     )
     readonly property bool isWideLayout: width > 700
     readonly property bool isPadLayoutMirrored: !Config.ui.hasFixedPadLayout && deckIndex % 2 == 1
+    onVisibleChanged: if (!visible && padViewDeckModeSelect && padViewDeckModeSelect.visible) padViewDeckModeSelect.hide()
+
+    enabled: pads.padViewDeckModeSelect.padsEnabled
 
     background: Rectangle {
         color: Style.surface01Color
@@ -35,13 +38,14 @@ Control {
     }
 
     MouseArea {
-        enabled: pads.padViewDeckModeSelect.showModeSelectUI
+        enabled: pads.visible && pads.padViewDeckModeSelect.showModeSelectUI
         anchors.fill: parent
         onClicked: pads.padViewDeckModeSelect.show()
     }
 
     contentItem: RowLayout {
         spacing: 16
+        opacity: enabled ? 1.0 : 0.3
         layoutDirection: isPadLayoutMirrored ? Qt.RightToLeft : Qt.LeftToRight
 
         Control {
@@ -105,7 +109,7 @@ Control {
             }
             background: Rectangle {
                 color: Style.surface02Color
-                radius: 3
+                radius: 4
             }
         }
 
@@ -117,8 +121,8 @@ Control {
             Layout.fillHeight: true
             Layout.leftMargin: isPadLayoutMirrored ? 0 : 16
             Layout.rightMargin: isPadLayoutMirrored ? 16 : 0
-            Layout.topMargin: pads.scBeatJumpBank ? 8 : 16
-            Layout.bottomMargin: pads.scBeatJumpBank ? 8 : 16
+            Layout.topMargin: pads.scMixstream ? 4 : 16
+            Layout.bottomMargin: pads.scMixstream ? 4 : 16
             sourceComponent: Button {
                 objectName: "MixstreamSweepFx" + pads.deckIndex
                 padding: 0
@@ -140,9 +144,9 @@ Control {
             Layout.fillHeight: true
             Layout.leftMargin: padViewDeckModeSelect.showModeSelectUI && !isPadLayoutMirrored ? 0 : 16
             Layout.rightMargin: padViewDeckModeSelect.showModeSelectUI && isPadLayoutMirrored ? 0 : 16
-            Layout.topMargin: pads.scMixstream && pads.scBeatJumpBank ? 8 : 16
-            Layout.bottomMargin: pads.scMixstream && pads.scBeatJumpBank ? 8 : 16
-            spacing: pads.scBeatJumpBank ? 4 : 0
+            Layout.topMargin: pads.scMixstream ? 4 : 16
+            Layout.bottomMargin: pads.scMixstream ? 4 : 16
+            spacing: pads.scBeatJumpBank ? 3 : 0
 
             GridLayout {
                 id: padsLayout
@@ -167,6 +171,9 @@ Control {
                         readonly property PadViewInterface view: pads.padViewDeckModeSelect.padViews[index]
                         model: view.model
                         padStyle: view.padStyle
+                        scDeckIndex: pads.deckIndex
+                        scPadMode: padsLayout.padViewMode
+                        scSlotIndex: index
                     }
                 }
             }

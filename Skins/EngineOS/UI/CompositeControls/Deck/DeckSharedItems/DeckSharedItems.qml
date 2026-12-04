@@ -25,12 +25,20 @@ Item {
         PerformanceViewDeckInterface.GroupedMini,
         PerformanceViewDeckInterface.StackedMain,
         PerformanceViewDeckInterface.StackedMini,
+        PerformanceViewDeckInterface.WaveMain,
+        PerformanceViewDeckInterface.WaveMini,
+        PerformanceViewDeckInterface.ArtMain,
+        PerformanceViewDeckInterface.ArtMini,
     ]
     readonly property var landscapeLayouts: [
         PerformanceViewDeckInterface.GroupedMain,
         PerformanceViewDeckInterface.GroupedMini,
         PerformanceViewDeckInterface.StackedMain,
         PerformanceViewDeckInterface.StackedMini,
+        PerformanceViewDeckInterface.WaveMain,
+        PerformanceViewDeckInterface.WaveMini,
+        PerformanceViewDeckInterface.ArtMain,
+        PerformanceViewDeckInterface.ArtMini,
     ]
     readonly property var portraitLayouts: [PerformanceViewDeckInterface.Portrait]
 
@@ -42,6 +50,7 @@ Item {
     readonly property AutoLoop autoLoop: autoLoopLoader.item
     readonly property BeatJump beatJump: beatJumpLoader.item
     readonly property JP07SyncIndicator syncIndicator: syncIndicatorLoader.item
+    readonly property LeadIndicator leadIndicator: leadIndicatorLoader.item
     readonly property SoftTakeoverIndicators softTakeoverIndicators: softTakeoverIndicatorsLoader.item
     readonly property SpeedInfo speedInfo: speedInfoLoader.item
     readonly property DeckWaveformOverviewGroup overviewWaveformGroup: overviewWaveformGroupLoader.item
@@ -49,6 +58,9 @@ Item {
     readonly property Text pitchRangeText: pitchRangeTextLoader.item
     readonly property DeckLeadButton leadButton: leadButtonLoader.item
     readonly property Text pitchValueText: pitchValueTextLoader.item
+    readonly property MediaProgress mediaProgress: mediaProgressLoader.item
+    readonly property MediaTransport mediaTransport: mediaTransportLoader.item
+    readonly property MediaCloseButton mediaCloseButton: mediaCloseButtonLoader.item
 
     readonly property bool needleLockMouseAreaPressed: overviewWaveformGroup
         ? overviewWaveformGroup.needleLockMouseAreaPressed
@@ -72,7 +84,6 @@ Item {
 
         sourceComponent: ArtistSong {
             deckIndex: deckSharedItems.deckData.deckIndex
-            deckLoaded: deckSharedItems.deckData.songLoaded
             view: deckSharedItems.deckView.artistSongView
             scroll: deckSharedItems.deckData.activeDeck
             enableTrackInfo: deckSharedItems.canOpenTrackInfo
@@ -149,6 +160,13 @@ Item {
         sourceComponent: JP07SyncIndicator {
             deckIndex: deckSharedItems.deckData.deckIndex
         }
+    }
+
+    DeckSharedItemLoader {
+        id: leadIndicatorLoader
+        usedByLayouts: deckSharedItems.landscapeLayouts
+
+        sourceComponent: LeadIndicator {}
     }
 
     DeckSharedItemLoader {
@@ -239,6 +257,34 @@ Item {
             text: `${deckSharedItems.deckData.speedState > 0 ? "+" : ""}${deckSharedItems.deckData.speedState.toFixed(Math.abs(deckSharedItems.deckData.speedState) === 100 ? 0 : 2)}%`
             font: Style.fontH0
             color: Style.font01Color
+        }
+    }
+
+    DeckSharedItemLoader {
+        id: mediaProgressLoader
+        usedByLayouts: deckSharedItems.allLayouts
+
+        sourceComponent: MediaProgress {
+            view: deckSharedItems.deckView.progressView
+            isPlaying: !!deckSharedItems.deckView?.transportActions?.isPlaying
+        }
+    }
+
+    DeckSharedItemLoader {
+        id: mediaTransportLoader
+        usedByLayouts: deckSharedItems.allLayouts
+
+        sourceComponent: MediaTransport {
+            view: deckSharedItems.deckView.transportActions
+        }
+    }
+
+    DeckSharedItemLoader {
+        id: mediaCloseButtonLoader
+        usedByLayouts: deckSharedItems.allLayouts
+
+        sourceComponent: MediaCloseButton {
+            view: deckSharedItems.deckView.transportActions
         }
     }
 }

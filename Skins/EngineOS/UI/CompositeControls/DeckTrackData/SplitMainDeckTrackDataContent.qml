@@ -42,7 +42,6 @@ RowLayout {
         Layout.fillWidth: true
 
         deckIndex: deckTrackDataContent.deckIndex
-        deckLoaded: deckTrackDataContent.songLoaded
         view: deckTrackDataContent.deckView.artistSongView
 
         scroll: deckTrackDataContent.activeDeck
@@ -58,7 +57,6 @@ RowLayout {
         spacing: 0
 
         DeckInfoTimeInfo {
-            visible: false
             Layout.fillHeight: true
             Layout.rightMargin: 40
 
@@ -776,6 +774,7 @@ RowLayout {
                                         Layout.fillWidth: false
                                         Layout.preferredWidth: 52
                                         Layout.rightMargin: 4
+                                        deckIndex: scDisplay.deck
                                         view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                         spacing: 4
                                         iconWidth: 16
@@ -937,6 +936,7 @@ RowLayout {
                                 Layout.fillWidth: false
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.preferredWidth: 52
+                                deckIndex: scDisplay.deck
                                 view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                 spacing: 4
                                 iconWidth: 16

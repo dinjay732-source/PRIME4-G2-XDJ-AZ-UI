@@ -26,20 +26,13 @@ RowLayout {
 
     spacing: 8
 
-    Rectangle {
+    AlbumArt {
         Layout.fillHeight: true
-        Layout.minimumWidth: 46
-        Layout.maximumWidth: 46
-        radius: 2
-        color: deckTrackDataContent.activeDeck ? "#0088EE" : "#7C828D"
-        Column {
-            anchors.centerIn: parent
-            spacing: -2
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "DECK"; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 10; font.bold: true }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: deckTrackDataContent.deckIndex; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 22; font.bold: true }
-        }
+        Layout.minimumWidth: height
+        Layout.maximumWidth: height
+        deckIndex: deckTrackDataContent.deckIndex
+        enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
     }
-    
 
     ArtistSong {
         Layout.fillHeight: true
@@ -48,12 +41,11 @@ RowLayout {
         Layout.leftMargin: 4
 
         deckIndex: deckTrackDataContent.deckIndex
-        deckLoaded: deckTrackDataContent.songLoaded
         view: deckTrackDataContent.deckView.artistSongView
         scroll: deckTrackDataContent.activeDeck
 
-        songTextFont: Style.makeFont("sans-serif", 21, Font.Normal)
-        artistTextFont: Style.makeFont("sans-serif", 13, Font.Light)
+        songTextFont: Style.fontH1
+        artistTextFont: Style.fontH3
         enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
     }
 
@@ -63,56 +55,16 @@ RowLayout {
         Layout.fillHeight: true
         spacing: 0
 
-        Item {
-            id: azTopRemain
+        DeckInfoTimeInfo {
             Layout.fillHeight: true
-            Layout.preferredWidth: 108
-            Layout.rightMargin: 10
-            visible: deckTrackDataContent.songLoaded
-            property bool showElapsed: false
-            readonly property var td: deckTrackDataContent.deckIndex === 1 ? Planck.trackDataDeck1 : (deckTrackDataContent.deckIndex === 2 ? Planck.trackDataDeck2 : (deckTrackDataContent.deckIndex === 3 ? Planck.trackDataDeck3 : Planck.trackDataDeck4))
-            readonly property real totalSec: (td && td.lengthInSamples > 0) ? (td.lengthInSamples / 44100.0) : 0
-            readonly property real ratio: Math.max(0, Math.min(1, deckTrackDataContent.deckData ? (deckTrackDataContent.deckData.songPosition || 0) : 0))
-            readonly property real dispSec: showElapsed ? (totalSec * ratio) : Math.max(0, totalSec * (1.0 - ratio))
-            readonly property string timeStr: {
-                const sTot = Math.floor(dispSec)
-                const m = Math.floor(sTot / 60)
-                const s = sTot % 60
-                return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s
-            }
-            Row {
-                anchors.right: parent.right
-                y: 1; spacing: 3
-                Text { text: azTopRemain.showElapsed ? "ELAPSED" : "REMAIN"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
-                Text { text: "/ TIME"; color: "#7C828D"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
-            }
-            Text {
-                anchors.right: parent.right
-                y: 12
-                text: azTopRemain.totalSec > 0 ? azTopRemain.timeStr : "00:00"
-                color: "#FFFFFF"
-                font.family: "sans-serif"
-                font.pixelSize: 28
-                font.weight: Font.Light
-            }
-            MouseArea {
-                anchors.fill: parent
-                onClicked: azTopRemain.showElapsed = !azTopRemain.showElapsed
-            }
-        }
-        ColumnLayout {
-            visible: false
-            Layout.fillHeight: true
-            DeckInfoTimeInfo {
-            visible: false
-                Layout.fillHeight: true
-                Layout.minimumWidth: 96
-                textAligned: Text.AlignRight
-                showMilliseconds: false
-                extraTouchHeight: 24
-                timeFont: Style.makeFont("sans-serif", 28, Font.Light)
-                deckIndex: deckTrackDataContent.deckIndex
-            }
+            Layout.rightMargin: 16
+
+            textAligned: Text.AlignRight
+            showMilliseconds: false
+            extraTouchHeight: 24
+            timeFont: Style.fontH0
+
+            deckIndex: deckTrackDataContent.deckIndex
         }
 
         Separator {
@@ -120,7 +72,6 @@ RowLayout {
         }
 
         KeyInfo {
-            visible: false
             Layout.fillHeight: true
             font: Style.fontH0
             offsetFont: Style.fontH3
@@ -133,51 +84,12 @@ RowLayout {
             height: 32
         }
 
-        Rectangle {
-            Layout.preferredHeight: 68
-            Layout.minimumHeight: 68
-            Layout.preferredWidth: 148
-            Layout.minimumWidth: 148
-            Layout.alignment: Qt.AlignVCenter
-            color: "#000000"
-            border.color: "#FFFFFF"
-            border.width: 1.5
-            Text { x: 8; y: 5; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 14; font.weight: Font.Normal }
-            BpmInfo {
-                id: nativeBpmRef
-                objectName: "PerformanceView_Deck_BpmInfo"
-                visible: false
-                deckIndex: deckTrackDataContent.deckIndex
-            }
-            Row {
-                anchors.right: parent.right
-                anchors.rightMargin: 9
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 4
-                spacing: 1
-                readonly property var pCur: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/CurrentBPM")
-                readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
-                readonly property string fullStr: !deckTrackDataContent.songLoaded ? "---.0" : (val > 0 ? val.toFixed(1) : ((nativeBpmRef.bpmInfoView && nativeBpmRef.bpmInfoView.bpmText) ? (nativeBpmRef.bpmInfoView.bpmText + ".0") : "---.0"))
-                readonly property var parts: fullStr.split(".")
-                Text {
-                    id: bpmMainInt
-                    text: parent.parts[0]
-                    color: "#FFFFFF"
-                    font.family: Style.fontH3.family
-                    font.pixelSize: 46
-                    font.weight: Font.Light
-                    lineHeight: 0.85
-                }
-                Text {
-                    anchors.baseline: bpmMainInt.baseline
-                    text: "." + (parent.parts[1] || "0")
-                    color: "#FFFFFF"
-                    font.family: Style.fontH3.family
-                    font.pixelSize: 22
-                    font.weight: Font.Normal
-                    lineHeight: 0.85
-                }
-            }
+        BpmInfo {
+            objectName: "PerformanceView_Deck_BpmInfo"
+            Layout.preferredWidth: 104
+
+            deckIndex: deckTrackDataContent.deckIndex
+            font: Style.makeFont(Style.fontDisplay.family, 36, Font.Normal)
         }
     }
 
@@ -858,6 +770,7 @@ RowLayout {
                                         Layout.fillWidth: false
                                         Layout.preferredWidth: 52
                                         Layout.rightMargin: 4
+                                        deckIndex: scDisplay.deck
                                         view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                         spacing: 4
                                         iconWidth: 16
@@ -1019,6 +932,7 @@ RowLayout {
                                 Layout.fillWidth: false
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.preferredWidth: 52
+                                deckIndex: scDisplay.deck
                                 view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                 spacing: 4
                                 iconWidth: 16

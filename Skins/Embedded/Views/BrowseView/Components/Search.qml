@@ -184,11 +184,41 @@ FocusScope {
         }
     }
 
+    property bool scSyncingSearchFields: false
+    function scSyncFromEngine() {
+        scSyncingSearchFields = true
+        try {
+            var currentSearchConstraints = Planck.librarianController.searchConstraintRolesList()
+            var currentSearchConstraintsObj = ({})
+            for (var roleIndex = 0; roleIndex < currentSearchConstraints.length; ++roleIndex) {
+                currentSearchConstraintsObj[currentSearchConstraints[roleIndex]] = true
+            }
+            searchConstraints = currentSearchConstraintsObj
+            if (dialog) {
+                dialog.searchConstraint = searchConstraints
+            }
+        } finally {
+            scSyncingSearchFields = false
+        }
+    }
+
+    Connections {
+        target: typeof root !== "undefined" ? root : null
+        ignoreUnknownSignals: true
+        function onScSearchFieldsVersionChanged() {
+            search.scSyncFromEngine()
+        }
+    }
+
     ActionTranslatorStateChangeNotifier {
         prop: Planck.getProperty("/Client/Preferences/ResetAll")
         enabled: prop && prop.translator.state
         onChanged: {
             Planck.librarianController.resetSearchConstraintsToDefaults()
+            search.scSyncFromEngine()
+            if (typeof root !== "undefined" && root && root.scSaveSearchFields && (typeof root.scSameItems !== "function" || !root.scSameItems(root.scSearchFields, ["song", "artist"]))) {
+                root.scSaveSearchFields(["song", "artist"])
+            }
         }
     }
 
@@ -236,7 +266,14 @@ FocusScope {
             dialog.forceActiveFocus()
 
             dialog.searchConstraintChanged.connect(function () {
+                if (search.scSyncingSearchFields) return
                 searchConstraints = dialog.searchConstraint
+                if (typeof root !== "undefined" && root && root.scSaveSearchFields) {
+                    const constraints = Object.keys(searchConstraints)
+                    if (constraints.length > 0) {
+                        root.scSaveSearchFields(constraints)
+                    }
+                }
             })
         }
     }
@@ -282,27 +319,11 @@ FocusScope {
         }
 
         onTextChanged: {
-            var isStreaming = Planck.librarianController && Planck.librarianController.streamingInterfaceController && Planck.librarianController.streamingInterfaceController.accountSelected
-            if (isStreaming && text.length > 0) {
-                var pColl = Planck.getProperty("/Client/Librarian/Collection")
-                if (pColl && pColl.translator && pColl.translator.string !== CollectionNameStreamingSearch) {
-                    pColl.translator.string = CollectionNameStreamingSearch
-                }
-                var pStreamSearch = Planck.getProperty("/Client/Librarian/StreamingCollection/Search")
-                if (pStreamSearch && pStreamSearch.translator) {
-                    pStreamSearch.translator.string = text
-                }
-            }
             pSearchString.translator.string = text
         }
     }
 
     Component.onCompleted: {
-        var currentSearchConstraints = Planck.librarianController.searchConstraintRolesList()
-        var currentSearchConstraintsObj = {}
-        for (var roleIndex = 0; roleIndex < currentSearchConstraints.length; ++roleIndex) {
-            currentSearchConstraintsObj[currentSearchConstraints[roleIndex]] = true
-        }
-        searchConstraints = currentSearchConstraintsObj
+        search.scSyncFromEngine()
     }
 }

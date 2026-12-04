@@ -84,6 +84,30 @@ Control {
             backgroundColor: responsiveWaveform.gradientVisible ? "transparent" : "#000000"
         }
 
+        Loader {
+            Layout.fillWidth: true
+
+            active: responsiveWaveform.padViewController && responsiveWaveform.padViewController.visible
+            visible: active && responsiveWaveform.padViewController.visible
+
+            sourceComponent: DeckPads {
+                id: bottomPads
+                persistent: true
+                padsModel: responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation)
+                decksSwapped: responsiveWaveform.deckControl.decksSwapped
+                backgroundColor: responsiveWaveform.transparentDeckBackgrounds ? "transparent" : "#000000"
+
+                Connections {
+                    target: responsiveWaveform.padViewController
+                    function onBottomPadsIndexesChanged() {
+                        bottomPads.padsModel = responsiveWaveform.padViewController.bottomPadsIndexes(
+                            planckQuickView.screenLocation
+                        )
+                    }
+                }
+            }
+        }
+
         Decks {
             id: topDecks
             Layout.fillWidth: true
@@ -138,32 +162,6 @@ Control {
                 !planckQuickView.isMainScreen
         }
 
-        Loader {
-            Layout.fillWidth: true
-
-            active: responsiveWaveform.padViewController && responsiveWaveform.padViewController.visible &&
-                (!bottomDecks.visible ||
-                    Config.device.hasSideScreens ||
-                    responsiveWaveform.deckControl.useLayoutProxyDeck)
-            visible: active && responsiveWaveform.padViewController.visible
-
-            sourceComponent: DeckPads {
-                id: bottomPads
-                persistent: true
-                padsModel: responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation)
-                decksSwapped: responsiveWaveform.deckControl.decksSwapped
-                backgroundColor: responsiveWaveform.transparentDeckBackgrounds ? "transparent" : "#000000"
-
-                Connections {
-                    target: responsiveWaveform.padViewController
-                    function onBottomPadsIndexesChanged() {
-                        bottomPads.padsModel = responsiveWaveform.padViewController.bottomPadsIndexes(
-                            planckQuickView.screenLocation
-                        )
-                    }
-                }
-            }
-        }
 
         Loader {
             id: fxView

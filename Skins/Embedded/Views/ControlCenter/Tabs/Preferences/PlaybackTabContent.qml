@@ -79,8 +79,8 @@ FlickableTabContent {
 			text: (Math.scI18n ? Math.scI18n.t("Color FX Style") : "Color FX Style")
 			// Played by each channel's filter knob; shown only where the hook installed that (its ready marker).
 			visible: root.scColorFxAvailable && !root.scOff("dsp-guards")
-			readonly property var ids: ["off", "spiral", "pitch_echo", "slip_roll", "dub_echo", "space"]
-			values: ["Off", "Spiral", "Pitch Echo", "Slip Roll", "Dub Echo", "Space"]
+			readonly property var ids: ["off", "dub_echo", "space"]
+			values: ["Off", "Dub Echo", "Space"]
 			currentValue: values[Math.max(0, ids.indexOf(root.scPioneerFx))]
 			onSelected: function(index) { root.scCall("pioneerFx=" + ids[index]) }
 		},
@@ -99,7 +99,7 @@ FlickableTabContent {
 			wrapMode: Text.WordWrap
 			color: "#9a9a9a"
 			font.pixelSize: 16
-			text: (Math.scI18n ? Math.scI18n.t("Spiral / Pitch Echo / Dub Echo only; stock Beat FX stay in beats") : "Spiral / Pitch Echo / Dub Echo only; stock Beat FX stay in beats")
+			text: (Math.scI18n ? Math.scI18n.t("Dub Echo / Space; stock Beat FX stay in beats") : "Dub Echo / Space; stock Beat FX stay in beats")
 		},
 		EntryBase.ListEntry {
 			text: (Math.scI18n ? Math.scI18n.t("PX Delay Time (ms)") : "PX Delay Time (ms)")

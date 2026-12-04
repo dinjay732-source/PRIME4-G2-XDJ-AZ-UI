@@ -19,7 +19,7 @@ WaveformOverview {
         id: background
         z: -1
         anchors.fill: parent
-        color: Style.surface01Color
+        color: "#05070A"
     }
 
     MouseArea {

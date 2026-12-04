@@ -111,100 +111,6 @@ RowLayout {
         visible: true
     }
 
-    Loader {
-        objectName: "EngineX_DeckBarActionLoader_" + deckPerformanceDataContent.deckData.deckIndex
-        Layout.fillWidth: false
-        Layout.alignment: Qt.AlignVCenter
-        Layout.leftMargin: 4
-        Layout.rightMargin: 4
-        active: Config.audio.fx.hasNHFx && !deckPerformanceDataContent.isRemoteDeck && typeof root !== "undefined" && !!root && root.scDeckBarAction !== "off"
-        visible: active
-        sourceComponent: Item {
-            readonly property int deckIdx: deckPerformanceDataContent.deckData.deckIndex
-            readonly property var pSlip: Planck.getProperty("/Engine/Deck" + deckIdx + "/Track/SlipMode")
-            readonly property bool slipOn: !!(pSlip && pSlip.translator && pSlip.translator.state)
-            implicitWidth: root.scDeckBarAction === "beatjump" ? 80 : 56
-            implicitHeight: 24
-            Rectangle {
-                objectName: "EngineX_DeckBarSlip_" + deckIdx
-                anchors.fill: parent
-                visible: root.scDeckBarAction === "slip"
-                radius: 5
-                color: slipOn ? Style.active01Color : (scSlipMa.pressed ? "#2c3038" : "#14161a")
-                border.width: 1.5
-                border.color: slipOn ? Style.active01Color : "#f0f0f0"
-                Text {
-                    anchors.centerIn: parent
-                    text: "SLIP"
-                    font.pixelSize: 12
-                    font.bold: true
-                    color: slipOn ? Style.surface01Color : "#ffffff"
-                }
-                MouseArea {
-                    id: scSlipMa
-                    anchors.fill: parent
-                    onClicked: {
-                        if (pSlip && pSlip.translator && pSlip.translator.editable !== false)
-                            pSlip.translator.state = !pSlip.translator.state
-                    }
-                }
-            }
-            Row {
-                anchors.fill: parent
-                visible: root.scDeckBarAction === "beatjump"
-                spacing: 4
-                Rectangle {
-                    objectName: "EngineX_DeckBarBjHalve_" + deckIdx
-                    width: 38
-                    height: 24
-                    radius: 5
-                    color: scBarBjHalveMa.pressed ? "#2c3038" : "#14161a"
-                    border.width: 1.5
-                    border.color: "#f0f0f0"
-                    Text {
-                        anchors.centerIn: parent
-                        text: "\u00d71/2"
-                        font.pixelSize: 11
-                        font.bold: true
-                        color: "#ffffff"
-                    }
-                    MouseArea {
-                        id: scBarBjHalveMa
-                        anchors.fill: parent
-                        onClicked: {
-                            const p = Planck.getProperty("/Engine/Deck" + deckIdx + "/Track/BeatJump/BeatJumpHalve")
-                            if (p && p.translator) p.translator.state = true
-                        }
-                    }
-                }
-                Rectangle {
-                    objectName: "EngineX_DeckBarBjDouble_" + deckIdx
-                    width: 38
-                    height: 24
-                    radius: 5
-                    color: scBarBjDoubleMa.pressed ? "#2c3038" : "#14161a"
-                    border.width: 1.5
-                    border.color: "#f0f0f0"
-                    Text {
-                        anchors.centerIn: parent
-                        text: "\u00d72"
-                        font.pixelSize: 11
-                        font.bold: true
-                        color: "#ffffff"
-                    }
-                    MouseArea {
-                        id: scBarBjDoubleMa
-                        anchors.fill: parent
-                        onClicked: {
-                            const p = Planck.getProperty("/Engine/Deck" + deckIdx + "/Track/BeatJump/BeatJumpDouble")
-                            if (p && p.translator) p.translator.state = true
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     SoftTakeoverIndicators {
         id: softTakeoverIndicators
 
@@ -1006,7 +912,6 @@ RowLayout {
                                         Layout.fillWidth: false
                                         Layout.preferredWidth: 52
                                         Layout.rightMargin: 4
-                                        deckIndex: scDisplay.deck
                                         view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                         spacing: 4
                                         iconWidth: 16
@@ -1168,7 +1073,6 @@ RowLayout {
                                 Layout.fillWidth: false
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.preferredWidth: 52
-                                deckIndex: scDisplay.deck
                                 view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                 spacing: 4
                                 iconWidth: 16

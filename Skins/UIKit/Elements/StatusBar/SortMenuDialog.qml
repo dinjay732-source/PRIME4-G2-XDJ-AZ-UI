@@ -36,12 +36,11 @@ SlideDialog {
 
                 UnderlinedButton {
                     id: cell
-                    objectName: `SortMenu_Button_${modelData.field}`
+                    objectName: `SortMenu_Button_${modelData.role}`
                     width: (grid.width - grid.spacing) / 2
                     height: rowHeight
                     text: modelData.label
-                    active: sortMenuDialog.sortViewModel &&
-                        modelData.field === sortMenuDialog.sortViewModel.currentField
+                    active: sortMenuDialog.sortViewModel && modelData.role === sortMenuDialog.sortViewModel.currentRole
 
                     onClicked: {
                         const cc = Planck.librarianController.currentCollectionController
@@ -51,12 +50,12 @@ SlideDialog {
                                 scReq.open("POST", "http://127.0.0.1:8080/v1/enginex/ui", true)
                                 scReq.setRequestHeader("Content-Type", "application/json")
                                 scReq.send(JSON.stringify({
-                                    "streamSortRole": modelData.field === "playOrder" ? "default" : modelData.field
+                                    "streamSortRole": modelData.role === "playOrder" ? "default" : modelData.role
                                 }))
                             } catch (e) {}
                         }
                         if (sortMenuDialog.sortViewModel) {
-                            sortMenuDialog.sortViewModel.selectField(modelData.field)
+                            sortMenuDialog.sortViewModel.selectRole(modelData.role)
                         }
                         onScreen = false
                     }

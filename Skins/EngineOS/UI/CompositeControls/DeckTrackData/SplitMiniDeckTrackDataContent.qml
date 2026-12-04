@@ -40,6 +40,7 @@ RowLayout {
         Layout.fillHeight: true
         Layout.fillWidth: true
         deckIndex: deckTrackDataContent.deckIndex
+        deckLoaded: deckTrackDataContent.songLoaded
         view: deckTrackDataContent.deckView.artistSongView
         scroll: deckTrackDataContent.activeDeck
         enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
@@ -128,6 +129,7 @@ RowLayout {
         DeckInfoTimeInfo {
             Layout.fillHeight: true
             Layout.minimumWidth: 148
+            Layout.preferredWidth: 148
 
             textAligned: Text.AlignHCenter
             showMilliseconds: false

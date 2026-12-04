@@ -44,7 +44,7 @@ Loader {
         Connections {
             target: service.controller
             function onShowPairingDialog(provider) {
-				if (root.scCarries(provider) && root.scQuiet()) return
+				if (root.scQuiet()) return
                 service.timeLeft = -1
                 service.provider = provider
                 pShow.translator.state = true

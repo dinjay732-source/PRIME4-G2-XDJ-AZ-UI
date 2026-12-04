@@ -41,7 +41,7 @@ OverlayWithHeader {
     Connections {
         target: loginDialog.controller
         function onShowLoginDialog(provider) {
-			if (root.scCarries(provider) && (root.scQuiet() || root.scUnasked(provider))) return
+			if (root.scQuiet() || root.scUnasked(provider)) return
             pShow.translator.state = true
             loginDialog.provider = provider
         }

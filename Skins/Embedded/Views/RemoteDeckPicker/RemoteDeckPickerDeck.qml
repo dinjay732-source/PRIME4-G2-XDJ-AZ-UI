@@ -28,7 +28,6 @@ MouseArea {
     function triggerSelection() {
         var jsonMessage =
             '{ "uuid": "' + entry.itemData.remoteUuid + '", "deckIndex": ' + entry.itemData.deckIndex + " }"
-        if (typeof selectionDialog !== "undefined" && selectionDialog && selectionDialog.scIdPicked) selectionDialog.scIdPicked(entry.itemData)
         pDeckInformation.translator.string = jsonMessage
     }
 

@@ -5,7 +5,7 @@ import '../../../Base'
 GridEditButtonDefault {
     objectName: "BeatGridEditor_IncreaseBpmButton"
     enabled: viewController.currentDeckState.canIncreaseBpm
-    onPressedChanged: viewController.setIncreasingBpm(pressed)
+    onPressedChanged: { if (pressed && typeof root !== "undefined" && root && root.scShadowDebug) root.scPerfGridMut++; viewController.setIncreasingBpm(pressed) }
     text: (Math.scI18n ? Math.scI18n.t("Increase BPM") : "Increase BPM")
     icon.source: Qt.resolvedUrl("img/plus.png")
 }

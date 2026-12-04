@@ -23,6 +23,10 @@ Item {
     readonly property var deckData: deckView && deckView.deckData
 
     readonly property int trackLength: overview.trackData ? overview.trackData.lengthInSamples : 0
+    readonly property var scHead: typeof root !== "undefined" && root && root.scShadowHeadOf ? root.scShadowHeadOf(waveformOverview.deckIndex) : null
+    readonly property bool scHasShadowLoop: !!scHead && typeof scHead.loopStatus === "number"
+    readonly property QObjProperty pScSampleRate: Planck.getProperty("/Engine/Deck%1/Track/SampleRate".arg(waveformOverview.deckIndex))
+    readonly property real scSampleRate: pScSampleRate && pScSampleRate.translator ? pScSampleRate.translator.value : 0
 
     readonly property QObjProperty pPlayPosition: Planck.getProperty(
         "/Engine/Deck%1/Track/PlayPosition".arg(waveformOverview.deckIndex)
@@ -118,17 +122,18 @@ Item {
 
             remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
             remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
-            remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#1e84ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
+            remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#42b8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
             elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
             elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-            elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "blue" ? "#0e4280" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
+            elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "blue" ? "#215c80" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
 
             property QObjProperty waveformStyleProperty: Planck.getProperty(
                 "/Client/Preferences/Profile/Application/WaveformStyle"
             )
             rgbMode: (waveformStyleProperty.translator && waveformStyleProperty.translator.index == 1) || isRemoteDeck
 
-            displayType: (root.scWave !== "blue" && Planck.getProperty("/Client/Preferences/Profile/Application/TrackOverviewStyle").translator.index === 1)
+            displayType: Planck.getProperty("/Client/Preferences/Profile/Application/TrackOverviewStyle").translator
+                .index === 1
                 ? WaveformOverviewView.Butterfly
                 : WaveformOverviewView.Praline
         }
@@ -153,6 +158,7 @@ Item {
         }
 
         Rectangle {
+            objectName: "Deck_WaveformOverview_ActiveLoop"
             x: clippedLoopX
             width: clippedLoopWidth
             height: availableHeight
@@ -162,27 +168,37 @@ Item {
             opacity: loopEnableState ? 0.35 : 0.2
 
             readonly property bool clipping: proposedLoopX < overview.x
-            readonly property int proposedLoopX: (loopInPosition / trackLength) * overview.width
-            readonly property int proposedLoopWidth: ((loopOutPosition - loopInPosition) / trackLength) * overview.width
+            readonly property int proposedLoopX: trackLength > 0 ? (loopInPosition / trackLength) * overview.width : 0
+            readonly property int proposedLoopWidth: trackLength > 0
+                ? ((loopOutPosition - loopInPosition) / trackLength) * overview.width
+                : 0
             readonly property int clippedLoopX: Math.max(overview.x, proposedLoopX)
             readonly property int clippedLoopWidth: clipping
                 ? Math.max(0, proposedLoopWidth - Math.abs(overview.x - proposedLoopX))
                 : proposedLoopWidth
 
-            property real currentLoopInPosition: waveformOverview.deckData
+            property real currentLoopInPosition: waveformOverview.scHasShadowLoop
+                ? (waveformOverview.scSampleRate > 0 && (waveformOverview.scHead.loopStatus & 0x01) ? Math.round(waveformOverview.scHead.loopIn * waveformOverview.scSampleRate / 1000) : -1)
+                : waveformOverview.deckData
                 ? waveformOverview.deckData.loopRegions.currentLoopInPosition
                 : -1
-            property real currentLoopOutPosition: waveformOverview.deckData
+            property real currentLoopOutPosition: waveformOverview.scHasShadowLoop
+                ? (waveformOverview.scSampleRate > 0 && (waveformOverview.scHead.loopStatus & 0x02) ? Math.round(waveformOverview.scHead.loopOut * waveformOverview.scSampleRate / 1000) : -1)
+                : waveformOverview.deckData
                 ? waveformOverview.deckData.loopRegions.currentLoopOutPosition
                 : -1
-            property bool loopEnableState: waveformOverview.deckData
+            property bool loopEnableState: waveformOverview.scHasShadowLoop
+                ? !!waveformOverview.scHead.loop
+                : waveformOverview.deckData
                 ? waveformOverview.deckData.loopRegions.loopEnableState
                 : false
-            property int currentLoopStatus: waveformOverview.deckData
+            property int currentLoopStatus: waveformOverview.scHasShadowLoop
+                ? (waveformOverview.scSampleRate > 0 ? waveformOverview.scHead.loopStatus : 0)
+                : waveformOverview.deckData
                 ? waveformOverview.deckData.loopRegions.currentLoopStatus
                 : 0
 
-            property double nowLinePositionInSamples: (nowLine.x / parent.width) * trackLength
+            property double nowLinePositionInSamples: parent.width > 0 ? (nowLine.x / parent.width) * trackLength : 0
 
             property double loopInPosition: currentLoopStatus & 0x01 ? currentLoopInPosition : nowLinePositionInSamples
             property double loopOutPosition: currentLoopStatus & 0x02
@@ -194,8 +210,8 @@ Item {
             model: 8
 
             WaveformOverviewLoop {
-                x: (loopIn / trackLength) * parent.width
-                width: ((loopRegionOutPosition - loopIn) / trackLength) * parent.width
+                x: trackLength > 0 ? (loopIn / trackLength) * parent.width : 0
+                width: trackLength > 0 ? ((loopRegionOutPosition - loopIn) / trackLength) * parent.width : 0
                 height: availableHeight
                 opacity: 0.5
                 zebra: activeOnLoad
@@ -215,7 +231,7 @@ Item {
         }
 
         WaveformOverviewCueMarker {
-            x: (cuePosition / trackLength) * parent.width - width / 2.0
+            x: trackLength > 0 ? (cuePosition / trackLength) * parent.width - width / 2.0 : -width / 2.0
             height: availableHeight
             visible: overview.trackData && waveformOverview.songLoaded
             markerColor: Style.icon02Color
@@ -228,30 +244,38 @@ Item {
             model: 8
 
             WaveformOverviewQuickCueMarker {
-                id: ovQcm
                 objectName: "Deck_WaveformOverview_QuickCueMarker"
-                x: (quickCuePosition / trackLength) * parent.width - width / 2.0
+                x: trackLength > 0 ? (quickCuePosition / trackLength) * parent.width - width / 2.0 : -width / 2.0
                 height: availableHeight
 
                 property int cueIndex: index + 1
                 property var quickCue: waveformOverview.deckData && waveformOverview.deckData.getQuickCue(cueIndex)
                 visible: quickCue ? quickCue.exists : false
                 property real quickCuePosition: quickCue ? quickCue.position : 0
-                markerColor: ["#FFE600", "#FF7A00", "#A832FF", "#FF1E1E", "#38FF5C", "#00A838", "#00E5FF", "#0066FF"][cueIndex - 1] || (quickCue ? quickCue.color : "red")
+                markerColor: quickCue ? quickCue.color : "red"
 
                 triangleScale: waveformOverview.markerScale
+
                 Rectangle {
-                    y: 0
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 14; height: 14; radius: 2
-                    color: ["#FFE600", "#FF7A00", "#A832FF", "#FF1E1E", "#38FF5C", "#00A838", "#00E5FF", "#0066FF"][ovQcm.cueIndex - 1] || "#FFE600"
-                    border.color: "#0A0C10"; border.width: 1
-                    visible: ovQcm.visible
+                    objectName: "Deck_WaveformOverview_QuickCueBadge_" + cueIndex
+                    visible: parent.visible && waveformOverview.height >= 36
+                    width: 11
+                    height: 11
+                    radius: 2
+                    x: Math.max(-parent.x, Math.min(waveformOverviewContainer.width - parent.x - width, (parent.width - width) / 2.0))
+                    y: Math.min(waveformOverviewContainer.height - height, parent.height - height + 1)
+                    color: "#000000"
+                    border.width: 1
+                    border.color: parent.markerColor
+
                     Text {
                         anchors.centerIn: parent
-                        text: ["A", "B", "C", "D", "E", "F", "G", "H"][ovQcm.cueIndex - 1] || ""
-                        color: "#0A0C10"
-                        font.family: "sans-serif"; font.pixelSize: 10; font.bold: true
+                        text: String(cueIndex)
+                        color: parent.border.color
+                        font.pixelSize: 9
+                        font.bold: true
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
             }
@@ -608,24 +632,23 @@ Item {
         readonly property int busyState: live && wave ? root.scShadowBusy(sample, meta, detailed) : 0
         // While the detail is still coming, the scrolling lane shows only grid + playhead; a stretched overview there looks like the whole song (user report 11-10).
         readonly property string imageUrl: !meta ? "" : (overview ? meta.overviewUrl || meta.waveformUrl : detailed ? meta.waveformUrl || meta.overviewUrl : meta.detailPending ? "" : meta.overviewUrl || meta.waveformUrl) || ""
-        readonly property bool blueMode: root.scWave === "blue"
         readonly property bool rgb: graphical && (wave && typeof owner.waveformStyleProperty !== "undefined" && owner.waveformStyleProperty.translator ? owner.waveformStyleProperty.translator.index === 1 : root.scWave === "rgb")
-        readonly property color lowColor: (blueMode ? "#0068ff" : rgb ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor)))
+        readonly property color lowColor: (rgb ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor)))
         readonly property color pastLowColor: (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
-        readonly property color midColor: (blueMode ? "#0068ff" : rgb ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor)))
+        readonly property color midColor: (rgb ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor)))
         readonly property color pastMidColor: (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-        readonly property color highColor: (blueMode ? "#1e84ff" : rgb ? "#0078ff" : (root.scWave === "blue" ? "#1e84ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor)))
-        readonly property color pastHighColor: (root.scWave === "blue" ? "#0e4280" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
-        readonly property real saturation: blueMode ? 1.0 : 1.612
-        readonly property real brightAmp: blueMode ? 0.04 : 0.473
-        readonly property real brightGain: blueMode ? 1.05 : 2.405
-        readonly property real brightFloor: blueMode ? 0.0 : 0.197
+        readonly property color highColor: (rgb ? "#0078ff" : (root.scWave === "blue" ? "#42b8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor)))
+        readonly property color pastHighColor: (root.scWave === "blue" ? "#215c80" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
+        readonly property real saturation: 1.612
+        readonly property real brightAmp: 0.473
+        readonly property real brightGain: 2.405
+        readonly property real brightFloor: 0.197
         property string paletteQuery: ""
         property string pastPaletteQuery: ""
         function refreshPalette() {
             const suffix = "&saturation=" + saturation + "&brightAmp=" + brightAmp + "&brightGain=" + brightGain + "&brightFloor=" + brightFloor + (half ? "&half=1" : "")
-            paletteQuery = "rgb=" + ((rgb || blueMode) ? "1" : "0") + "&low=" + String(lowColor).slice(1) + "&mid=" + String(midColor).slice(1) + "&high=" + String(highColor).slice(1) + suffix
-            pastPaletteQuery = (rgb || blueMode) ? paletteQuery + "&dim=0.6" : "rgb=0&low=" + String(pastLowColor).slice(1) + "&mid=" + String(pastMidColor).slice(1) + "&high=" + String(pastHighColor).slice(1) + suffix
+            paletteQuery = "rgb=" + (rgb ? "1" : "0") + "&low=" + String(lowColor).slice(1) + "&mid=" + String(midColor).slice(1) + "&high=" + String(highColor).slice(1) + suffix
+            pastPaletteQuery = rgb ? paletteQuery + "&dim=0.6" : "rgb=0&low=" + String(pastLowColor).slice(1) + "&mid=" + String(pastMidColor).slice(1) + "&high=" + String(pastHighColor).slice(1) + suffix
         }
         onRgbChanged: paletteUpdate.restart()
         onHalfChanged: paletteUpdate.restart()

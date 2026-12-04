@@ -8,15 +8,13 @@ ElementsSettings.SettingsOverlay {
     id: dialog
     objectName: "OfflineLibraryManagement"
 
-    readonly property OfflineLibraryController controller: Planck.librarianController.offlineLibraryController
+    readonly property OfflineLibraryViewModelInterface viewModel: PlanckGUI.views.offlineLibrary
+    readonly property StreamingReAnalysisViewModelInterface reAnalysis: PlanckGUI.views.offlineReAnalysis
 
     Connections {
-        target: dialog.controller
+        target: dialog.viewModel
 
-        function onShowUtility() {
-            if (dialog.controller) {
-                dialog.controller.refresh()
-            }
+        function onShowRequested() {
             dialog.open()
         }
     }
@@ -43,7 +41,7 @@ ElementsSettings.SettingsOverlay {
             Layout.preferredHeight: 80
             Layout.fillWidth: true
             label: (Math.scI18n ? Math.scI18n.t("Storage Used") : "Storage Used")
-            value: dialog.controller ? dialog.controller.offlineStorageUsed : ""
+            value: dialog.viewModel ? dialog.viewModel.storageUsedLabel : ""
         }
         ElementsSettings.Separator {}
 
@@ -52,7 +50,7 @@ ElementsSettings.SettingsOverlay {
             Layout.preferredHeight: 80
             Layout.fillWidth: true
             label: (Math.scI18n ? Math.scI18n.t("Offline Track Total") : "Offline Track Total")
-            value: dialog.controller ? dialog.controller.offlineTrackCount : 0
+            value: dialog.viewModel ? dialog.viewModel.trackCount : 0
         }
         ElementsSettings.Separator {}
 
@@ -63,24 +61,25 @@ ElementsSettings.SettingsOverlay {
             label: (Math.scI18n ? Math.scI18n.t("Remove All Tracks") : "Remove All Tracks")
             buttons: ["Remove"]
             onClicked: () => {
-                let messageObject = {
-                    id: "RemoveOfflineTracksDialog",
-                    type: Prompt.Warning,
-                    title: (Math.scI18n ? Math.scI18n.t("Remove Offline Tracks") : "Remove Offline Tracks"),
-                    message:
-                        "Are you sure you want to remove all Offline Streaming tracks from your internal storage? ",
-                    options: Prompt.Yes | Prompt.No,
+                if (dialog.viewModel) {
+                    dialog.viewModel.requestRemoveAll()
                 }
-
-                let prompt = PlanckGUI.views.prompts.post(messageObject)
-                prompt.finished.connect(role => {
-                    if (role === Prompt.AcceptRole) {
-                        if (dialog.controller) {
-                            dialog.controller.removeAllTracks()
-                        }
-                    }
-                })
             }
+        }
+        ElementsSettings.Separator {}
+
+        ElementsSettings.ButtonsEntry {
+            objectName: "OfflineLibrary_ReAnalyzeEntry"
+            Layout.preferredHeight: 80
+            Layout.fillWidth: true
+            label: "Re-analyze streaming track on deck"
+            buttonHorizontalPadding: 16
+            // The default disabled surface is the modal's own background
+            disabledButtonSurfaceColor: Style.surface03Color
+            disabledButtonTextColor: Style.disabled01Color
+            buttons: dialog.reAnalysis ? dialog.reAnalysis.deckButtons : []
+            onClicked: (label, index) =>
+                dialog.reAnalysis.requestReAnalysis(dialog.reAnalysis.deckButtons[index].deckIndex)
         }
     }
 }

@@ -52,6 +52,26 @@ StackView {
         }
     }
 
+    property var scChildModelsSeq: ({ n: 0 })
+
+    function scNotifyChildModels(cv) {
+        if (!cv) return
+        scChildModelsSeq.n = (scChildModelsSeq.n + 1) % 1000000000
+        cv.scChildModelsRev = scChildModelsSeq.n
+    }
+
+    function scReleaseChildModel(m) {
+        if (!m || typeof m.destroy !== "function") return
+        for (let i = 0; i < stackView.depth; i++) {
+            const it = stackView.get(i, StackView.DontLoad)
+            if (it && it.model === m) {
+                it.scOwnsModel = true
+                return
+            }
+        }
+        m.destroy()
+    }
+
     function deepSelectRememberedLocation(
         modelIndex,
         shouldPush = false,
@@ -89,6 +109,7 @@ StackView {
                     stackViewDelegate,
                     {
                         model: childModel,
+                        scOwnsModel: true,
                         name: itemId,
                         path: stackView.currentItemPath + "\x01" + itemId,
                         currentRowIndex: defaultSubIndex,
@@ -125,6 +146,7 @@ StackView {
                         stackViewDelegate,
                         {
                             model: childModel,
+                            scOwnsModel: true,
                             name: currentItem.model.data(index),
                         },
                         StackView.Immediate
@@ -217,6 +239,8 @@ StackView {
 
             property string modelId
             property var childModels: []
+            property bool scOwnsModel: false
+            property int scChildModelsRev: 0
             property bool isScrollingPage: false
             readonly property bool isScrolling: isScrollingPage || movingVertically
 
@@ -390,6 +414,9 @@ StackView {
                     stackView.fetchCount--
                 }
                 breadcrumbView.stackviewContentDestroyed()
+                if (scOwnsModel && model && typeof model.destroy === "function") {
+                    model.destroy()
+                }
             }
 
             Keys.onPressed: event => {
@@ -459,7 +486,9 @@ StackView {
             Connections {
                 target: model
                 function onRowsRemoved(parent, first, last) {
-                    contentView.childModels.splice(first, last - first + 1)
+                    const removed = contentView.childModels.splice(first, last - first + 1)
+                    stackView.scNotifyChildModels(contentView)
+                    for (let i = 0; i < removed.length; i++) stackView.scReleaseChildModel(removed[i])
                     if (rowCount === 0 && breadcrumbView.popEmptyFolders) {
                         breadcrumbView.pop()
                     }
@@ -468,7 +497,10 @@ StackView {
             Connections {
                 target: model
                 function onRowsInserted(parent, first, last) {
+                    const prevModels = contentView.childModels
                     contentView.childModels = []
+                    stackView.scNotifyChildModels(contentView)
+                    for (let i = 0; i < prevModels.length; i++) stackView.scReleaseChildModel(prevModels[i])
                 }
                 enabled: breadcrumbView.editMode
             }
@@ -589,7 +621,12 @@ StackView {
                         if (newChildModel.canFetchMore(newChildModel.index(-1, -1))) {
                             newChildModel.fetchMore(newChildModel.index(-1, -1))
                         }
+                        const prevChild = contentView.childModels[rowIndex]
                         contentView.childModels[rowIndex] = newChildModel
+                        stackView.scNotifyChildModels(contentView)
+                        if (prevChild && prevChild !== newChildModel) {
+                            stackView.scReleaseChildModel(prevChild)
+                        }
                         newChildModel
                     }
                 }
@@ -808,6 +845,7 @@ StackView {
         Component {
             id: scrollBar
             ScrollBar {
+                objectName: "PlaylistsScrollBar"
                 delegate: contentView
                 parent: contentView
             }

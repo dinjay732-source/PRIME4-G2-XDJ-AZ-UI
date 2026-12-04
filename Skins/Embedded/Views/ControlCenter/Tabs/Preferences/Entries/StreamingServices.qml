@@ -6,13 +6,13 @@ SectionWithModel {
 	label: (Math.scI18n ? Math.scI18n.t("Streaming") : "Streaming")
 
 	Repeater {
-		model: root.scServices.filter(s => s.id !== "rekordbox") // a computer on the link, not a service to switch
+		model: root.scServices.filter(s => s.id !== "rekordbox").filter(s => s.id !== "nas").filter(s => s.id !== "webdav") // libraries, not services to switch
 		SwitchEntry {
 			text: modelData.name
 			visible: !root.scOff("gateway")
 			icon.source: root.scIcon(modelData.id)
 			icon.useOriginal: true
-			checked: root.scSources.indexOf(modelData.id) >= 0
+			checkedExternally: root.scSources.indexOf(modelData.id) >= 0
 			onClicked: root.scSetSource(modelData.id, !(root.scSources.indexOf(modelData.id) >= 0))
 		}
 	}
@@ -32,7 +32,7 @@ SectionWithModel {
             }
             useOriginal: true
         }
-		visible: !isCloudService && !isEaasService && ["TIDAL", "Tidal", "SoundCloud", "Beatport LINK", "Apple Music"].indexOf(provider.name) < 0
+		visible: !isCloudService && !isEaasService && ["TIDAL", "Tidal", "SoundCloud", "Beatport LINK"].indexOf(provider.name) < 0
         checked: provider.integrated
         onClicked: provider.integrated = !provider.integrated
     }

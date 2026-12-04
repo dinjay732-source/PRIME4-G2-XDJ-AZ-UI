@@ -16,6 +16,7 @@ FocusScope {
     property alias rightComponent: rightLoader.sourceComponent
 
     property bool showGrabHandle: false
+    property bool borderVisible: true
 
     Rectangle {
         id: background
@@ -78,6 +79,6 @@ FocusScope {
         height: 2
         color: Style.base01Color
         anchors.bottom: parent.bottom
-        visible: PlanckGUI.views.controlCenter.dragPosition === 0.0
+        visible: statusBar.borderVisible && PlanckGUI.views.controlCenter.dragPosition === 0.0
     }
 }

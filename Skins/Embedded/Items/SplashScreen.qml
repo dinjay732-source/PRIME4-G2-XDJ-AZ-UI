@@ -16,12 +16,9 @@ Loader {
 
         property string geometryTag: `${PlanckGUI.views.isPortrait ? "_portrait" : PlanckGUI.views.isAspect16x9 ? "_16x9" : ""}`
 
-        readonly property bool hasConfirmation: PlanckGUI.views.splashScreenController.viewModel.hasConfirmation
-        readonly property bool isReady: PlanckGUI.views.splashScreenController.viewModel.isReady
-
 		Image {
 			anchors.fill: parent
-			source: splashscreen.hasConfirmation && splashscreen.isReady
+			source: PlanckGUI.views.splashScreenController.viewModel.hasConfirmation
                 ? Qt.resolvedUrl(`../img/SplashScreen_NoText${geometryTag}.png`)
                 : splashscreenLoader.source
         }
@@ -29,9 +26,7 @@ Loader {
         Image {
 			id: overlay
 			anchors.fill: parent
-            visible: planckQuickView.isMainScreen &&
-                source.toString().length > 0 &&
-                !(splashscreen.hasConfirmation && !splashscreen.isReady)
+            visible: planckQuickView.isMainScreen && source.toString().length > 0
 
             states: [
                 State {
@@ -77,7 +72,7 @@ Loader {
         Loader {
             anchors.fill: parent
             sourceComponent: SplashScreenWithAcknowledgement {}
-            active: splashscreen.hasConfirmation && splashscreen.isReady
+            active: PlanckGUI.views.splashScreenController.viewModel.hasConfirmation
         }
     }
 }

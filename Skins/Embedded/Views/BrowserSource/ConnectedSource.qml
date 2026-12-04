@@ -28,7 +28,7 @@ ListView {
 	readonly property var pScSourceIndex: Planck.getProperty("/Qml/ControlFocus/ScSourceIndex")
 	readonly property var pScSourceSelect: Planck.getProperty("/Qml/ControlFocus/ScSourceSelect")
 	function scHiddenSourceName(name, typeText) {
-		return typeText === "Streaming" && ["TIDAL", "Tidal", "SoundCloud", "Beatport", "Beatport LINK"].indexOf(String(name || "")) >= 0
+		return typeText === "Streaming" && ["TIDAL", "Tidal", "SoundCloud", "Beatport", "Beatport LINK", "Apple Music"].indexOf(String(name || "")) >= 0
 	}
 	// EngineX's internal save drive (engine-ui-guard registers it with -extraDriveDir):
 	// Engine keeps streamed tracks' cues, loops and grids there and has nothing on it
@@ -192,7 +192,7 @@ ListView {
 		}
 		Repeater {
 			id: scFooterRepeater
-			model: root.scSourceEntries // the services switched on and one entry per server
+			model: root.scServices.filter(s => root.scSources.indexOf(s.id) >= 0)
 			MouseArea {
 				width: connectedSource.width
 				height: 108
@@ -209,7 +209,6 @@ ListView {
 					anchors.verticalCenter: parent.verticalCenter
 					width: 48; height: 48
 					mipmap: true
-					cache: false // #316: not the texture Engine's own icons share (their mipmap setting differs)
 					source: root.scIcon(modelData.id)
 				}
 				Text {
@@ -222,7 +221,7 @@ ListView {
 				MouseArea {
 					anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
 					width: 140
-					visible: modelData.id !== "tidal" && modelData.id !== "rekordbox" && modelData.id !== "nas" && modelData.kind !== "nas" && modelData.kind !== "webdav"
+					visible: modelData.id !== "tidal" && modelData.id !== "rekordbox"
 					onClicked: { root.scLoginOpen = ""; root.scLoginBegin(modelData.id) }
 					Text {
 						anchors.centerIn: parent

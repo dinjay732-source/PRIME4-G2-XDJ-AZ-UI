@@ -37,7 +37,6 @@ Item {
         }
 
         Button {
-            objectName: "Show_Wifi_View_Button"
             Layout.fillHeight: true
             Layout.preferredWidth: height
 

@@ -26,6 +26,8 @@ Rectangle {
     property bool showOnNextOrPreviousTrack: false
     property bool isPortrait: false
 
+    readonly property bool overlayShowing: show || showOnNextOrPreviousTrack
+
     readonly property QObjProperty pLockPlayingDeck: Planck.getProperty(
         "/Client/Preferences/Profile/Application/LockPlayingDeck"
     )
@@ -80,7 +82,7 @@ Rectangle {
         }
     }
 
-    color: Style.opaqueBase01Color
+    color: "transparent"
     opacity: show || showOnNextOrPreviousTrack ? 1 : 0
     Behavior on opacity {
         NumberAnimation {

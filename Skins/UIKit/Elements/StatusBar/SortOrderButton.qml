@@ -7,11 +7,10 @@ import UIKit.Icons as Icons
 StatusBarButton {
     objectName: "StatusBar_SortOrderButton"
 
-    readonly property var sortViewModel: PlanckGUI.views.libraryViewModel
-        ? PlanckGUI.views.libraryViewModel.sortViewModel
-        : null
+    readonly property LibraryViewModelInterface libraryViewModel: PlanckGUI.views.libraryViewModel
+    readonly property var sortViewModel: libraryViewModel ? libraryViewModel.sortViewModel : null
 
-    iconSize: 32
+    iconSize: 48
 
     dividerVisible: true
     dividerHeight: statusBar.height / 2

@@ -250,6 +250,26 @@ Item {
             })
         }
 
+        function onShowLogoutOfflineStreamingMessage(provider) {
+            let messageObject = {
+                id: "StreamingDialogLogoutOfflineStreamingMessage",
+                type: Prompt.Warning,
+                message: `Logging out will cause ${provider.displayName} offline streaming tracks to become unavailable. Are you sure you want to log out from ${provider.displayName}?`,
+                options: Prompt.No | Prompt.Yes,
+            }
+            let prompt = PlanckGUI.views.prompts.post(messageObject)
+            prompt.finished.connect(role => {
+                switch (role) {
+                    case Prompt.AcceptRole:
+                        Planck.librarianController.streamingInterfaceController.logoutOfProvider(provider)
+                        break
+                    case Prompt.RejectRole:
+                        Planck.librarianController.streamingInterfaceController.cancelLogoutSpinner()
+                        break
+                }
+            })
+        }
+
         function onShowLogoutProfileMessage(provider) {
             let messageObject = {
                 id: "StreamingDialogLogoutProfileMessage",
@@ -292,7 +312,7 @@ Item {
                 id: "StreamingDialogNotEnoughSpace",
                 type: Prompt.Warning,
                 title: (Math.scI18n ? Math.scI18n.t("Not Enough Disk Space") : "Not Enough Disk Space"),
-                message: (Math.scI18n ? Math.scI18n.t("The following track is too long and can not be downloaded.") : "The following track is too long and can not be downloaded."),
+                message: "There is not enough disk space to download the selected track.",
                 options: Prompt.Ok,
             }
 
@@ -303,6 +323,19 @@ Item {
                 }
             })
         }
+
+        function onShowNotEnoughOfflineStorageSpace() {
+            let messageObject = {
+                id: "StreamingDialogNotEnoughOfflineStorageSpace",
+                type: Prompt.Warning,
+                title: "Offline Storage Full",
+                message: "Please remove some offline streaming tracks before downloading more content.",
+                options: Prompt.Ok,
+            }
+
+            PlanckGUI.views.prompts.post(messageObject)
+        }
+
 		function onShowTrackTooLong() {
 			return
             let messageObject = {
@@ -438,6 +471,36 @@ Item {
             prompt.finished.connect(role => {
                 if (role === Prompt.AcceptRole) {
                     Planck.librarianController.streamingInterfaceController.cancelLogoutSpinner()
+                }
+            })
+        }
+
+		function onShowLoginMethodDialog(provider) {
+			if (root.scCarries(provider) && (root.scQuiet() || root.scUnasked(provider))) return
+            let messageObject = {
+                id: "LoginMethodDialog",
+                type: Prompt.Default,
+                title: "Login Method",
+                message: `How would you like to connect to ${provider.displayName}?`,
+                icon: `qrc:/streaming/${provider.providerType}/Icon.png`,
+                options: [
+                    { text: "Profile", role: Prompt.ProfileRole },
+                    { text: "Legacy Pairing", role: Prompt.LegacyRole },
+                    { text: "Cancel", role: Prompt.RejectRole },
+                ],
+            }
+
+            let prompt = PlanckGUI.views.prompts.post(messageObject)
+            prompt.finished.connect(role => {
+                switch (role) {
+                    case Prompt.ProfileRole:
+                        Planck.librarianController.streamingInterfaceController.connectAccountWithProfile(provider)
+                        break
+                    case Prompt.LegacyRole:
+                        Planck.librarianController.streamingInterfaceController.startLegacyPairing(provider)
+                        break
+                    default:
+                        Planck.librarianController.streamingInterfaceController.restorePreviouslySelectedSource()
                 }
             })
         }

@@ -27,6 +27,7 @@ GridLayout {
 
     property bool flat: false
     property int separatorHeight: 0
+    property alias separatorVisible: separator.visible
 
     columnSpacing: 16
     rowSpacing: 0

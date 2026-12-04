@@ -19,6 +19,8 @@ Rectangle {
             percentage = row.downloadProgress
         } else if (isListening) {
             percentage = percentageComplete
+        } else if (row.isOfflineDownloading) {
+            percentage = row.offlineDownloadProgress
         } else if (row.isRenderingStems) {
             percentage = row.stemsRenderProgress
         }
@@ -34,8 +36,11 @@ Rectangle {
         ? Style.focus01Color
         : isListening
           ? Style.activeFauxOpacityColor
-          : row.stemState === 2 ? Qt.darker(Style.systemBlue01Color, 1.2)
-            : Style.activeFauxOpacityColor
+          : row.isOfflineDownloading
+            ? Style.alpha(Style.systemMagenta01Color, 0.2)
+            : row.stemState === 2 ? Qt.darker(Style.systemBlue01Color, 1.2)
+              : Style.activeFauxOpacityColor
     visible: (isListening && percentageComplete > 0 && row.isCurrentRow) ||
-        row.isDownloading || row.stemState === 2
+        row.isDownloading || row.stemState === 2 ||
+        row.isOfflineDownloading
 }

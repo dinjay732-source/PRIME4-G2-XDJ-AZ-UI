@@ -1077,6 +1077,7 @@ FocusScope {
                     Artist {
                         id: artistTextItem
                         objectName: "artist_tracklist"
+                        visible: !scOverviewSlot.visible
                     }
                     Key {
                         id: keyTextItem
@@ -1103,10 +1104,10 @@ FocusScope {
                     Item {
                         id: scOverviewSlot
                         anchors.left: parent.left
-                        anchors.leftMargin: 4
-                        y: 11
-                        width: 72
-                        height: parent.height - 22
+                        anchors.leftMargin: 2
+                        y: 3
+                        width: 186
+                        height: parent.height - 6
                         z: 10
                         visible: hasValidData && !row.isButton && !row.isLabel && trackList.showOverView
 

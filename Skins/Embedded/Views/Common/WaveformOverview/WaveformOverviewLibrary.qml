@@ -39,9 +39,9 @@ Item {
 
         songPosition: songPosition
 
-        remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "3band" ? "#0055e2" : (root.scWave === "blue" ? "#0038c8" : Style.waveformLowColor))
-        remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "3band" ? "#ffa500" : (root.scWave === "blue" ? "#006ef0" : Style.waveformMidColor))
-        remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "3band" ? "#ffffff" : (root.scWave === "blue" ? "#28a8ff" : Style.waveformHighColor))
+        remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "3band" ? "#0055e2" : (root.scWave === "blue" ? "#0068ff" : Style.waveformLowColor))
+        remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "3band" ? "#ffa500" : (root.scWave === "blue" ? "#0068ff" : Style.waveformMidColor))
+        remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "3band" ? "#ffffff" : (root.scWave === "blue" ? "#78d8ff" : Style.waveformHighColor))
         elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "3band" ? "#00307f" : (root.scWave === "blue" ? "#00327a" : Style.waveformLowPastColor))
         elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "3band" ? "#996300" : (root.scWave === "blue" ? "#00327a" : Style.waveformMidPastColor))
         elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "3band" ? "#999999" : (root.scWave === "blue" ? "#3b6b80" : Style.waveformHighPastColor))

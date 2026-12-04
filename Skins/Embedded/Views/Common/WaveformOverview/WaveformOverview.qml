@@ -116,9 +116,9 @@ Item {
 
             songPosition: slipNowLine.x / width
 
-            remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#0038c8" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
-            remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "blue" ? "#006ef0" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
-            remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#28a8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
+            remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
+            remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
+            remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#78d8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
             elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
             elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
             elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "blue" ? "#3b6b80" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
@@ -611,11 +611,11 @@ Item {
         readonly property string imageUrl: !meta ? "" : (overview ? meta.overviewUrl || meta.waveformUrl : detailed ? meta.waveformUrl || meta.overviewUrl : meta.detailPending ? "" : meta.overviewUrl || meta.waveformUrl) || ""
         readonly property bool blueMode: root.scWave === "blue"
         readonly property bool rgb: graphical && (wave && typeof owner.waveformStyleProperty !== "undefined" && owner.waveformStyleProperty.translator ? owner.waveformStyleProperty.translator.index === 1 : root.scWave === "rgb")
-        readonly property color lowColor: (blueMode ? "#0038c8" : rgb ? "#ff1428" : (root.scWave === "blue" ? "#0038c8" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor)))
+        readonly property color lowColor: (blueMode ? "#0068ff" : rgb ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor)))
         readonly property color pastLowColor: (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
-        readonly property color midColor: (blueMode ? "#0068eb" : rgb ? "#00e632" : (root.scWave === "blue" ? "#006ef0" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor)))
+        readonly property color midColor: (blueMode ? "#0068ff" : rgb ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor)))
         readonly property color pastMidColor: (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-        readonly property color highColor: (blueMode ? "#1ca0ff" : rgb ? "#0078ff" : (root.scWave === "blue" ? "#28a8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor)))
+        readonly property color highColor: (blueMode ? "#78d8ff" : rgb ? "#0078ff" : (root.scWave === "blue" ? "#78d8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor)))
         readonly property color pastHighColor: (root.scWave === "blue" ? "#3b6b80" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
         readonly property real saturation: blueMode ? 1.0 : 1.612
         readonly property real brightAmp: blueMode ? 0.04 : 0.473

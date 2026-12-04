@@ -1045,7 +1045,6 @@ FocusScope {
                     }
                     PlayOrder {
                         id: playOrderItem
-                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                         objectName: "playOrder_tracklist"
                     }
                     Select {
@@ -1107,7 +1106,7 @@ FocusScope {
                     Overview {
                         id: overviewItem
                         objectName: "overview_tracklist"
-                        transform: Translate { x: overviewItem.visible ? (4 - overviewItem.x) : 0 }
+                        transform: Translate { x: overviewItem.visible ? ((playOrderItem.visible ? playOrderItem.width + 4 : 4) - overviewItem.x) : 0 }
                         y: 4
                         width: 152
                         height: parent.height - 8

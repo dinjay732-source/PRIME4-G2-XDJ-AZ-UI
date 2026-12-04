@@ -8,20 +8,15 @@ import UIKit.Icons
 import Planck
 
 RowLayout {
-    id: autoLoop
-
     required property AutoLoopViewInterface view
-
     property int deckIndex: 0
-    readonly property var scHead: typeof root !== "undefined" && root && root.scShadowHeadOf ? root.scShadowHeadOf(deckIndex) : null
-    readonly property bool scLoop: (typeof root !== "undefined" && root && root.scShadowHeadOf && typeof root.scShadowHeadOf(deckIndex).loop === "boolean" ? root.scShadowHeadOf(deckIndex).loop : (!!view?.loopEnableState))
-    readonly property bool loopEnabled: scLoop
+    readonly property bool scLoop: view.loopEnableState || (typeof root !== "undefined" && root && root.scShadowHeadOf && typeof root.scShadowHeadOf(deckIndex).loop === "boolean" ? root.scShadowHeadOf(deckIndex).loop : (false))
 
     property alias textFont: autoLoopText.font
     property alias iconWidth: autoloopImage.implicitWidth
     property alias iconHeight: autoloopImage.implicitHeight
 
-    readonly property bool showText: Config.device.hasAutoLoop || loopEnabled
+    readonly property bool showText: Config.device.hasAutoLoop || scLoop
 
     spacing: 6
 
@@ -32,7 +27,7 @@ RowLayout {
         implicitWidth: 48
         implicitHeight: 25
 
-        color: autoLoop.loopEnabled ? Style.active01Color : Style.icon01Color
+        color: scLoop ? Style.active01Color : Style.icon01Color
         Behavior on color {
             ColorAnimation {
                 duration: Style.colorAnimationDuration
@@ -58,13 +53,13 @@ RowLayout {
         textFormat: Text.StyledText
 
         font: Style.fontH0
-        color: autoLoop.loopEnabled ? Style.active01Color : Style.font01Color
+        color: scLoop ? Style.active01Color : Style.font01Color
         Behavior on color {
             ColorAnimation {
                 duration: Style.colorAnimationDuration
             }
         }
 
-        text: parent.showText && autoLoop.view ? (parent.scHead && parent.scHead.loopLabel ? parent.scHead.loopLabel : autoLoop.view.autoLoopLabel) : "--"
+        text: parent.showText ? view.autoLoopLabel : "--"
     }
 }

@@ -74,8 +74,8 @@ Control {
 
             Layout.fillHeight: true
 
-            active: control.deckView.deckGroupMode === PerformanceViewDeckControllerInterface.Split
-            visible: active && control.deckView.deckSizeMode === PerformanceViewDeckInterface.Mini && control.deckData.songLoaded
+            active: false
+            visible: active && control.deckData.songLoaded
 
             sourceComponent: RowLayout {
                 spacing: 0
@@ -171,6 +171,10 @@ Control {
                 target: control
                 Layout.minimumHeight: 48
                 Layout.maximumHeight: 48
+            }
+            PropertyChanges {
+                target: rightComponentLoader
+                active: true
             }
         }
     ]

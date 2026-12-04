@@ -77,7 +77,7 @@ Item {
 		source: visible ? (scMark !== "" ? scMark : `qrc:/Skins/UIKit/Icons/Source${artistSong.trackSource}.png`) : ""
 		visible: artistSong.isStreamingTrack || scMark !== ""
 		width: scMark !== "" ? 48 : src.width
-        height: src.width > 0 ? (src.height / src.width) * width : 0
+        height: (src.height / src.width) * width
     }
 
 	readonly property bool scNoSkipKeys: ["JP11", "JP11S", "NH08", "NH08S", "NH10"].indexOf(Config.device.name) >= 0

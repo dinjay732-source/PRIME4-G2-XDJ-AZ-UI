@@ -73,8 +73,6 @@ Control {
                     onTriggered: albumArt.scArtTick = (albumArt.scArtTick + 1) & 0xffff
                 }
                 objectName: "MicroDeck_AlbumArt"
-                sourceSize: Qt.size(160, 160)
-                asynchronous: true
                 Layout.fillHeight: true
                 Layout.minimumWidth: height
                 Layout.maximumWidth: height

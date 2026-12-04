@@ -794,12 +794,12 @@ FocusScope {
                         !searchHasActiveFocus &&
                         !isDownloading) {
                         if (previewItem.isListening) {
-                            Style.focus02Color
+                            "#0088EE"
                         } else {
-                            Style.focus02Color
+                            "#0088EE"
                         }
                     } else if (isCurrentRow && !isLabel && !isButton && !isDownloading) {
-                        Style.focus01Color
+                        "#005599"
                     } else if (!trackLoadPossible ||
                         streamingFlags & StreamingTrackFlags.LoginRequired ||
                         !trackLoadPermitted) {
@@ -807,7 +807,7 @@ FocusScope {
                     } else if (row.modelData.specialFlags & SpecialTrackFlags.Fetching) {
                         Style.base01Color
                     } else {
-                        "#000000"
+                        index % 2 === 0 ? "#000000" : "#222428"
                     }
                 }
                 onIndexChanged: {
@@ -1053,19 +1053,23 @@ FocusScope {
                     }
                     ProviderIcon {
                         id: providerIcon
+                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                     }
                     OfflineDownloadIcon {
                         id: offlineDownloadIcon
+                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                     }
                     Explicit {
                         id: explicitImage
+                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                     }
                     StemsIcon {
                         id: stemsIcon
+                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                     }
                     Song {
                         id: songTextItem
-                        transform: Translate { x: overviewItem.visible ? 218 : 0 }
+                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1077,7 +1081,7 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
-                        transform: Translate { x: overviewItem.visible ? 218 : 0 }
+                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                         objectName: "artist_tracklist"
                     }
                     Key {
@@ -1090,6 +1094,7 @@ FocusScope {
                     }
                     SortRole {
                         id: sortRoleItem
+                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                     }
                     BrowseViewRating {
                         id: ratingItem
@@ -1097,7 +1102,6 @@ FocusScope {
                     }
                     Length {
                         id: lengthTextItem
-                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
                         objectName: "lengthTextItem"
                     }
                     PreviewWarning {
@@ -1106,11 +1110,11 @@ FocusScope {
                     Overview {
                         id: overviewItem
                         objectName: "overview_tracklist"
-                        anchors.left: albumArtImageItem.right
-                        anchors.leftMargin: 6
-                        y: 6
+                        anchors.left: playOrderItem.visible ? playOrderItem.right : parent.left
+                        anchors.leftMargin: 2
+                        y: 3
                         width: 152
-                        height: parent.height - 12
+                        height: parent.height - 6
                         z: 5
                         visible: hasValidData && !row.isButton && !row.isLabel && trackList.showOverView
                     }
@@ -1203,6 +1207,22 @@ FocusScope {
                         color: "#000000"
                     }
                 }
+            }
+
+            headerPositioning: ListView.OverlayHeader
+            header: Rectangle {
+                width: trackListView.width
+                height: 28
+                color: "#383B40"
+                z: 20
+                visible: trackList.showOverView && !trackList.isEmpty
+                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#555960" }
+                Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: "Preview"; color: "#E6E8EC"; font.pixelSize: 14; font.bold: true }
+                Rectangle { x: 156; width: 1; height: parent.height; color: "#555960" }
+                Text { x: 234; anchors.verticalCenter: parent.verticalCenter; text: "Track"; color: "#E6E8EC"; font.pixelSize: 14; font.bold: true }
+                Text { anchors.right: parent.right; anchors.rightMargin: 112; anchors.verticalCenter: parent.verticalCenter; text: "BPM"; color: "#E6E8EC"; font.pixelSize: 14; font.bold: true }
+                Rectangle { anchors.right: parent.right; anchors.rightMargin: 96; width: 1; height: parent.height; color: "#555960" }
+                Text { anchors.right: parent.right; anchors.rightMargin: 44; anchors.verticalCenter: parent.verticalCenter; text: "Key"; color: "#88CCFF"; font.pixelSize: 14; font.bold: true }
             }
 
             footer: Rectangle {

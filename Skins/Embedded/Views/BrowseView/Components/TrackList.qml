@@ -1106,11 +1106,10 @@ FocusScope {
                     Overview {
                         id: overviewItem
                         objectName: "overview_tracklist"
-                        anchors.left: playOrderItem.visible ? playOrderItem.right : parent.left
-                        anchors.leftMargin: 2
-                        y: 3
+                        transform: Translate { x: overviewItem.visible ? -(albumArtImageItem.width + 162) : 0 }
+                        y: 4
                         width: 152
-                        height: parent.height - 6
+                        height: parent.height - 8
                         z: 5
                         visible: hasValidData && !row.isButton && !row.isLabel && trackList.showOverView
                     }

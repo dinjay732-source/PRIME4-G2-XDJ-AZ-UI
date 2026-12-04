@@ -1106,13 +1106,15 @@ FocusScope {
                     Overview {
                         id: overviewItem
                         objectName: "overview_tracklist"
-                        transform: Translate { x: overviewItem.visible ? -(albumArtImageItem.width + 162) : 0 }
                         y: 4
-                        width: 152
                         height: parent.height - 8
                         z: 5
                         visible: hasValidData && !row.isButton && !row.isLabel && trackList.showOverView
                     }
+                    Binding { target: overviewItem; property: "anchors.left"; value: undefined; when: overviewItem.visible }
+                    Binding { target: overviewItem; property: "anchors.right"; value: undefined; when: overviewItem.visible }
+                    Binding { target: overviewItem; property: "x"; value: 4; when: overviewItem.visible }
+                    Binding { target: overviewItem; property: "width"; value: 152; when: overviewItem.visible }
 
                     SamplerLoadHint {
                         objectName: "SamplerLoadHint"

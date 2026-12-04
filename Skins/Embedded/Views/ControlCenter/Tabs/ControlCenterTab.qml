@@ -122,7 +122,7 @@ Item {
 								visible: seg.waveId === "blue"
 								x: 1; y: 1
 								width: 42; height: 10
-								color: "#0077ff"
+								color: "#1aa3ff"
 							}
 						}
 						Text {

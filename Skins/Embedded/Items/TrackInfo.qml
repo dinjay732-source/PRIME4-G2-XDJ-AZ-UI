@@ -9,7 +9,6 @@ import StateMap 1.0
 import UIKit.Icons 1.0
 import "Base"
 import "img"
-import "MessageBoxes"
 
 OverlayBase {
     id: trackInfo
@@ -26,103 +25,6 @@ OverlayBase {
     readonly property bool isPortrait: PlanckGUI.views.isPortrait
 
     readonly property TrackInfoViewControllerInterface trackData: PlanckGUI.views.trackInfoViewController
-    property string scGenre: String(trackData.genre || "")
-    property string scComment: String(trackData.comment || "")
-    property string scLabel: String(trackData.label || "")
-    property string scEditField: ""
-    property string scMetadataStatus: ""
-    readonly property QObjProperty scDeckTrackUri: trackData.infoFromDeck && trackData.deckIndex > 0
-        ? Planck.getProperty("/Engine/Deck%1/Track/TrackUri".arg(trackData.deckIndex)) : null
-    readonly property QObjProperty scDeckTrackNetworkPath: trackData.infoFromDeck && trackData.deckIndex > 0
-        ? Planck.getProperty("/Engine/Deck%1/Track/TrackNetworkPath".arg(trackData.deckIndex)) : null
-    readonly property QObjProperty scDeckTrackId: trackData.infoFromDeck && trackData.deckIndex > 0
-        ? Planck.getProperty("/Engine/Deck%1/Track/TrackId".arg(trackData.deckIndex)) : null
-    readonly property bool scMetadataEditable: trackData.infoFromDeck && trackData.deckIndex > 0
-
-    function scTranslatorString(prop) {
-        return prop && prop.translator ? String(prop.translator.string || "") : ""
-    }
-
-    function scTranslatorNumber(prop) {
-        if (!prop || !prop.translator) return 0
-        return Number(prop.translator.value || prop.translator.unnormalized || 0) || 0
-    }
-
-    function scOpenMetadata(field, value) {
-        if (!scMetadataEditable) return
-        scEditField = field
-        scMetadataDialog.field.title = root.scT("Edit %1").arg(field)
-        scMetadataDialog.field.label = root.scT(field)
-        scMetadataDialog.field.text = value
-        scMetadataDialog.field.placeholder = value
-        root.openDialogComponent(scMetadataDialog)
-    }
-
-    function scWriteStockMetadata(field, value) {
-        if (!scMetadataEditable) return false
-        try {
-            const prop = Planck.getProperty(`/Engine/Deck${trackData.deckIndex}/Track/${field}`)
-            if (!prop || !prop.translator) return false
-            prop.translator.string = String(value)
-            return true
-        } catch (e) {
-            return false
-        }
-    }
-
-    function scMetadataDrive() {
-        let value = scTranslatorString(scDeckTrackNetworkPath) || scTranslatorString(scDeckTrackUri)
-        try { value = decodeURIComponent(value) } catch (e) {}
-        const match = /(?:^|\/)media\/([^/]+)/.exec(value)
-        return match ? match[1] : ""
-    }
-
-    function scCommitMetadata(field, value) {
-        const next = {genre: scGenre, comment: scComment, label: scLabel}
-        next[field.toLowerCase()] = String(value)
-        const previous = {genre: scGenre, comment: scComment, label: scLabel}
-        const stockWrite = scWriteStockMetadata(field, value)
-        scGenre = next.genre
-        scComment = next.comment
-        scLabel = next.label
-        const req = new XMLHttpRequest()
-        req.onreadystatechange = function() {
-            if (req.readyState !== 4) return
-            if (req.status !== 200) {
-                if (!stockWrite) {
-                    scGenre = previous.genre
-                    scComment = previous.comment
-                    scLabel = previous.label
-                }
-                scMetadataStatus = stockWrite ? root.scT("Queued until the drive is inserted") : root.scT("Metadata edit was not saved")
-                return
-            }
-            const reply = JSON.parse(req.responseText)
-            scGenre = String(reply.genre || "")
-            scComment = String(reply.comment || "")
-            scLabel = String(reply.label || "")
-            scMetadataStatus = reply.pending ? root.scT("Queued until the drive is inserted") : ""
-        }
-        req.open("POST", "http://127.0.0.1:8080/v1/enginex/track-metadata")
-        req.setRequestHeader("Content-Type", "application/json")
-        req.send(JSON.stringify({
-            drive: scMetadataDrive(),
-            trackId: scTranslatorNumber(scDeckTrackId),
-            trackUri: scTranslatorString(scDeckTrackUri),
-            trackNetworkPath: scTranslatorString(scDeckTrackNetworkPath),
-            stockEdit: stockWrite,
-            genre: next.genre,
-            comment: next.comment,
-            label: next.label
-        }))
-    }
-
-    readonly property Component scMetadataDialog: TextInputDialog {
-        id: scMetadataDialog
-        field.doneButtonTitle: root.scT("Done")
-        field.cancelButtonTitle: root.scT("Cancel")
-        onDone: text => trackInfo.scCommitMetadata(trackInfo.scEditField, text)
-    }
     property bool showTrackInfoFromDeck: trackData.infoFromDeck
     property bool showTrackInfoFromList: trackData.infoFromTrackList
     readonly property var currentModelIndex: visible && currentCollectionController
@@ -147,10 +49,6 @@ OverlayBase {
 
     function updateData() {
         if (showTrackInfoFromDeck) {
-            scGenre = String(trackData.genre || "")
-            scComment = String(trackData.comment || "")
-            scLabel = String(trackData.label || "")
-            scMetadataStatus = ""
             trackData.currentRating = trackData.rawRating
             return
         } else {
@@ -159,10 +57,6 @@ OverlayBase {
                 return
             }
             Qt.callLater(() => {
-                scGenre = String(trackData.genre || "")
-                scComment = String(trackData.comment || "")
-                scLabel = String(trackData.label || "")
-                scMetadataStatus = ""
                 trackData.updateRating()
             })
         }
@@ -318,8 +212,6 @@ OverlayBase {
                     }
                     height: trackInfo.isPortrait ? 144 : undefined
                     fillMode: Image.PreserveAspectCrop
-                    sourceSize: Qt.size(144, 144)
-                    asynchronous: true
                     source: trackData.albumArt
 
                     transform: [
@@ -377,8 +269,6 @@ OverlayBase {
                         }
                         width: 144
                         height: 144
-                        sourceSize: Qt.size(144, 144)
-                        asynchronous: true
                         source: trackData.albumArt
                     }
 
@@ -627,8 +517,7 @@ OverlayBase {
                         }
                         height: 18
                         width: 332
-                        text: trackInfo.scGenre || " -"
-                        MouseArea { objectName: "TrackInfo_EditGenre"; anchors.fill: parent; enabled: trackInfo.scMetadataEditable; onClicked: trackInfo.scOpenMetadata("Genre", trackInfo.scGenre) }
+                        text: trackData.genre || " -"
                         font: Style.fontH0
                         color: Style.icon02Color
                         elide: Text.ElideRight
@@ -657,8 +546,7 @@ OverlayBase {
                         }
                         height: 18
                         width: 332
-                        text: trackInfo.scLabel || " -"
-                        MouseArea { objectName: "TrackInfo_EditLabel"; anchors.fill: parent; enabled: trackInfo.scMetadataEditable; onClicked: trackInfo.scOpenMetadata("Label", trackInfo.scLabel) }
+                        text: trackData.label || " -"
                         font: Style.fontH0
                         color: Style.icon02Color
                         elide: Text.ElideRight
@@ -786,7 +674,7 @@ OverlayBase {
                         }
                         width: 76
                         height: 11
-                        text: trackInfo.scMetadataStatus || (Math.scI18n ? Math.scI18n.t("Comment") : "Comment")
+                        text: (Math.scI18n ? Math.scI18n.t("Comment") : "Comment")
                         font: Style.fontH4
                         color: Style.icon01Color
                     }
@@ -800,8 +688,7 @@ OverlayBase {
                         }
                         height: trackInfo.isPortrait ? 48 : 18
                         width: parent.width - 32
-                        text: trackInfo.scComment || " -"
-                        MouseArea { objectName: "TrackInfo_EditComment"; anchors.fill: parent; enabled: trackInfo.scMetadataEditable; onClicked: trackInfo.scOpenMetadata("Comment", trackInfo.scComment) }
+                        text: trackData.comment || " -"
                         wrapMode: Text.WordWrap
                         maximumLineCount: 2
                         font: Style.fontH0

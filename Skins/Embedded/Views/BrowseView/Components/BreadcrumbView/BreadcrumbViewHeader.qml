@@ -18,7 +18,6 @@ MouseArea {
 
     property string title
     property alias iconUrl: iconImage.source
-    property alias iconVisible: icon.visible
     property bool iconAdjustsForDayMode: false
 
     property bool isSelected: {

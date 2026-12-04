@@ -17,7 +17,7 @@ import "SortMenu"
 FocusScope {
     id: trackList
 
-    property bool compactStyle: false
+    property bool compactStyle: true
     property alias dragHandleObjectName: dragHandle.objectName
 
     readonly property bool showMatchFooter: collectionController.isMatchAvailableForCurrentCollection &&
@@ -74,12 +74,7 @@ FocusScope {
     property bool showTrackNumber: false
     property string focusArea: FocusAreaTracklist
 
-    readonly property var streamingListController: currentCollection === CollectionNameStreamingFiles
-        ? Planck.librarianController.streamingFilesController
-        : Planck.librarianController.streamingPlaylistsController
-    property bool isStreamingPlaylist: (currentCollection === CollectionNameStreamingPlaylists ||
-            currentCollection === CollectionNameStreamingFiles) &&
-        streamingListController.canRefreshTracklist
+    property bool isStreamingPlaylist: collectionController.isCurrentCollectionStreaming
 
     property alias contentY: trackListView.contentY
     property alias contentHeight: trackListView.contentHeight
@@ -103,7 +98,7 @@ FocusScope {
     readonly property bool showBrowseView: pShowBrowseView && pShowBrowseView.translator
         ? pShowBrowseView.translator.state
         : false
-    readonly property bool showOverView: showBrowseView && PlanckGUI.views.browseViewController.showTrackOverview && (typeof root === "undefined" || root.scTracklistWaveform === undefined || root.scTracklistWaveform)
+    readonly property bool showOverView: showBrowseView
 
     readonly property QObjProperty pSongEditMode: Planck.getProperty("/Client/Librarian/SongEditMode")
     property bool songEditMode: pSongEditMode && pSongEditMode.translator && pSongEditMode.translator.state
@@ -328,7 +323,6 @@ FocusScope {
             asynchronous: true
             dropTargetKey: "tracks"
             currentRowIndexSetPolicy: ItemSelectionModel.Clear | ItemSelectionModel.SelectCurrent
-            pullToRefreshEnabled: trackList.isStreamingPlaylist
 
             property real lastContentY: 0
 
@@ -393,23 +387,6 @@ FocusScope {
                 lastContentY = contentY
             }
 
-            onPullToRefreshTriggered: {
-                if (!Planck.librarianController.streamingInterfaceController.refreshStreamingTracklist()) {
-                    trackListView.setPullToRefreshRefreshing(false)
-                }
-            }
-
-            Connections {
-                target: Planck.librarianController.streamingInterfaceController
-                enabled: trackListView.pullToRefreshEnabled
-                function onIsRefreshingTracklistChanged(isRefreshing) {
-                    if (!isRefreshing && trackListView.pullToRefreshState === AIRTouchList.Refreshing) {
-                        trackListView.setPullToRefreshRefreshing(false)
-                        trackListView.currentRowIndex = 0
-                    }
-                }
-            }
-
             onContentHeightChanged: {
                 if (visible && !activeFocus && isCurrentFocusArea) {
                     forceActiveFocus()
@@ -433,7 +410,7 @@ FocusScope {
                 : null
             readonly property bool showsFileList: trackList.isFileSystemList // this is used when dragged around. search for handle.origin.showFileList
 
-            rowHeight: 92
+            rowHeight: 48
             selectedRowHeight: rowHeight
 
             property bool updateTranslator: true
@@ -488,10 +465,7 @@ FocusScope {
                 z: 1
                 anchors.horizontalCenter: parent.horizontalCenter
                 parent: trackListView
-                show: (!trackListView.songEditMode && trackList.updating) ||
-                    Planck.librarianController.streamingInterfaceController.isRefreshingTracklist
-                showRefreshing: Planck.librarianController.streamingInterfaceController.isRefreshingTracklist
-                pullToRefreshProgress: trackListView.pullToRefreshProgress
+                show: !trackListView.songEditMode && trackList.updating
                 forceHide: retryingHint.visible
             }
 
@@ -637,10 +611,10 @@ FocusScope {
                 }
             }
 
-            rowSpacing: 2
+            rowSpacing: 0
             Rectangle {
                 id: background
-                color: Style.base01Color
+                color: "#000000"
                 anchors.fill: parent
             }
 
@@ -661,6 +635,7 @@ FocusScope {
             rowDelegate: AIRTouchListDelegate {
                 id: row
                 objectName: "EmbeddedTracklistRowDelegate"
+                height: 48
 
                 readonly property bool isLabel: modelData.rowType === HybridModeRowType.Label
                 readonly property bool isButton: modelData.rowType === HybridModeRowType.Button
@@ -681,24 +656,13 @@ FocusScope {
                 readonly property bool isDownloading: isStreamingTrack && (modelData.isDownloading || false)
                 readonly property bool isPreparingDownload: isStreamingTrack && (modelData.isPreparingDownload || false)
                 readonly property real downloadProgress: modelData.downloadProgress || 0.0
-                readonly property int offlineDownloadState: modelData.offlineDownloadState || 0
-                readonly property real offlineDownloadProgress: modelData.offlineDownloadProgress || 0.0
-                readonly property bool isOfflineDownloading: offlineDownloadState === 2
-                readonly property bool isOfflineDownloaded: offlineDownloadState === 3
-                readonly property bool removableWhileUnavailable: trackList.songEditMode &&
-                    isStreamingTrack &&
-                    isOfflineDownloaded
                 readonly property bool trackLoadPermitted: !isStreamingTrack ||
                     !trackList.recording ||
                     true
                 readonly property bool isDisabledBecauseOfExplicitLyrics: modelData.isDisabledBecauseOfExplicitLyrics ||
                     false
-                readonly property bool offlineCopyMissing: modelData.offlineCopyMissing || false
                 readonly property bool trackLoadPossible: {
                     if (isDisabledBecauseOfExplicitLyrics) {
-                        return false
-                    }
-                    if (offlineCopyMissing) {
                         return false
                     }
                     if (isStreamingTrack) {
@@ -707,14 +671,9 @@ FocusScope {
                         return trackExists
                     }
                 }
-                readonly property bool offlineLoadRecoverable: isStreamingTrack &&
-                    isOfflineDownloaded &&
-                    !isProviderAvailable &&
-                    !offlineCopyMissing &&
-                    !isDisabledBecauseOfExplicitLyrics
                 readonly property bool swipeAllowed: {
                     return (
-                        (row.trackLoadPossible || row.removableWhileUnavailable || row.offlineLoadRecoverable) &&
+                        row.trackLoadPossible &&
                         (trackList.isHybridModeSource ? modelData.rowType === HybridModeRowType.Track : true)
                     )
                 }
@@ -759,9 +718,6 @@ FocusScope {
                         isStreamingTrack,
                         streamingProviderName
                     )
-                    if (typeof root !== "undefined" && root.scPrioritizeTrack && row.absolutePath) {
-                        root.scPrioritizeTrack(row.absolutePath, "focus")
-                    }
                 }
 
                 readonly property string title: songTextItem.text
@@ -769,7 +725,7 @@ FocusScope {
                 property bool dragging: false
                 property color rowColor: {
                     if (!trackLoadPossible) {
-                        if (isStreamingTrack && !offlineCopyMissing) {
+                        if (isStreamingTrack) {
                             Style.disabled01Color
                         } else {
                             Style.systemRed01Color
@@ -777,16 +733,16 @@ FocusScope {
                     } else if (streamingFlags & StreamingTrackFlags.LoginRequired || !trackLoadPermitted) {
                         Style.disabled01Color
                     } else if (playedThisSession) {
-                        Style.active01Color
+                        "#00E676"
                     } else {
-                        Style.font02Color
+                        "#FFFFFF"
                     }
                 }
                 color: {
                     if (!trackList.activeFocus &&
                         trackList.isHybridModeSource &&
                         PlanckGUI.views.browseViewController.showSingleLibraryView) {
-                        Style.surface01Color
+                        "#000000"
                     } else if (isCurrentRow &&
                         !isLabel &&
                         !isButton &&
@@ -794,20 +750,20 @@ FocusScope {
                         !searchHasActiveFocus &&
                         !isDownloading) {
                         if (previewItem.isListening) {
-                            Style.focus02Color
+                            "#007ACC"
                         } else {
-                            Style.focus02Color
+                            "#007ACC"
                         }
                     } else if (isCurrentRow && !isLabel && !isButton && !isDownloading) {
-                        Style.focus01Color
+                        "#0C2E4E"
                     } else if (!trackLoadPossible ||
                         streamingFlags & StreamingTrackFlags.LoginRequired ||
                         !trackLoadPermitted) {
-                        Style.surface01Color
+                        "#000000"
                     } else if (row.modelData.specialFlags & SpecialTrackFlags.Fetching) {
-                        Style.base01Color
+                        "#000000"
                     } else {
-                        Style.surface01Color
+                        index % 2 === 0 ? "#000000" : "#16191F"
                     }
                 }
                 onIndexChanged: {
@@ -863,19 +819,14 @@ FocusScope {
                         if (!inAlbumArt) {
                             const barLength = mainInfo.width - albumArtImageItem.width
                             if (barLength > 0) {
+                                const positionToSet = Math.max(0, Math.min(1, (mouse.x - albumArtImageItem.width) / barLength))
+                                if (!previewItem.isListening) {
+                                    previewItem.scPendingSeek = positionToSet
+                                    previewItem.pressed()
+                                }
                                 if (previewItem.isListening) {
-                                    const positionToSet = Math.max(0, Math.min(1, (mouse.x - albumArtImageItem.width) / barLength))
                                     previewItem.scPendingSeek = -1
                                     Planck.getProperty("/Client/Librarian/Preview/Position").translator.value = positionToSet
-                                } else {
-                                    const waveformPoint = overviewItem.mapFromItem(row, mouse.x, mouse.y)
-                                    const inPreviewWaveform = overviewItem.visible &&
-                                        overviewItem.contains(Qt.point(waveformPoint.x, waveformPoint.y))
-                                    if (inPreviewWaveform && overviewItem.width > 0) {
-                                        const positionToSet = Math.max(0, Math.min(1, waveformPoint.x / overviewItem.width))
-                                        previewItem.scPendingSeek = positionToSet
-                                        previewItem.pressed()
-                                    }
                                 }
                             }
                         }
@@ -1017,12 +968,19 @@ FocusScope {
                     id: mainInfo
                     visible: !fetchMore.visible
                     anchors.fill: parent
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 1
+                        color: "#262C36"
+                        z: 5
+                    }
                     layer.enabled: true
                     layer.smooth: true
 
                     AlbumArt {
                         id: albumArtImageItem
-                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                         objectName: "albumArt_tracklist"
                     }
                     PreviewProgress {
@@ -1033,9 +991,6 @@ FocusScope {
                         id: previewItem
                         property real scPendingSeek: -1
                         onIsListeningChanged: {
-                            if (isListening && typeof root !== "undefined" && root.scPrioritizeTrack && row.absolutePath) {
-                                root.scPrioritizeTrack(row.absolutePath, "preview")
-                            }
                             if (isListening && scPendingSeek >= 0) {
                                 const pos = scPendingSeek
                                 scPendingSeek = -1
@@ -1054,10 +1009,6 @@ FocusScope {
                     }
                     ProviderIcon {
                         id: providerIcon
-                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
-                    }
-                    OfflineDownloadIcon {
-                        id: offlineDownloadIcon
                         transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                     }
                     Explicit {
@@ -1204,7 +1155,7 @@ FocusScope {
                                 ? trackListView.selectedRowHeight
                                 : trackListView.rowHeight
                         )
-                        color: Style.surface01Color
+                        color: "#000000"
                     }
                 }
             }
@@ -1213,7 +1164,7 @@ FocusScope {
                 objectName: "Match_TrackList_Footer"
                 width: trackListView.width
                 height: trackListView.rowHeight
-                color: Style.surface01Color
+                color: "#000000"
                 visible: showMatchFooter
                 z: 1
 
@@ -1229,7 +1180,7 @@ FocusScope {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
                     text: (Math.scI18n ? Math.scI18n.t("Tracks may be hidden by Match") : "Tracks may be hidden by Match")
-                    color: Style.font02Color
+                    color: "#FFFFFF"
                     font {
                         pixelSize: 23
                         family: root.robotoRegularFontLoader.name
@@ -1255,7 +1206,7 @@ FocusScope {
                 wrapMode: Text.WordWrap
                 text: trackList.selectedProviderDisplayName +
                     " tracks cannot be played when record is active. Please stop recording to continue."
-                color: Style.font02Color
+                color: "#FFFFFF"
                 font {
                     pixelSize: 27
                     family: root.robotoRegularFontLoader.name
@@ -1312,7 +1263,7 @@ FocusScope {
 
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
-            color: Style.font02Color
+            color: "#FFFFFF"
             font: missingContentFont.font
             opacity: trackListView.rowCount === 0 && !trackList.isHybridModeSource
             AIRFont {
@@ -1390,7 +1341,7 @@ FocusScope {
             anchors.fill: parent
             color: Style.surface03Color
             border.width: parent.borderWidth
-            border.color: Style.base01Color
+            border.color: "#000000"
 
             ShaderEffectSource {
                 id: dragTrackList
@@ -1457,7 +1408,7 @@ FocusScope {
                         horizontalCenter: parent.horizontalCenter
                     }
                     text: selectedTracks.length
-                    color: Style.font02Color
+                    color: "#FFFFFF"
                     font {
                         pixelSize: 28
                         family: root.robotoRegularFontLoader.name
@@ -1479,12 +1430,12 @@ FocusScope {
                 height: dropIcon.height - 16
                 radius: width / 2
 
-                color: Style.base01Color
+                color: "#000000"
 
                 ColoredImage {
                     id: dropIcon
                     anchors.centerIn: parent
-                    color: Style.active01Color
+                    color: "#00E676"
                     source: dragHandle.dropTargetIcon
                 }
             }
@@ -1494,5 +1445,6 @@ FocusScope {
     Component.onCompleted: {
         Planck.createProperty("ShowTrackInfo", true, 3)
         Planck.createProperty("ToggleTrackPreview", true, 3)
+        const pStyle = Planck.getProperty("/GUI/SongListLayoutStyle"); if (pStyle && pStyle.translator) pStyle.translator.string = "Compact"
     }
 }

@@ -24,7 +24,6 @@ Loader {
     property string qrCode: ""
     property string displayUrl: ""
     readonly property bool isAppleMusic: provider && provider.providerType === "AppleMusic"
-    readonly property bool authorisingThisDevice: displayUrl.length === 0
 
     anchors.fill: parent
     visible: showLoginPanel
@@ -52,7 +51,7 @@ Loader {
         Connections {
             target: service.connectedAccountsController
             function onShowConnectedAccountsDialog(provider, qrCode, displayUrl) {
-				if (root.scCarries(provider) && (root.scQuiet() || root.scUnasked(provider))) return
+				if (root.scQuiet() || root.scUnasked(provider)) return
                 service.provider = provider
                 service.qrCode = qrCode
                 service.displayUrl = displayUrl
@@ -88,14 +87,7 @@ Loader {
                 PairingMessageText {
                     objectName: "StreamingConnectedAccountsDialog_PairingMessageText1"
                     id: messageOne
-                    text: {
-                        if (!service.provider) {
-                            return ""
-                        }
-                        return service.authorisingThisDevice
-                            ? `Scan to use ${service.provider.displayName} offline on this device`
-                            : `Connect ${service.provider.displayName} to your Engine DJ profile`
-                    }
+                    text: service.provider ? `Connect ${service.provider.displayName} to your Engine DJ profile` : ""
                     font: Style.fontH1
                 }
             }
@@ -157,7 +149,6 @@ Loader {
                     top: qrCodeBackground.bottom
                     topMargin: 22
                 }
-                visible: !service.authorisingThisDevice
                 text: (Math.scI18n ? Math.scI18n.t("Or visit ") : "Or visit ") + service.displayUrl + " to connect your services"
                 font: Style.fontH1
             }

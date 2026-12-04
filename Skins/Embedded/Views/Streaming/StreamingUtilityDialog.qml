@@ -12,7 +12,6 @@ ElementsSettings.SettingsOverlay {
 
     readonly property StreamingProviderInterface provider: Planck.librarianController.streamingInterfaceController
         .selectedProvider
-    readonly property StreamingReAnalysisViewModelInterface reAnalysis: PlanckGUI.views.streamingReAnalysis
 
     Connections {
         target: Planck.librarianController.streamingInterfaceController
@@ -31,14 +30,6 @@ ElementsSettings.SettingsOverlay {
         }
     }
 
-    Connections {
-        target: Planck.librarianController.streamingConnectedAccountsController
-
-        function onShowConnectedAccountsDialog() {
-            dialog.close()
-        }
-    }
-
     function fetchQualities() {
         if (provider) {
             provider.fetchQualities()
@@ -51,11 +42,11 @@ ElementsSettings.SettingsOverlay {
         Icons.ColoredImage {
             objectName: "Streaming_Utility_Logo"
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: root.scBranded(dialog.provider) ? 96 : -1
-            Layout.preferredHeight: root.scBranded(dialog.provider) ? 96 : -1
-            useOriginal: !!(root.scBranded(dialog.provider))
+            Layout.preferredWidth: root.scScope && root.scScope !== "tidal" ? 96 : -1
+            Layout.preferredHeight: root.scScope && root.scScope !== "tidal" ? 96 : -1
+            useOriginal: !!(root.scScope && root.scScope !== "tidal")
             color: Style.icon01Color
-            source: dialog.provider ? (root.scBranded(dialog.provider) ? root.scIcon(root.scScope) : "qrc:/streaming/%1/Logo_Horizontal.png".arg(dialog.provider.providerType)) : ""
+            source: dialog.provider ? (root.scScope && root.scScope !== "tidal" ? root.scIcon(root.scScope) : "qrc:/streaming/%1/Logo_Horizontal.png".arg(dialog.provider.providerType)) : ""
         }
 
         Item {
@@ -93,12 +84,7 @@ ElementsSettings.SettingsOverlay {
                     objectName: "StreamingUtilityEntry"
                     Layout.fillWidth: true
                     label: modelData.label
-                    buttons: [
-                        {
-                            display: modelData.selectedLabel,
-                            hasDropDown: modelData.choices,
-                        },
-                    ]
+                    buttons: [modelData.selectedLabel]
                     onClicked: label => {
                         if (modelData.choices) {
                             dropDownMenu.options.clear()
@@ -126,19 +112,6 @@ ElementsSettings.SettingsOverlay {
             label: (Math.scI18n ? Math.scI18n.t("Clear Waveform/Cue/Loop data") : "Clear Waveform/Cue/Loop data")
             buttons: ["Clear"]
             onClicked: label => Planck.librarianController.streamingInterfaceController.displayClearDatabase()
-        }
-        ElementsSettings.Separator {}
-
-        ElementsSettings.ButtonsEntry {
-            objectName: "ReAnalyzeEntry"
-            label: "Re-analyze streaming track on deck"
-            buttonHorizontalPadding: 16
-            // The default disabled surface is the modal's own background
-            disabledButtonSurfaceColor: Style.surface03Color
-            disabledButtonTextColor: Style.disabled01Color
-            buttons: dialog.reAnalysis ? dialog.reAnalysis.deckButtons : []
-            onClicked: (label, index) =>
-                dialog.reAnalysis.requestReAnalysis(dialog.reAnalysis.deckButtons[index].deckIndex)
         }
         ElementsSettings.Separator {}
 

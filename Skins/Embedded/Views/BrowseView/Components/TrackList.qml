@@ -1065,7 +1065,7 @@ FocusScope {
                     }
                     Song {
                         id: songTextItem
-                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
+                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1077,7 +1077,7 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
-                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
+                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
                         objectName: "artist_tracklist"
                     }
                     Key {
@@ -1090,7 +1090,7 @@ FocusScope {
                     }
                     SortRole {
                         id: sortRoleItem
-                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
+                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
                     }
                     BrowseViewRating {
                         id: ratingItem
@@ -1106,11 +1106,6 @@ FocusScope {
                     Overview {
                         id: overviewItem
                         objectName: "overview_tracklist"
-                        transform: Translate { x: overviewItem.visible ? ((playOrderItem.visible ? playOrderItem.width + 4 : 4) - overviewItem.x) : 0 }
-                        y: 4
-                        width: 152
-                        height: parent.height - 8
-                        z: 5
                         visible: hasValidData && !row.isButton && !row.isLabel && trackList.showOverView
                     }
 
@@ -1180,7 +1175,21 @@ FocusScope {
                     CompactLayoutDelegateState {},
                     ComfortableCompactLayoutDelegateState {},
                     DefaultLayoutDelegateState {},
-                    ComfortableLayoutDelegateState {}
+                    ComfortableLayoutDelegateState {},
+                    State {
+                        name: "scXdjAzLeftOverview"
+                        when: overviewItem.visible
+                        AnchorChanges {
+                            target: overviewItem
+                            anchors.left: albumArtImageItem.right
+                            anchors.right: undefined
+                        }
+                        PropertyChanges {
+                            target: overviewItem
+                            anchors.leftMargin: 6
+                            width: 152
+                        }
+                    }
                 ]
             }
 

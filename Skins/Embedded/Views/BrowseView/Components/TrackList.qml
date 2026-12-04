@@ -1027,12 +1027,10 @@ FocusScope {
                     }
                     PreviewProgress {
                         id: previewProgress
-                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                         objectName: "previewProgress"
                     }
                     Preview {
                         id: previewItem
-                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                         property real scPendingSeek: -1
                         onIsListeningChanged: {
                             if (isListening && typeof root !== "undefined" && root.scPrioritizeTrack && row.absolutePath) {

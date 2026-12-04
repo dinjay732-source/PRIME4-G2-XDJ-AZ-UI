@@ -89,7 +89,7 @@ Item {
                 bottom: timeBar.visible
                     ? timeBar.top
                     : parent.bottom //timeBarOnlyOnActiveDeck && waveformOverview.isActiveDeck ? timeBar.top : parent.bottom
-                bottomMargin: 7
+                bottomMargin: root.scWave === "blue" ? 0 : 7
             }
 
             visible: waveformOverview.songLoaded && !waveformOverview.isRemoteDeck
@@ -128,7 +128,7 @@ Item {
             )
             rgbMode: (waveformStyleProperty.translator && waveformStyleProperty.translator.index == 1) || isRemoteDeck
 
-            displayType: (root.scWave === "blue" || Planck.getProperty("/Client/Preferences/Profile/Application/TrackOverviewStyle").translator.index === 1)
+            displayType: (root.scWave !== "blue" && Planck.getProperty("/Client/Preferences/Profile/Application/TrackOverviewStyle").translator.index === 1)
                 ? WaveformOverviewView.Butterfly
                 : WaveformOverviewView.Praline
         }
@@ -598,7 +598,7 @@ Item {
         readonly property real playhead: "overview" === "overview" ? position / duration : wave && owner.zeroPosition > 0 && owner.zeroPosition < 1 ? owner.zeroPosition : 0.5
         onPlayheadChanged: if (wave) { gridAnchor = -Infinity; restartScroll(); refreshDetails() }
         // Stock overview style: Praline (default) grows from the bottom edge, Butterfly (1) is mirrored.
-        readonly property bool half: !blueMode && "overview" === "overview" && (root.scTr("/Client/Preferences/Profile/Application/TrackOverviewStyle") || {}).index !== 1
+        readonly property bool half: "overview" === "overview" && (root.scTr("/Client/Preferences/Profile/Application/TrackOverviewStyle") || {}).index !== 1
         readonly property real start: overview ? 0 : position - span * playhead
         readonly property var tiles: meta && meta.detail && Array.isArray(meta.waveformTiles) ? meta.waveformTiles : []
         readonly property int totalPixels: metaTotalPixels(meta)

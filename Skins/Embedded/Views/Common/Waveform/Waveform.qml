@@ -22,16 +22,16 @@ WaveFormItem {
 
     heightHighColor: isRemoteDeck
         ? Qt.rgba(0, 0, 1, 1)
-        : rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#9ce6ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))
+        : rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#28a8ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))
     heightMidColor: isRemoteDeck
         ? Qt.rgba(0, 1, 0, 1)
-        : rgbMode ? "#00e632" : (root.scWave === "blue" ? "#0076ff" : (root.scWave === "3band" ? "#b46a06" : Style.waveformMidFadeColor))
+        : rgbMode ? "#00e632" : (root.scWave === "blue" ? "#006ef0" : (root.scWave === "3band" ? "#b46a06" : Style.waveformMidFadeColor))
     heightLowColor: isRemoteDeck
         ? Qt.rgba(1, 0, 0, 1)
-        : rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#0036c4" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowFadeColor))
-    colorHighColor: (root.scWave === "blue" ? "#9ce6ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
-    colorMidColor: (root.scWave === "blue" ? "#0076ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
-    colorLowColor: (root.scWave === "blue" ? "#0036c4" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
+        : rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#0038c8" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowFadeColor))
+    colorHighColor: (root.scWave === "blue" ? "#28a8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
+    colorMidColor: (root.scWave === "blue" ? "#006ef0" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
+    colorLowColor: (root.scWave === "blue" ? "#0038c8" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
 
     saturationRgbWave: PlanckGUI.views.performanceViewController.waveformController.saturationRgbWave
     brightAmpFactorRgbWave: PlanckGUI.views.performanceViewController.waveformController.brightAmpFactorRgbWave
@@ -461,15 +461,15 @@ WaveFormItem {
         // While the detail is still coming, the scrolling lane shows only grid + playhead; a stretched overview there looks like the whole song (user report 11-10).
         readonly property string imageUrl: !meta ? "" : (overview ? meta.overviewUrl || meta.waveformUrl : detailed ? meta.waveformUrl || meta.overviewUrl : meta.detailPending ? "" : meta.overviewUrl || meta.waveformUrl) || ""
         readonly property bool rgb: graphical && (wave && typeof owner.waveformStyleProperty !== "undefined" && owner.waveformStyleProperty.translator ? owner.waveformStyleProperty.translator.index === 1 : root.scWave === "rgb")
-        readonly property color lowColor: (!rgb && typeof owner.colorLowColor !== "undefined" ? owner.colorLowColor : typeof owner.heightLowColor !== "undefined" ? owner.heightLowColor : (rgb ? "#ff1428" : (root.scWave === "blue" ? "#0036c4" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowFadeColor))))
-        readonly property color pastLowColor: (root.scWave === "blue" ? "#001b62" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
-        readonly property color midColor: (!rgb && typeof owner.colorMidColor !== "undefined" ? owner.colorMidColor : typeof owner.heightMidColor !== "undefined" ? owner.heightMidColor : (rgb ? "#00e632" : (root.scWave === "blue" ? "#0076ff" : (root.scWave === "3band" ? "#b46a06" : Style.waveformMidFadeColor))))
-        readonly property color pastMidColor: (root.scWave === "blue" ? "#003b80" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-        readonly property color highColor: (!rgb && typeof owner.colorHighColor !== "undefined" ? owner.colorHighColor : typeof owner.heightHighColor !== "undefined" ? owner.heightHighColor : (rgb ? "#0078ff" : (root.scWave === "blue" ? "#9ce6ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))))
-        readonly property color pastHighColor: (root.scWave === "blue" ? "#4e7380" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
+        readonly property color lowColor: (!rgb && typeof owner.colorLowColor !== "undefined" ? owner.colorLowColor : typeof owner.heightLowColor !== "undefined" ? owner.heightLowColor : (rgb ? "#ff1428" : (root.scWave === "blue" ? "#0038c8" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowFadeColor))))
+        readonly property color pastLowColor: (root.scWave === "blue" ? "#001c64" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
+        readonly property color midColor: (!rgb && typeof owner.colorMidColor !== "undefined" ? owner.colorMidColor : typeof owner.heightMidColor !== "undefined" ? owner.heightMidColor : (rgb ? "#00e632" : (root.scWave === "blue" ? "#006ef0" : (root.scWave === "3band" ? "#b46a06" : Style.waveformMidFadeColor))))
+        readonly property color pastMidColor: (root.scWave === "blue" ? "#003778" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
+        readonly property color highColor: (!rgb && typeof owner.colorHighColor !== "undefined" ? owner.colorHighColor : typeof owner.heightHighColor !== "undefined" ? owner.heightHighColor : (rgb ? "#0078ff" : (root.scWave === "blue" ? "#28a8ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))))
+        readonly property color pastHighColor: (root.scWave === "blue" ? "#145480" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
         readonly property real saturation: (typeof owner.saturationRgbWave !== "undefined" ? owner.saturationRgbWave : 1.612)
-        readonly property real brightAmp: (typeof owner.brightAmpFactorRgbWave !== "undefined" ? owner.brightAmpFactorRgbWave : 0.473)
-        readonly property real brightGain: (typeof owner.brightGainRgbWave !== "undefined" ? owner.brightGainRgbWave : 2.405)
+        readonly property real brightAmp: (root.scWave === "blue" ? 0.16 : (typeof owner.brightAmpFactorRgbWave !== "undefined" ? owner.brightAmpFactorRgbWave : 0.473))
+        readonly property real brightGain: (root.scWave === "blue" ? 1.25 : (typeof owner.brightGainRgbWave !== "undefined" ? owner.brightGainRgbWave : 2.405))
         readonly property real brightFloor: (typeof owner.brightFloorRgbWave !== "undefined" ? owner.brightFloorRgbWave : 0.197)
         property string paletteQuery: ""
         property string pastPaletteQuery: ""

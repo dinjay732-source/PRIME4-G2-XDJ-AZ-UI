@@ -126,7 +126,28 @@ Item {
             property QObjProperty waveformStyleProperty: Planck.getProperty(
                 "/Client/Preferences/Profile/Application/WaveformStyle"
             )
-            rgbMode: (waveformStyleProperty.translator && waveformStyleProperty.translator.index == 1) || isRemoteDeck
+            rgbMode: (waveformStyleProperty.translator && waveformStyleProperty.translator.index == 1) || root.scWave === "blue" || isRemoteDeck
+
+            layer.enabled: root.scWave === "blue"
+            layer.effect: ShaderEffect {
+                fragmentShader: "
+                    varying highp vec2 qt_TexCoord0;
+                    uniform sampler2D source;
+                    uniform lowp float qt_Opacity;
+                    void main() {
+                        lowp vec4 c = texture2D(source, qt_TexCoord0);
+                        lowp float a = c.a;
+                        if (a < 0.01) { gl_FragColor = vec4(0.0); return; }
+                        lowp vec3 rgb = c.rgb / max(a, 0.001);
+                        // High bass/mid energy -> deep uniform Pioneer Blue; low energy/breakdowns -> soft ice cyan
+                        lowp float bassWeight = clamp(rgb.r * 1.15 + rgb.g * 0.55, 0.0, 1.0);
+                        lowp vec3 grooveBlue = vec3(0.0, 0.39, 1.0);
+                        lowp vec3 breakCyan  = vec3(0.32, 0.78, 1.0);
+                        lowp vec3 outCol = mix(breakCyan, grooveBlue, smoothstep(0.18, 0.68, bassWeight));
+                        gl_FragColor = vec4(outCol * a, a) * qt_Opacity;
+                    }
+                "
+            }
 
             displayType: (root.scWave !== "blue" && Planck.getProperty("/Client/Preferences/Profile/Application/TrackOverviewStyle").translator.index === 1)
                 ? WaveformOverviewView.Butterfly

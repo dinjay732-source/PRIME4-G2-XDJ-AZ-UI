@@ -116,12 +116,12 @@ Item {
 
             songPosition: slipNowLine.x / width
 
-            remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#004ce6" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
-            remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "blue" ? "#1aa3ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
-            remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#a8ecff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
-            elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "blue" ? "#00246e" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
-            elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "blue" ? "#0c4d7a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-            elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "blue" ? "#4c7385" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
+            remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#0036c4" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
+            remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "blue" ? "#0076ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
+            remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#9ce6ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
+            elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "blue" ? "#001b62" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
+            elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "blue" ? "#003b80" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
+            elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "blue" ? "#4e7380" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
 
             property QObjProperty waveformStyleProperty: Planck.getProperty(
                 "/Client/Preferences/Profile/Application/WaveformStyle"
@@ -610,12 +610,12 @@ Item {
         // While the detail is still coming, the scrolling lane shows only grid + playhead; a stretched overview there looks like the whole song (user report 11-10).
         readonly property string imageUrl: !meta ? "" : (overview ? meta.overviewUrl || meta.waveformUrl : detailed ? meta.waveformUrl || meta.overviewUrl : meta.detailPending ? "" : meta.overviewUrl || meta.waveformUrl) || ""
         readonly property bool rgb: graphical && (wave && typeof owner.waveformStyleProperty !== "undefined" && owner.waveformStyleProperty.translator ? owner.waveformStyleProperty.translator.index === 1 : root.scWave === "rgb")
-        readonly property color lowColor: (rgb ? "#ff1428" : (root.scWave === "blue" ? "#004ce6" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor)))
-        readonly property color pastLowColor: (root.scWave === "blue" ? "#00246e" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
-        readonly property color midColor: (rgb ? "#00e632" : (root.scWave === "blue" ? "#1aa3ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor)))
-        readonly property color pastMidColor: (root.scWave === "blue" ? "#0c4d7a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-        readonly property color highColor: (rgb ? "#0078ff" : (root.scWave === "blue" ? "#a8ecff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor)))
-        readonly property color pastHighColor: (root.scWave === "blue" ? "#4c7385" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
+        readonly property color lowColor: (rgb ? "#ff1428" : (root.scWave === "blue" ? "#0036c4" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor)))
+        readonly property color pastLowColor: (root.scWave === "blue" ? "#001b62" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
+        readonly property color midColor: (rgb ? "#00e632" : (root.scWave === "blue" ? "#0076ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor)))
+        readonly property color pastMidColor: (root.scWave === "blue" ? "#003b80" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
+        readonly property color highColor: (rgb ? "#0078ff" : (root.scWave === "blue" ? "#9ce6ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor)))
+        readonly property color pastHighColor: (root.scWave === "blue" ? "#4e7380" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
         readonly property real saturation: 1.612
         readonly property real brightAmp: 0.473
         readonly property real brightGain: 2.405

@@ -1053,19 +1053,15 @@ FocusScope {
                     }
                     ProviderIcon {
                         id: providerIcon
-                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                     }
                     OfflineDownloadIcon {
                         id: offlineDownloadIcon
-                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                     }
                     Explicit {
                         id: explicitImage
-                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                     }
                     StemsIcon {
                         id: stemsIcon
-                        transform: Translate { x: overviewItem.visible ? 158 : 0 }
                     }
                     Song {
                         id: songTextItem
@@ -1207,22 +1203,6 @@ FocusScope {
                         color: "#000000"
                     }
                 }
-            }
-
-            headerPositioning: ListView.OverlayHeader
-            header: Rectangle {
-                width: trackListView.width
-                height: 28
-                color: "#383B40"
-                z: 20
-                visible: trackList.showOverView && !trackList.isEmpty
-                Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#555960" }
-                Text { x: 12; anchors.verticalCenter: parent.verticalCenter; text: "Preview"; color: "#E6E8EC"; font.pixelSize: 14; font.bold: true }
-                Rectangle { x: 156; width: 1; height: parent.height; color: "#555960" }
-                Text { x: 234; anchors.verticalCenter: parent.verticalCenter; text: "Track"; color: "#E6E8EC"; font.pixelSize: 14; font.bold: true }
-                Text { anchors.right: parent.right; anchors.rightMargin: 112; anchors.verticalCenter: parent.verticalCenter; text: "BPM"; color: "#E6E8EC"; font.pixelSize: 14; font.bold: true }
-                Rectangle { anchors.right: parent.right; anchors.rightMargin: 96; width: 1; height: parent.height; color: "#555960" }
-                Text { anchors.right: parent.right; anchors.rightMargin: 44; anchors.verticalCenter: parent.verticalCenter; text: "Key"; color: "#88CCFF"; font.pixelSize: 14; font.bold: true }
             }
 
             footer: Rectangle {

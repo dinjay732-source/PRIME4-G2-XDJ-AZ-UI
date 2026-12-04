@@ -42,9 +42,9 @@ Item {
         remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "3band" ? "#0055e2" : (root.scWave === "blue" ? "#0038c8" : Style.waveformLowColor))
         remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "3band" ? "#ffa500" : (root.scWave === "blue" ? "#006ef0" : Style.waveformMidColor))
         remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "3band" ? "#ffffff" : (root.scWave === "blue" ? "#28a8ff" : Style.waveformHighColor))
-        elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "3band" ? "#00307f" : (root.scWave === "blue" ? "#001c64" : Style.waveformLowPastColor))
-        elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "3band" ? "#996300" : (root.scWave === "blue" ? "#003778" : Style.waveformMidPastColor))
-        elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "3band" ? "#999999" : (root.scWave === "blue" ? "#145480" : Style.waveformHighPastColor))
+        elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "3band" ? "#00307f" : (root.scWave === "blue" ? "#00337a" : Style.waveformLowPastColor))
+        elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "3band" ? "#996300" : (root.scWave === "blue" ? "#0b4180" : Style.waveformMidPastColor))
+        elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "3band" ? "#999999" : (root.scWave === "blue" ? "#1a4f80" : Style.waveformHighPastColor))
     }
 
     Repeater {

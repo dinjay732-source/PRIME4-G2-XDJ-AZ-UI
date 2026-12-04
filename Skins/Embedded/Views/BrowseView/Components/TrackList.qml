@@ -1103,10 +1103,10 @@ FocusScope {
                     Item {
                         id: scOverviewSlot
                         anchors.left: parent.left
-                        anchors.leftMargin: 2
-                        y: 4
-                        width: 156
-                        height: parent.height - 8
+                        anchors.leftMargin: 4
+                        y: 7
+                        width: 112
+                        height: parent.height - 14
                         z: 10
                         visible: hasValidData && !row.isButton && !row.isLabel && trackList.showOverView
 

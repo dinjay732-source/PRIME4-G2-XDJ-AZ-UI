@@ -108,6 +108,22 @@ Control {
             }
         }
 
+        Loader {
+            id: fxView
+
+            Layout.fillWidth: true
+            Layout.minimumHeight: 72
+            Layout.maximumHeight: Layout.minimumHeight
+
+            active: control.mainFXView && planckQuickView.isMainScreen
+            visible: active && control.mainFXView.visible
+
+            sourceComponent: FxView {
+                objectName: "ResponsiveUI_fxView"
+                suppressPopups: responsiveWaveform.suppressFxPopups
+            }
+        }
+
         Decks {
             id: topDecks
             Layout.fillWidth: true
@@ -163,21 +179,6 @@ Control {
         }
 
 
-        Loader {
-            id: fxView
-
-            Layout.fillWidth: true
-            Layout.minimumHeight: 72
-            Layout.maximumHeight: Layout.minimumHeight
-
-            active: control.mainFXView && planckQuickView.isMainScreen
-            visible: active && control.mainFXView.visible
-
-            sourceComponent: FxView {
-                objectName: "ResponsiveUI_fxView"
-                suppressPopups: responsiveWaveform.suppressFxPopups
-            }
-        }
     }
 
     background: null

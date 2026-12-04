@@ -1022,7 +1022,6 @@ FocusScope {
 
                     AlbumArt {
                         id: albumArtImageItem
-                        transform: Translate { x: (hasValidData && !row.isButton && !row.isLabel) ? 152 : 0 }
                         objectName: "albumArt_tracklist"
                     }
                     PreviewProgress {
@@ -1066,7 +1065,6 @@ FocusScope {
                     }
                     Song {
                         id: songTextItem
-                        transform: Translate { x: (hasValidData && !row.isButton && !row.isLabel) ? 152 : 0 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1078,7 +1076,6 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
-                        transform: Translate { x: (hasValidData && !row.isButton && !row.isLabel) ? 152 : 0 }
                         objectName: "artist_tracklist"
                     }
                     Key {
@@ -1106,13 +1103,7 @@ FocusScope {
                     Overview {
                         id: overviewItem
                         objectName: "overview_tracklist"
-                        anchors.left: parent.left
-                        anchors.leftMargin: 6
-                        y: 8
-                        width: 146
-                        height: parent.height - 16
-                        z: 5
-                        visible: hasValidData && trackList.showOverView && !row.isButton && !row.isLabel
+                        visible: hasValidData && trackList.showOverView
                     }
 
                     SamplerLoadHint {

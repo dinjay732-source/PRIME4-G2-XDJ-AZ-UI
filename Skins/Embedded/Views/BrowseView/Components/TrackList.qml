@@ -1103,10 +1103,25 @@ FocusScope {
                     PreviewWarning {
                         id: previewWarningItem
                     }
-                    Overview {
-                        id: overviewItem
-                        objectName: "overview_tracklist"
+                    Item {
+                        id: scOverviewSlot
+                        anchors.left: albumArtImageItem.right
+                        anchors.leftMargin: 6
+                        y: 4
+                        width: 152
+                        height: parent.height - 8
+                        z: 10
                         visible: hasValidData && !row.isButton && !row.isLabel && trackList.showOverView
+
+                        Overview {
+                            id: overviewItem
+                            objectName: "overview_tracklist"
+                            x: 0
+                            y: 0
+                            width: scOverviewSlot.width
+                            height: scOverviewSlot.height
+                            visible: scOverviewSlot.visible
+                        }
                     }
 
                     SamplerLoadHint {
@@ -1175,21 +1190,7 @@ FocusScope {
                     CompactLayoutDelegateState {},
                     ComfortableCompactLayoutDelegateState {},
                     DefaultLayoutDelegateState {},
-                    ComfortableLayoutDelegateState {},
-                    State {
-                        name: "scXdjAzLeftOverview"
-                        when: overviewItem.visible
-                        AnchorChanges {
-                            target: overviewItem
-                            anchors.left: albumArtImageItem.right
-                            anchors.right: undefined
-                        }
-                        PropertyChanges {
-                            target: overviewItem
-                            anchors.leftMargin: 6
-                            width: 152
-                        }
-                    }
+                    ComfortableLayoutDelegateState {}
                 ]
             }
 

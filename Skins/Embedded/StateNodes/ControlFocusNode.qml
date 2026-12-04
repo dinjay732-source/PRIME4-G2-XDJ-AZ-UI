@@ -34,10 +34,9 @@ EmbeddedControlFocusNode {
     property var trackListCollectionController
     property bool loadToDeckDirectly: (Config.device.isPlayer || (typeof root !== "undefined" && root && root.scIsPlayerBoard) || ["JP07", "JP08", "JP13", "JP14"].indexOf(Config.device.name) >= 0)
 
-    readonly property LibraryViewModelInterface libraryViewModel: PlanckGUI.views.libraryViewModel
-    readonly property bool showLibraryView: libraryViewModel && libraryViewModel.usesNewLibraryUI
-
-    property bool librarySearchVisible: false
+    readonly property bool showLibraryView: PlanckGUI.views.libraryViewModel
+        ? PlanckGUI.views.libraryViewModel.usesNewLibraryUI
+        : false
 
     focusAreaStateProperty: FocusAreaStateProperty {
         id: focusAreaStatePropertyItem
@@ -134,9 +133,6 @@ EmbeddedControlFocusNode {
             target: node.redirectedProperties
         },
         PerformanceViewRemoteHostScreenState {
-            target: node.redirectedProperties
-        },
-        LibrarySearchState {
             target: node.redirectedProperties
         },
         LibraryViewSidebarState {

@@ -40,11 +40,11 @@ AIRColumnView {
         contentY = currentRowIndex * (rowHeight + rowSpacing)
     }
 
-    onCurrentRowIndexChanged: Qt.callLater(() => {
-        if (playlistDeckTracklist && playlistDeckTracklist.currentIndex !== playlistDeckTracklist.currentRowIndex) {
-            playlistDeckTracklist.pCurrentIndex.translator.unnormalized = playlistDeckTracklist.currentRowIndex
+    onCurrentRowIndexChanged: {
+        if (currentIndex !== currentRowIndex) {
+            pCurrentIndex.translator.unnormalized = currentRowIndex
         }
-    })
+    }
 
     readonly property QObjProperty pCurrentTime: Planck.getProperty("/Client/Librarian/PlaylistDeck/CurrentTime")
     readonly property QObjProperty pRemainingTime: Planck.getProperty("/Client/Librarian/PlaylistDeck/RemainingTime")

@@ -395,8 +395,7 @@ FocusScope {
 
     property var currentItemChildModel: {
         if (currentIndex >= 0) {
-            contentContainer.stackView.currentItem && contentContainer.stackView.currentItem.scChildModelsRev !== -1
-                ? contentContainer.stackView.currentItem.childModels[currentIndex] : null
+            contentContainer.stackView.currentItem.childModels[currentIndex]
         } else {
             null
         }

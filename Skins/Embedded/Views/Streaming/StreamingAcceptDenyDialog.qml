@@ -40,7 +40,7 @@ Loader {
         Connections {
             target: service.controller
             function onShowAcceptDenyDialog(provider) {
-				if (root.scCarries(provider) && (root.scQuiet() || root.scUnasked(provider))) return
+				if (root.scQuiet() || root.scUnasked(provider)) return
                 service.provider = provider
                 pShow.translator.state = true
             }
@@ -81,11 +81,11 @@ Loader {
                     ColoredImage {
                         objectName: "StreamingAcceptDenyDialog_Logo"
                         anchors.horizontalCenter: parent.horizontalCenter
-						width: root.scBranded(service.provider) ? 120 : 400
-						height: root.scBranded(service.provider) ? 120 : (src.width > 0 ? (src.height / src.width) * width : 0)
-						useOriginal: !!(root.scBranded(service.provider))
+						width: root.scScope && root.scScope !== "tidal" ? 120 : 400
+						height: root.scScope && root.scScope !== "tidal" ? 120 : (src.height / src.width) * width
+						useOriginal: !!(root.scScope && root.scScope !== "tidal")
 						color: Style.icon01Color
-						source: service.provider ? (root.scBranded(service.provider) ? root.scIcon(root.scScope) : `qrc:/streaming/${service.provider.providerType}/Logo.png`) : ""
+						source: service.provider ? (root.scScope && root.scScope !== "tidal" ? root.scIcon(root.scScope) : `qrc:/streaming/${service.provider.providerType}/Logo.png`) : ""
                     }
 
                     Text {

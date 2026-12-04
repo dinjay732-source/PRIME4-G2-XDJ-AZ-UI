@@ -25,25 +25,24 @@ Item {
                 row.modelData.comment || ""
                 break
             default:
-                root.scDualColumn && !trackList.isFileSystemList ? row.modelData.genre || "" : ""
+                ""
                 break
         }
     }
 
     visible: inBrowseView &&
         currentCollection !== CollectionNamePreparelist &&
-        (rolesToShow.indexOf(role) !== -1 || root.scDualColumn && !trackList.isFileSystemList && (row.modelData.genre || "") !== "") &&
+        rolesToShow.indexOf(role) !== -1 &&
         !(songEditCheck.checked && dragHandle.isDragged) &&
         !row.isDownloading &&
         !row.isPreparingDownload &&
-        !row.isRenderingStems &&
-        !row.isOfflineDownloading
+        !row.isRenderingStems
 
     ScrollableText {
         id: sortRoleTextItem
         anchors.fill: parent
         horizontalAlignment: Text.AlignRight
-        text: parent.displayData
+        text: root.scDualColumn && (row.modelData.bpm || "") !== "" ? ((row.modelData.bpm || "") + (parent.displayData ? " · " + parent.displayData : "")) : parent.displayData
         scroll: songTextItem.scroll
         color: playedThisSession || !trackLoadPossible || !trackLoadPermitted ? rowColor : Style.font01Color
     }

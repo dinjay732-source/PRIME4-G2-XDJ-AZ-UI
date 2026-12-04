@@ -81,9 +81,9 @@ T.Popup {
                 Style.deckRedColor,
                 Style.deckOrangeColor,
                 Style.deckYellowColor,
-                Style.deckLimeColor,
+                Style.deckLightGreenColor,
                 Style.deckGreenColor,
-                Style.deckCyanColor,
+                Style.deckLightBlueColor,
                 Style.deckBlueColor,
             ]
 

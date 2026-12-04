@@ -27,7 +27,21 @@ Control {
     readonly property bool canOpenTrackInfo: songLoaded && !isRemoteDeck
 
     contentItem: RowLayout {
-        spacing: 8
+        spacing: 6
+
+        Rectangle {
+            Layout.fillHeight: true
+            Layout.minimumWidth: 36
+            Layout.maximumWidth: 36
+            radius: 2
+            color: deckTrackDataContent.activeDeck ? "#0088EE" : "#7C828D"
+            Column {
+                anchors.centerIn: parent
+                spacing: -2
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: "DECK"; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: deckTrackDataContent.deckIndex; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 20; font.bold: true }
+            }
+        }
 
         AlbumArt {
             Layout.fillHeight: true
@@ -53,6 +67,7 @@ Control {
                     Layout.rightMargin: 8
 
                     deckIndex: deckTrackDataContent.deckIndex
+                    deckLoaded: deckTrackDataContent.songLoaded
                     view: deckTrackDataContent.deckView.artistSongView
 
                     scroll: deckTrackDataContent.activeDeck
@@ -61,23 +76,50 @@ Control {
                 }
 
                 RowLayout {
-                    Layout.preferredHeight: 26
-                    spacing: 0
+                    Layout.preferredHeight: 44
+                    spacing: 6
                     visible: deckTrackDataContent.songLoaded
-                    Layout.bottomMargin: 3
-                    Layout.topMargin: 3
-                    DeckInfoTimeInfo {
-                        Layout.fillHeight: true
-                        Layout.rightMargin: 16
-                        textAligned: Text.AlignHCenter
-                        showMilliseconds: false
-                        timeFont: Style.fontH0
-                        extraTouchHeight: 24
+                    Layout.bottomMargin: 1
+                    Layout.topMargin: 1
 
-                        deckIndex: deckTrackDataContent.deckIndex
+                    Item {
+                        id: azMiniRemain
+                        Layout.preferredHeight: 42
+                        Layout.minimumWidth: 84
+                        Layout.preferredWidth: 88
+                        property bool showElapsed: false
+                        readonly property var td: deckTrackDataContent.deckIndex === 1 ? Planck.trackDataDeck1 : (deckTrackDataContent.deckIndex === 2 ? Planck.trackDataDeck2 : (deckTrackDataContent.deckIndex === 3 ? Planck.trackDataDeck3 : Planck.trackDataDeck4))
+                        readonly property real totalSec: (td && td.lengthInSamples > 0) ? (td.lengthInSamples / 44100.0) : 0
+                        readonly property real ratio: Math.max(0, Math.min(1, deckTrackDataContent.deckData ? (deckTrackDataContent.deckData.songPosition || 0) : 0))
+                        readonly property real dispSec: showElapsed ? (totalSec * ratio) : Math.max(0, totalSec * (1.0 - ratio))
+                        readonly property string timeStr: {
+                            const sTot = Math.floor(dispSec)
+                            const m = Math.floor(sTot / 60)
+                            const s = sTot % 60
+                            return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s
+                        }
+                        Row {
+                            anchors.right: parent.right
+                            y: 0; spacing: 2
+                            Text { text: azMiniRemain.showElapsed ? "ELAPSED" : "REMAIN"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 8; font.bold: true }
+                            Text { text: "/ TIME"; color: "#7C828D"; font.family: "sans-serif"; font.pixelSize: 8; font.bold: true }
+                        }
+                        Text {
+                            anchors.right: parent.right
+                            y: 11
+                            text: azMiniRemain.totalSec > 0 ? azMiniRemain.timeStr : "00:00"
+                            color: "#FFFFFF"
+                            font.family: "sans-serif"
+                            font.pixelSize: 24
+                            font.weight: Font.Light
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: azMiniRemain.showElapsed = !azMiniRemain.showElapsed
+                        }
                     }
 
-                    Separator {}
+                    Separator { height: 28 }
 
                     KeyInfo {
                         Layout.fillHeight: true
@@ -88,22 +130,51 @@ Control {
                         keyEditorController: deckView && deckView.keyEditor
                     }
 
-                    Separator {}
-
-                    BpmInfo {
-                        objectName: "PerformanceView_Deck_BpmInfo"
-
-                        property int extraTouchMargin: 12
-                        Layout.topMargin: -extraTouchMargin
-                        Layout.bottomMargin: -extraTouchMargin
-                        topInset: extraTouchMargin
-                        bottomInset: extraTouchMargin
-
-                        Layout.leftMargin: 16
-                        Layout.preferredWidth: 88
-
-                        deckIndex: deckTrackDataContent.deckIndex
-                        font: Style.makeFont(Style.fontDisplay.family, 36, Font.Normal)
+                    Rectangle {
+                        Layout.preferredHeight: 42
+                        Layout.minimumHeight: 42
+                        Layout.preferredWidth: 108
+                        Layout.minimumWidth: 108
+                        Layout.alignment: Qt.AlignVCenter
+                        color: "#000000"
+                        border.color: "#FFFFFF"
+                        border.width: 1.5
+                        Text { x: 6; y: 3; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Normal }
+                        BpmInfo {
+                            id: miniNativeBpmRef
+                            objectName: "PerformanceView_Deck_BpmInfo"
+                            visible: false
+                            deckIndex: deckTrackDataContent.deckIndex
+                        }
+                        Row {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 2
+                            spacing: 1
+                            readonly property var pCur: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/CurrentBPM")
+                            readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
+                            readonly property string fullStr: !deckTrackDataContent.songLoaded ? "---.0" : (val > 0 ? val.toFixed(1) : ((miniNativeBpmRef.bpmInfoView && miniNativeBpmRef.bpmInfoView.bpmText) ? (miniNativeBpmRef.bpmInfoView.bpmText + ".0") : "---.0"))
+                            readonly property var parts: fullStr.split(".")
+                            Text {
+                                id: miniBpmMainInt
+                                text: parent.parts[0]
+                                color: "#FFFFFF"
+                                font.family: Style.fontH3.family
+                                font.pixelSize: 30
+                                font.weight: Font.Light
+                                lineHeight: 0.85
+                            }
+                            Text {
+                                anchors.baseline: miniBpmMainInt.baseline
+                                text: "." + (parent.parts[1] || "0")
+                                color: "#FFFFFF"
+                                font.family: Style.fontH3.family
+                                font.pixelSize: 15
+                                font.weight: Font.Normal
+                                lineHeight: 0.85
+                            }
+                        }
                     }
                 }
             }

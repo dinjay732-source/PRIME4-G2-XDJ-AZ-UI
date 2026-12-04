@@ -14,6 +14,7 @@ RowLayout {
     id: artistSong
 
     required property ArtistSongViewInterface view
+    required property bool deckLoaded
     required property int deckIndex
 
     property bool artistVisible: true
@@ -21,52 +22,56 @@ RowLayout {
 
     property int horizontalAlignment: Qt.AlignLeft
 
-    property alias textSpacing: textColumn.spacing
-
-    property int titleTopPadding: 0
-
     property color songTextColor: Style.font02Color
     property color artistTextColor: Style.font01Color
 
     property font songTextFont: Style.fontH0
     property font artistTextFont: Style.fontH3
 
+    readonly property var scHead: typeof root !== "undefined" && root && root.scShadowHeadOf ? root.scShadowHeadOf(deckIndex) : null
+    readonly property string songTextString: deckLoaded ? (displayText.hideTitleArtist ? "" : (scHead && scHead.title) || displayText.display) : deckLabel
+    readonly property string artistTextString: deckLoaded ? (displayText.hideTitleArtist ? "" : (scHead && scHead.title ? scHead.artist : artistName)) : (Math.scI18n ? Math.scI18n.t("No Track Loaded") : "No Track Loaded")
+
     property int iconWidth: 24
 
-    readonly property var scHead: typeof root !== "undefined" && root && root.scShadowHeadOf ? root.scShadowHeadOf(deckIndex) : null
-    readonly property QObjProperty pScHideTitleArtist: Planck.getProperty("/Client/Preferences/HideTitleArtist")
-    readonly property bool scHideTitleArtist: !!(pScHideTitleArtist && pScHideTitleArtist.translator && pScHideTitleArtist.translator.state)
-    readonly property string songName: scHideTitleArtist ? "" : ((scHead && scHead.title) || view.songName)
-    readonly property string artistName: scHideTitleArtist ? "" : (scHead && scHead.title ? scHead.artist : view.artistName)
+    readonly property string songName: view.songName
+    readonly property string artistName: view.artistName
     readonly property bool onlyFileName: view.onlyFileName && !(scHead && scHead.title)
+    readonly property string fileName: view.fileName
     readonly property string trackSource: view.trackSource
     readonly property bool isStreamingTrack: trackSource.length > 0
     readonly property bool isStemmed: scHead && scHead.title ? scHead.stems : view.stemmed
-    readonly property bool isDownloaded: view.downloaded
     readonly property bool isDemoContent: view.isDemoContent
     readonly property bool explicitLyrics: view.explicitLyrics
     readonly property string iconImage: view.iconImage
     readonly property bool useOriginalIcon: view.useOriginalIcon
     readonly property bool isComputerDeck: view.isComputerDeck
+    readonly property string deckLabel: `${Config.device.isPlayer ? "Layer" : "Deck"} ${Config.device.isPlayer ? (deckIndex === 1 ? "A" : "B") : deckIndex}`
     readonly property TrackInfoViewControllerInterface trackInfoController: PlanckGUI.views.trackInfoViewController
     property alias enableTrackInfo: tapHandler.enabled
     readonly property QObjProperty pShowTrackInfo: Planck.getProperty("/GUI/ShowTrackInfo")
-    property alias titleArtistSpacing: textColumn.spacing
     spacing: 8
+
+    TrackDisplayText {
+        id: displayText
+        filename: artistSong.fileName
+        title: artistSong.songName
+        providerName: artistSong.trackSource
+        respectHideTitleArtist: true
+    }
 
     TextMetrics {
         id: songTextMetrics
         font: artistSong.songTextFont
-        text: artistSong.songName
+        text: artistSong.songTextString
     }
     TextMetrics {
         id: artistTextMetrics
         font: artistSong.artistTextFont
-        text: artistSong.artistName
+        text: artistSong.artistTextString
     }
 
     ColumnLayout {
-        id: textColumn
         Layout.fillHeight: true
         Layout.fillWidth: true
         spacing: 0
@@ -74,8 +79,6 @@ RowLayout {
         ScrollableWrapper {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.topMargin: artistSong.titleTopPadding
-            Layout.bottomMargin: -artistSong.titleTopPadding
             implicitHeight: songTextMetrics.height
 
             horizontalAlignment: artistSong.horizontalAlignment
@@ -95,16 +98,15 @@ RowLayout {
                         visible: active && artistSong.isStemmed
                         sourceComponent: Icons.Stems30x30 {
                             width: artistSong.iconWidth
-                            height: src.width > 0 ? (src.height / src.width) * width : 0
+                            height: (src.height / src.width) * width
                         }
                     }
                     Icons.ColoredImage {
-                        objectName: "Deck_ComputerAppIcon"
                         anchors.verticalCenter: parent.verticalCenter
                         color: Style.icon01Color
-                        height: src.width > 0 ? (src.height / src.width) * width : 0
+                        height: (src.height / src.width) * width
                         source: visible ? artistSong.iconImage : ""
-                        visible: artistSong.isComputerDeck && artistSong.iconImage !== ""
+                        visible: artistSong.isComputerDeck
                         width: artistSong.iconWidth
                         useOriginal: artistSong.useOriginalIcon
                     }
@@ -116,22 +118,14 @@ RowLayout {
                         useOriginal: scMark !== ""
                         source: visible ? (scMark !== "" ? scMark : `qrc:/streaming/${artistSong.trackSource}/Icon.png`) : ""
                         width: artistSong.iconWidth
-                        height: src.width > 0 ? (src.height / src.width) * width : 0
+                        height: (src.height / src.width) * width
                         visible: artistSong.isStreamingTrack || scMark !== ""
-                    }
-                    Icons.Download {
-                        objectName: "Deck_DownloadedIcon"
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: Style.active01Color
-                        width: artistSong.iconWidth
-                        height: src.width > 0 ? (src.height / src.width) * width : 0
-                        visible: artistSong.isDownloaded
                     }
                     Icons.Explicit {
                         objectName: "Deck_ExplicitIcon"
                         anchors.verticalCenter: parent.verticalCenter
                         width: artistSong.iconWidth
-                        height: sourceSize.width > 0 ? (sourceSize.height / sourceSize.width) * width : 0
+                        height: (sourceSize.height / sourceSize.width) * width
                         visible: artistSong.explicitLyrics
                     }
                 }
@@ -140,7 +134,7 @@ RowLayout {
                     anchors.verticalCenter: parent.verticalCenter
                     font: artistSong.songTextFont
                     color: artistSong.songTextColor
-                    text: artistSong.songName
+                    text: artistSong.songTextString
                     textFormat: Text.PlainText
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -154,14 +148,14 @@ RowLayout {
 
             horizontalAlignment: artistSong.horizontalAlignment
             scroll: artistSong.scroll
-            visible: artistSong.artistVisible && !artistSong.onlyFileName && artistSong.artistName.length > 0
+            visible: artistSong.artistVisible && !artistSong.onlyFileName && !displayText.hideTitleArtist && artistSong.artistTextString.length > 0
 
             itemComponent: Text {
                 objectName: "Deck_Artist"
                 anchors.verticalCenter: parent.verticalCenter
                 font: artistSong.artistTextFont
                 color: artistSong.artistTextColor
-                text: artistSong.artistName
+                text: artistSong.artistTextString
                 textFormat: Text.PlainText
                 verticalAlignment: Text.AlignVCenter
             }

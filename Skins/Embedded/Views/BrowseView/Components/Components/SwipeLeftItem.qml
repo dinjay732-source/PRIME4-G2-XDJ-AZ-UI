@@ -40,11 +40,11 @@ AIRTouchListSwipeAction {
     }
 
     property bool scStemBusy: false
-    readonly property bool scStem: !(typeof trackList !== "undefined" && trackList && trackList.isStemsList) && !Planck.librarianController.devicesController.isCurrentDeviceNetworkDrive && ((row.isStreamingTrack || row.streamingProviderName || /^streaming:\/\//i.test(String(row.modelData && row.modelData.uri || ""))) ? !(typeof root !== "undefined" && root && root.scScope === "tidal" && root.scTidalLoggedIn) && (row.modelData && row.modelData.uri ? /^streaming:\/\/TIDAL\/Track\/\d+$/.test(String(row.modelData.uri)) : !!(row.modelData && row.modelData.trackId > 0 && Planck.librarianController && Planck.librarianController.collectionController && Planck.librarianController.collectionController.getTrackUrisFromUniversalIds && /(?:^|[?&\r\n])uri=streaming:\/\/TIDAL\/Track\/(\d+)(?:#streaming%3A%2F%2FTIDAL%2FTrack%2F\1)?(?:$|[\r\n])/.test(String(Planck.librarianController.collectionController.getTrackUrisFromUniversalIds([row.modelData.trackId]) || "")))) : !(typeof root !== "undefined" && root && root.scIsAZ04) && !!(row.modelData && row.modelData.trackId > 0)) && !leftActions.some(action => /stem/i.test(String(action.display && action.display.label || "")))
+    readonly property bool scStem: !(typeof root !== "undefined" && root && root.scIsAZ04) && !(typeof trackList !== "undefined" && trackList && trackList.isStemsList) && !Planck.librarianController.devicesController.isCurrentDeviceNetworkDrive && !!(row.isStreamingTrack || row.streamingProviderName || String(row.modelData && row.modelData.uri || "").startsWith("streaming://TIDAL/Track/") || (row.modelData && row.modelData.trackId > 0)) && !leftActions.some(action => /stem/i.test(String(action.display && action.display.label || "")))
     readonly property int scDeck: root.scSwipeDeck(false)
     function scLabel(s) { return scDeck > 0 ? String(s).replace(/\d+/, scDeck) : s }
     readonly property list<string> actionLabels: leftActions.map(action => /^stems?$/i.test(String(action.display && action.display.label || "")) ? root.scT("Stems") : scLabel(action.display.label)).concat(scStem ? [root.scT("Stems")] : [])
-    readonly property list<string> actionCommitMessages: leftActions.map(action => /^stems?$/i.test(String(action.display && action.display.label || "")) ? root.scT(scStemBusy ? "Please wait..." : "Stems") : scLabel(action.display.commitMessage)).concat(scStem ? [root.scT(scStemBusy ? "Please wait..." : "Stems")] : [])
+    readonly property list<string> actionCommitMessages: leftActions.map(action => /^stems?$/i.test(String(action.display && action.display.label || "")) ? (scStemBusy ? root.scT(root.scDeckList().length > 2 ? "All decks are playing. Free one deck, then tap Stems again" : "Both decks are playing. Free one deck, then tap Stems again") : root.scT("Stems")) : scLabel(action.display.commitMessage)).concat(scStem ? [scStemBusy ? root.scT(root.scDeckList().length > 2 ? "All decks are playing. Free one deck, then tap Stems again" : "Both decks are playing. Free one deck, then tap Stems again") : root.scT("Stems")] : [])
     readonly property list<color> actionColors: leftActions.map(action => action.display.color).concat(scStem ? [Style.systemBlue01Color] : [])
     readonly property string primaryActionBlockMessages: (leftActions.length && leftActions[0].display.blockMessage) ||
         ""
@@ -94,7 +94,7 @@ AIRTouchListSwipeAction {
             const scStemmed = root.scStemStream(row.modelData.trackId)
             scStemBusy = scStemmed === "busy"
             textCommitValid = actionCommitMessages[actionIndex]
-            if (!scStemmed && !(row.isStreamingTrack || row.streamingProviderName || /^streaming:\/\//i.test(String(row.modelData && row.modelData.uri || "")) || /uri=streaming:\/\//i.test(String(Planck.librarianController && Planck.librarianController.collectionController && Planck.librarianController.collectionController.getTrackUrisFromUniversalIds ? Planck.librarianController.collectionController.getTrackUrisFromUniversalIds([row.modelData.trackId]) : "")))) Planck.librarianController.stemsQueueManager.startRenderTracks(String(row.modelData.trackId))
+            if (!scStemmed) Planck.librarianController.stemsQueueManager.startRenderTracks(String(row.modelData.trackId))
         } else if (scDeck > 0 && /\d/.test(leftActions[actionIndex].display.label)) {
             trackList.pCurrentIndex.translator.unnormalized = row.index
             Planck.getProperty("/Client/Librarian/LoadToDeck%1".arg(scDeck)).translator.state = true

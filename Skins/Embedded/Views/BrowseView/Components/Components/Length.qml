@@ -10,8 +10,6 @@ Text {
             ;("Download Queued")
         } else if (previewItem.isListening && row.isCurrentRow) {
             currentTime
-        } else if (row.isOfflineDownloading) {
-            "Downloading " + String(Math.round(row.offlineDownloadProgress * 100)) + "%"
         } else if (row.scStem) {
 			root.scStemText(row.scStem, row.stemsRenderProgress, root.scStemLeft)
 		} else if (row.isRenderingStems) {

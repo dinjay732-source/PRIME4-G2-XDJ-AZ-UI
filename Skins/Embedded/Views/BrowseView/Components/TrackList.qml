@@ -1065,7 +1065,7 @@ FocusScope {
                     }
                     Song {
                         id: songTextItem
-                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
+                        transform: Translate { x: overviewItem.visible ? Math.max(0, (scOverviewSlot.x + scOverviewSlot.width + 12) - songTextItem.x) : 0 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1077,7 +1077,7 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
-                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
+                        transform: Translate { x: overviewItem.visible ? Math.max(0, (scOverviewSlot.x + scOverviewSlot.width + 12) - songTextItem.x) : 0 }
                         objectName: "artist_tracklist"
                     }
                     Key {
@@ -1090,7 +1090,7 @@ FocusScope {
                     }
                     SortRole {
                         id: sortRoleItem
-                        transform: Translate { x: overviewItem.visible ? 162 : 0 }
+                        transform: Translate { x: overviewItem.visible ? Math.max(0, (scOverviewSlot.x + scOverviewSlot.width + 12) - songTextItem.x) : 0 }
                     }
                     BrowseViewRating {
                         id: ratingItem

@@ -1065,7 +1065,7 @@ FocusScope {
                     }
                     Song {
                         id: songTextItem
-                        transform: Translate { x: overviewItem.visible ? Math.max(0, (scOverviewSlot.x + scOverviewSlot.width + 12) - songTextItem.x) : 0 }
+                        transform: Translate { x: scOverviewSlot.visible ? 164 : 0 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1077,7 +1077,7 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
-                        transform: Translate { x: overviewItem.visible ? Math.max(0, (scOverviewSlot.x + scOverviewSlot.width + 12) - songTextItem.x) : 0 }
+                        transform: Translate { x: scOverviewSlot.visible ? 164 : 0 }
                         objectName: "artist_tracklist"
                     }
                     Key {
@@ -1090,7 +1090,7 @@ FocusScope {
                     }
                     SortRole {
                         id: sortRoleItem
-                        transform: Translate { x: overviewItem.visible ? Math.max(0, (scOverviewSlot.x + scOverviewSlot.width + 12) - songTextItem.x) : 0 }
+                        transform: Translate { x: scOverviewSlot.visible ? 164 : 0 }
                     }
                     BrowseViewRating {
                         id: ratingItem
@@ -1105,10 +1105,10 @@ FocusScope {
                     }
                     Item {
                         id: scOverviewSlot
-                        anchors.left: albumArtImageItem.right
-                        anchors.leftMargin: 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
                         y: 4
-                        width: 152
+                        width: 156
                         height: parent.height - 8
                         z: 10
                         visible: hasValidData && !row.isButton && !row.isLabel && trackList.showOverView

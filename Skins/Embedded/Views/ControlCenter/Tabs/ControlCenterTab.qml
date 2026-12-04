@@ -123,7 +123,7 @@ Item {
 							}
 							Rectangle {
 								visible: seg.waveId === "blue"
-							x: 1; y: 1; width: 42; height: 10
+								x: 1; y: 1; width: 42; height: 10
 								color: "#0068ff"
 							}
 						}

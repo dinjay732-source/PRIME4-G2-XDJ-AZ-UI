@@ -118,7 +118,7 @@ Item {
 
             remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
             remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
-            remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#1e84ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
+            remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#42b8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
             elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
             elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
             elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "blue" ? "#0e4280" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
@@ -126,26 +126,7 @@ Item {
             property QObjProperty waveformStyleProperty: Planck.getProperty(
                 "/Client/Preferences/Profile/Application/WaveformStyle"
             )
-            rgbMode: (waveformStyleProperty.translator && waveformStyleProperty.translator.index == 1) || root.scWave === "blue" || isRemoteDeck
-
-            layer.enabled: root.scWave === "blue"
-            layer.effect: ShaderEffect {
-                fragmentShader: "
-                    varying highp vec2 qt_TexCoord0;
-                    uniform sampler2D source;
-                    uniform lowp float qt_Opacity;
-                    void main() {
-                        lowp vec4 c = texture2D(source, qt_TexCoord0);
-                        lowp float a = c.a;
-                        if (a < 0.01) { gl_FragColor = vec4(0.0); return; }
-                        lowp vec3 rgb = c.rgb / max(a, 0.001);
-                        // High bass/mid energy -> deep uniform Pioneer Blue; low energy/breakdowns -> soft ice cyan
-                        lowp float bassWeight = clamp(rgb.r * 1.15 + rgb.g * 0.55, 0.0, 1.0);
-                        lowp vec3 grooveBlue = vec3(0.0, 0.39, 1.0);
-                        lowp vec3 breakCyan  = vec3(0.32, 0.78, 1.0);
-                        lowp vec3 outCol = mix(breakCyan, grooveBlue, smoothstep(0.18, 0.68, bassWeight));
-                        gl_FragColor = vec4(outCol * a, a) * qt_Opacity;
-                    }
+            rgbMode: (waveformStyleProperty.translator && waveformStyleProperty.translator.index == 1) || isRemoteDeck
                 "
             }
 
@@ -635,7 +616,7 @@ Item {
         readonly property color pastLowColor: (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
         readonly property color midColor: (blueMode ? "#0068ff" : rgb ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor)))
         readonly property color pastMidColor: (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-        readonly property color highColor: (blueMode ? "#1e84ff" : rgb ? "#0078ff" : (root.scWave === "blue" ? "#1e84ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor)))
+        readonly property color highColor: (blueMode ? "#42b8ff" : rgb ? "#0078ff" : (root.scWave === "blue" ? "#42b8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor)))
         readonly property color pastHighColor: (root.scWave === "blue" ? "#0e4280" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
         readonly property real saturation: blueMode ? 1.0 : 1.612
         readonly property real brightAmp: blueMode ? 0.04 : 0.473

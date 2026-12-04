@@ -41,7 +41,7 @@ Item {
 
         remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "3band" ? "#0055e2" : (root.scWave === "blue" ? "#0068ff" : Style.waveformLowColor))
         remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "3band" ? "#ffa500" : (root.scWave === "blue" ? "#0068ff" : Style.waveformMidColor))
-        remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "3band" ? "#ffffff" : (root.scWave === "blue" ? "#1e84ff" : Style.waveformHighColor))
+        remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "3band" ? "#ffffff" : (root.scWave === "blue" ? "#42b8ff" : Style.waveformHighColor))
         elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "3band" ? "#00307f" : (root.scWave === "blue" ? "#00327a" : Style.waveformLowPastColor))
         elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "3band" ? "#996300" : (root.scWave === "blue" ? "#00327a" : Style.waveformMidPastColor))
         elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "3band" ? "#999999" : (root.scWave === "blue" ? "#0e4280" : Style.waveformHighPastColor))

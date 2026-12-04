@@ -460,12 +460,13 @@ WaveFormItem {
         readonly property int busyState: live && wave ? root.scShadowBusy(sample, meta, detailed) : 0
         // While the detail is still coming, the scrolling lane shows only grid + playhead; a stretched overview there looks like the whole song (user report 11-10).
         readonly property string imageUrl: !meta ? "" : (overview ? meta.overviewUrl || meta.waveformUrl : detailed ? meta.waveformUrl || meta.overviewUrl : meta.detailPending ? "" : meta.overviewUrl || meta.waveformUrl) || ""
+        readonly property bool blueMode: root.scWave === "blue"
         readonly property bool rgb: graphical && (wave && typeof owner.waveformStyleProperty !== "undefined" && owner.waveformStyleProperty.translator ? owner.waveformStyleProperty.translator.index === 1 : root.scWave === "rgb")
-        readonly property color lowColor: (!rgb && typeof owner.colorLowColor !== "undefined" ? owner.colorLowColor : typeof owner.heightLowColor !== "undefined" ? owner.heightLowColor : (rgb ? "#ff1428" : (root.scWave === "blue" ? "#0038c8" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowFadeColor))))
+        readonly property color lowColor: (!rgb && typeof owner.colorLowColor !== "undefined" ? owner.colorLowColor : typeof owner.heightLowColor !== "undefined" ? owner.heightLowColor : (blueMode ? "#0038c8" : rgb ? "#ff1428" : (root.scWave === "blue" ? "#0038c8" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowFadeColor))))
         readonly property color pastLowColor: (root.scWave === "blue" ? "#001c64" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
-        readonly property color midColor: (!rgb && typeof owner.colorMidColor !== "undefined" ? owner.colorMidColor : typeof owner.heightMidColor !== "undefined" ? owner.heightMidColor : (rgb ? "#00e632" : (root.scWave === "blue" ? "#006ef0" : (root.scWave === "3band" ? "#b46a06" : Style.waveformMidFadeColor))))
+        readonly property color midColor: (!rgb && typeof owner.colorMidColor !== "undefined" ? owner.colorMidColor : typeof owner.heightMidColor !== "undefined" ? owner.heightMidColor : (blueMode ? "#0068eb" : rgb ? "#00e632" : (root.scWave === "blue" ? "#006ef0" : (root.scWave === "3band" ? "#b46a06" : Style.waveformMidFadeColor))))
         readonly property color pastMidColor: (root.scWave === "blue" ? "#003778" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-        readonly property color highColor: (!rgb && typeof owner.colorHighColor !== "undefined" ? owner.colorHighColor : typeof owner.heightHighColor !== "undefined" ? owner.heightHighColor : (rgb ? "#0078ff" : (root.scWave === "blue" ? "#28a8ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))))
+        readonly property color highColor: (!rgb && typeof owner.colorHighColor !== "undefined" ? owner.colorHighColor : typeof owner.heightHighColor !== "undefined" ? owner.heightHighColor : (blueMode ? "#1ca0ff" : rgb ? "#0078ff" : (root.scWave === "blue" ? "#28a8ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))))
         readonly property color pastHighColor: (root.scWave === "blue" ? "#145480" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
         readonly property real saturation: (typeof owner.saturationRgbWave !== "undefined" ? owner.saturationRgbWave : 1.612)
         readonly property real brightAmp: (root.scWave === "blue" ? 0.16 : (typeof owner.brightAmpFactorRgbWave !== "undefined" ? owner.brightAmpFactorRgbWave : 0.473))
@@ -475,8 +476,8 @@ WaveFormItem {
         property string pastPaletteQuery: ""
         function refreshPalette() {
             const suffix = "&saturation=" + saturation + "&brightAmp=" + brightAmp + "&brightGain=" + brightGain + "&brightFloor=" + brightFloor + (half ? "&half=1" : "")
-            paletteQuery = "rgb=" + (rgb ? "1" : "0") + "&low=" + String(lowColor).slice(1) + "&mid=" + String(midColor).slice(1) + "&high=" + String(highColor).slice(1) + suffix
-            pastPaletteQuery = rgb ? paletteQuery + "&dim=0.6" : "rgb=0&low=" + String(pastLowColor).slice(1) + "&mid=" + String(pastMidColor).slice(1) + "&high=" + String(pastHighColor).slice(1) + suffix
+            paletteQuery = "rgb=" + ((rgb || blueMode) ? "1" : "0") + "&low=" + String(lowColor).slice(1) + "&mid=" + String(midColor).slice(1) + "&high=" + String(highColor).slice(1) + suffix
+            pastPaletteQuery = (rgb || blueMode) ? paletteQuery + "&dim=0.6" : "rgb=0&low=" + String(pastLowColor).slice(1) + "&mid=" + String(pastMidColor).slice(1) + "&high=" + String(pastHighColor).slice(1) + suffix
         }
         onRgbChanged: paletteUpdate.restart()
         onHalfChanged: paletteUpdate.restart()

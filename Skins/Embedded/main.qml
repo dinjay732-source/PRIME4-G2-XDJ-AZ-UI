@@ -48,15 +48,13 @@ EmbeddedMain {
     readonly property color activeDeckColor: pDeckColor.translator ? pDeckColor.translator.color : Style.icon02Color
 
     // Console (JC11) properties
+    readonly property bool hasRightDeck: root.activeDecks.length > 1
     readonly property int activeDeckLeft: parseInt(root.activeDecks[0])
-    readonly property int activeDeckRight: parseInt(root.activeDecks[1])
-
-    readonly property int passiveDeckLeft: parseInt(root.passiveDecks[0])
-    readonly property int passiveDeckRight: parseInt(root.passiveDecks[1])
+    readonly property int activeDeckRight: root.hasRightDeck ? parseInt(root.activeDecks[1]) : -1
 
     readonly property bool inGridEditMode: {
         var left = Planck.getProperty("/GUI/TrackDeckEditBPM%1".arg(activeDeckLeft))
-        var right = Planck.getProperty("/GUI/TrackDeckEditBPM%1".arg(activeDeckRight))
+        var right = root.hasRightDeck ? Planck.getProperty("/GUI/TrackDeckEditBPM%1".arg(activeDeckRight)) : null
         return (
             (left && left.translator && left.translator.state) || (right && right.translator && right.translator.state)
         )
@@ -74,6 +72,9 @@ EmbeddedMain {
         return lineInProp.translator ? lineInProp.translator.state : false
     }
     readonly property bool rightLine: {
+        if (!root.hasRightDeck) {
+            return false
+        }
         const lineInProp = Planck.getProperty(`/Engine/Mixer/Channel${activeDeckRight}/Line`)
         return lineInProp.translator ? lineInProp.translator.state : false
     }
@@ -97,6 +98,7 @@ EmbeddedMain {
 
     Action {
         shortcut: Qt.platform.os == "osx" ? "ALT+SPACE" : "CTRL+SPACE"
+        enabled: root.hasRightDeck
         onTriggered: Planck.getProperty("/Engine/Deck%1/Play".arg(activeDeckRight)).translator.state =
             !Planck.getProperty("/Engine/Deck%1/Play".arg(activeDeckRight)).translator.state
     }
@@ -116,6 +118,7 @@ EmbeddedMain {
 
     Action {
         shortcut: Qt.platform.os == "osx" ? "ALT+L" : "CTRL+L"
+        enabled: root.hasRightDeck
         onTriggered: Planck.getProperty("/GUI/Decks/DeckRight/Layer").translator.state =
             !Planck.getProperty("/GUI/Decks/DeckRight/Layer").translator.state
     }
@@ -137,7 +140,8 @@ EmbeddedMain {
         shortcut: "Right"
         onTriggered: Planck.getProperty("/Client/Librarian/LoadToDeck%1".arg(root.activeDeckRight)).translator.state =
             true
-        enabled: !rightLine &&
+        enabled: root.hasRightDeck &&
+            !rightLine &&
             Planck.getProperty("/Qml/ControlFocus/FocusArea").translator.string === FocusAreaTracklist
     }
 
@@ -148,6 +152,7 @@ EmbeddedMain {
 
     Action {
         shortcut: "Shift+Right"
+        enabled: root.hasRightDeck
         onTriggered: Planck.getProperty("/Engine/Deck%1/Unload".arg(root.activeDeckRight)).translator.state = true
     }
 
@@ -166,12 +171,14 @@ EmbeddedMain {
 
     Action {
         shortcut: "Ctrl+N"
+        enabled: root.hasRightDeck
         onTriggered: Planck.getProperty("/Engine/Deck%1/Track/NextTrack".arg(root.activeDeckRight)).translator.state =
             true
     }
 
     Action {
         shortcut: "Ctrl+Shift+N"
+        enabled: root.hasRightDeck
         onTriggered: Planck.getProperty(
             "/Engine/Deck%1/Track/PreviousTrack".arg(root.activeDeckRight)
         ).translator.state = true
@@ -207,6 +214,7 @@ EmbeddedMain {
 
     Action {
         shortcut: "Ctrl+I"
+        enabled: root.hasRightDeck
         onTriggered: {
             var translator = Planck.getProperty(
                 "/Engine/Deck%1/InstantDouble/Sync".arg(root.activeDeckRight)
@@ -235,6 +243,7 @@ EmbeddedMain {
 
     Action {
         shortcut: "Ctrl+R"
+        enabled: root.hasRightDeck
         onTriggered: {
             var translator = Planck.getProperty(`/Engine/Deck${root.activeDeckRight}/Track/Direction`).translator
             translator.state = !translator.state
@@ -480,6 +489,7 @@ EmbeddedMain {
 
     Action {
         shortcut: "Ctrl+S"
+        enabled: root.hasRightDeck
         onTriggered: {
             var translator = Planck.getProperty("/Engine/Deck%1/Sync".arg(root.activeDeckRight)).translator
             translator.state = true
@@ -496,6 +506,7 @@ EmbeddedMain {
 
     Action {
         shortcut: "Ctrl+Shift+S"
+        enabled: root.hasRightDeck
         onTriggered: {
             var translator = Planck.getProperty("/Engine/Deck%1/UnSync".arg(root.activeDeckRight)).translator
             translator.state = true

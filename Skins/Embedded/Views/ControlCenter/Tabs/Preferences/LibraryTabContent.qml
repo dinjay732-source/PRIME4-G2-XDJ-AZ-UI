@@ -32,6 +32,26 @@ FlickableTabContent {
 			text: (Math.scI18n ? Math.scI18n.t("Tracklist Waveform") : "Tracklist Waveform")
 			checkedExternally: !!root.scTracklistWaveform
 			onClicked: root.scCall("tracklistWaveform=" + (root.scTracklistWaveform ? 0 : 1))
-		}
+		},
+
+			EntryBase.ListEntry {
+				id: scRbLibraryViewEntry
+				readonly property var ids: ["folders", "merged", "device", "onelibrary"]
+				readonly property int at: Math.max(0, ids.indexOf(root.scRbLibraryView))
+				text: (Math.scI18n ? Math.scI18n.t("rekordbox Library View") : "rekordbox Library View")
+				entryWidth: 176
+				values: ["Three Folders", "Merged", "Device Library", "OneLibrary"]
+				currentValue: values[at]
+				onSelected: function(index) { if (index !== at) root.scCall("rbLibraryView=" + ids[index]) }
+			},
+			Text {
+				Layout.fillWidth: true
+				Layout.preferredHeight: implicitHeight
+				leftPadding: 24; rightPadding: 24
+				wrapMode: Text.WordWrap
+				color: "#9a9a9a"
+				font.pixelSize: 16
+				text: (Math.scI18n ? Math.scI18n.t("Applies at next insert") : "Applies at next insert")
+			}
     ]
 }

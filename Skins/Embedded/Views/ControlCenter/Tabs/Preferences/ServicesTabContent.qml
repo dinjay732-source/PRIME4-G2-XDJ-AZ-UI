@@ -23,6 +23,22 @@ FlickableTabContent {
 			currentValue: values[Math.max(0, ids.indexOf(root.scNeteaseMode))]
 			onSelected: function(index) { root.scCall("neteaseMode=" + ids[index]) }
 		},
+		EntryBase.ListEntry {
+			text: (Math.scI18n ? Math.scI18n.t("Spotify Audio Source") : "Spotify Audio Source")
+			visible: !root.scOff("gateway")
+			readonly property var ids: ["auto", "deezer", "netease", "beatport", "applemusic", "soundcloud"]
+			values: ["Auto", "Deezer", "NetEase", "Beatport", "Apple Music", "SoundCloud"]
+			currentValue: values[Math.max(0, ids.indexOf(root.scSpotifySource))]
+			onSelected: function(index) { root.scCall("spotifySource=" + ids[index]) }
+		},
+		EntryBase.ListEntry {
+			text: (Math.scI18n ? Math.scI18n.t("Stems Processing") : "Stems Processing")
+			visible: !root.scIsAZ04
+			readonly property var ids: ["auto", "lan", "server", "local"]
+			values: ["Auto", "LAN Computer", "Server", "On Deck"]
+			currentValue: values[Math.max(0, ids.indexOf(root.scStemsTarget))]
+			onSelected: function(index) { root.scCall("stemsTarget=" + ids[index]) }
+		},
 
 		EntryBase.SwitchEntry {
 			text: (Math.scI18n ? Math.scI18n.t("Live Stream") : "Live Stream")

@@ -42,7 +42,7 @@ FlickableTabContent {
                 prop: Planck.getProperty(path + "/Switch")
 
                 Rectangle {
-                    visible: license.text.length > 0
+                    visible: unreleasedLicense.text.length > 0
                     anchors {
                         right: parent.right
                         rightMargin: 163
@@ -53,7 +53,7 @@ FlickableTabContent {
                     color: Style.surface02Color
 
                     Text {
-                        id: license
+                        id: unreleasedLicense
                         readonly property var lock: Planck.getProperty("/Feature/SKU/" + text).translator
                         readonly property var sku: Planck.getProperty(path + "/SKU").translator
                         anchors.centerIn: parent
@@ -87,7 +87,7 @@ FlickableTabContent {
                 }
 
                 Rectangle {
-                    visible: license.text.length > 0
+                    visible: releasableLicense.text.length > 0
                     anchors {
                         right: parent.right
                         rightMargin: 163
@@ -98,7 +98,7 @@ FlickableTabContent {
                     color: Style.surface02Color
 
                     Text {
-                        id: license
+                        id: releasableLicense
                         readonly property var lock: Planck.getProperty("/Feature/SKU/" + text).translator
                         readonly property var sku: Planck.getProperty(path + "/SKU").translator
                         anchors.centerIn: parent

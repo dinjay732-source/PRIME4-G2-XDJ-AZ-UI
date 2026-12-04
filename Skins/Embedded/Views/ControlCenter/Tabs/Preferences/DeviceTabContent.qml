@@ -46,6 +46,20 @@ FlickableTabContent {
             enabled: !!root.scCopyState.undo || !!root.scCopyState.rollback
             onClicked: root.scCopyUndo()
         },
+        EntryBase.ListEntry {
+            text: (Math.scI18n ? Math.scI18n.t("Copy logins from another deck") : "Copy logins from another deck")
+            objectName: "EngineX_DeckShare"
+            values: ["Select a deck"].concat(root.scShareState.peers || [])
+            currentValue: values[0]
+            onSelected: function(index) { if (index > 0) root.scShareBegin(values[index]) }
+        },
+        EntryBase.PrefsButtonEntry {
+            text: (Math.scI18n ? Math.scI18n.t("Undo copied logins") : "Undo copied logins")
+            objectName: "EngineX_UndoDeckShare"
+            buttonText: "Undo"
+            enabled: !!root.scShareState.undo
+            onClicked: root.scShareUndo()
+        },
 
 		EntryBase.SwitchEntry {
 			text: (Math.scI18n ? Math.scI18n.t("High-speed SD card") : "High-speed SD card")

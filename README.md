@@ -1,10 +1,10 @@
 > ⚠️ **WARNING — Do NOT update to official Denon Engine OS 5.4!**  
-> This custom UI is verified **exclusively for EngineX-OS (5.3.0.5 r2)**.  
-> Installing the official Denon **5.4** firmware update will overwrite the system partition and remove **EngineX-OS** along with this custom UI. Stay on **EngineX-OS 5.3.0.5 r2** until a compatible EngineX-OS release is available.
+> This custom UI is verified **exclusively for EngineX-OS (5.4.0.1)**.  
+> Installing the official Denon **5.4** firmware update will overwrite the system partition and remove **EngineX-OS** along with this custom UI. Stay on **EngineX-OS 5.4.0.1** until a compatible EngineX-OS release is available.
 
 # AlphaTheta XDJ-AZ Custom UI Theme for Denon DJ PRIME 4 G2 (EngineX-OS)
 
-Custom QML interface overhaul bringing the club-standard **AlphaTheta XDJ-AZ** screen layout, **Classic CDJ Monochrome Blue Waveforms**, and **Rekordbox-style browsing** natively to the **Denon DJ PRIME 4 G2** (verified on **EngineX-OS 5.3.0.5 r2**), while keeping 100% of Denon's standalone capabilities intact.
+Custom QML interface overhaul bringing the club-standard **AlphaTheta XDJ-AZ** screen layout, **Classic CDJ Monochrome Blue Waveforms**, and **Rekordbox-style browsing** natively to the **Denon DJ PRIME 4 G2** (verified on **EngineX-OS 5.4.0.1**), while keeping 100% of Denon's standalone capabilities intact.
 
 ---
 
@@ -27,7 +27,7 @@ Custom QML interface overhaul bringing the club-standard **AlphaTheta XDJ-AZ** s
 
 ## 🚀 Quick Installation Guide
 
-**Requirements:** Denon DJ PRIME 4 G2 running **EngineX-OS (5.3.0.5 r2)** connected to the same Wi-Fi network as your computer.
+**Requirements:** Denon DJ PRIME 4 G2 running **EngineX-OS (5.4.0.1)** connected to the same Wi-Fi network as your computer.
 
 1. **Download & extract:**
    Download **`PRIME4-G2-XDJ-AZ-UI.zip`** from the [Releases](https://github.com) page and unzip it on your computer.

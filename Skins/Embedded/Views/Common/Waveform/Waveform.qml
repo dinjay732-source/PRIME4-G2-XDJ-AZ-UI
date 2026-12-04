@@ -22,14 +22,14 @@ WaveFormItem {
 
     heightHighColor: isRemoteDeck
         ? Qt.rgba(0, 0, 1, 1)
-        : rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#1e84ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))
+        : rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#42b8ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))
     heightMidColor: isRemoteDeck
         ? Qt.rgba(0, 1, 0, 1)
         : rgbMode ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#b46a06" : Style.waveformMidFadeColor))
     heightLowColor: isRemoteDeck
         ? Qt.rgba(1, 0, 0, 1)
         : rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowFadeColor))
-    colorHighColor: (root.scWave === "blue" ? "#1e84ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
+    colorHighColor: (root.scWave === "blue" ? "#42b8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
     colorMidColor: (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
     colorLowColor: (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
 
@@ -97,7 +97,6 @@ WaveFormItem {
         model: 8
 
         QuickCueMarker {
-            id: qcm
             objectName: "Deck_Waveform_QuickCueMarker"
             required property int index
             parent: waveformView
@@ -106,22 +105,8 @@ WaveFormItem {
             samplePosition: quickCue ? quickCue.position : 0
             exists: quickCue ? quickCue.exists : false
             name: waveformView.showCueAndLoopLabels && quickCue ? quickCue.name : ""
-            color: ["#FFE600", "#FF7A00", "#A832FF", "#FF1E1E", "#38FF5C", "#00A838", "#00E5FF", "#0066FF"][index] || (quickCue ? quickCue.color : "red")
+            color: quickCue ? quickCue.color : "red"
             textSize: waveformView.cueMarkerTextSize
-            Rectangle {
-                y: 2
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 18; height: 18; radius: 2
-                color: ["#FFE600", "#FF7A00", "#A832FF", "#FF1E1E", "#38FF5C", "#00A838", "#00E5FF", "#0066FF"][qcm.index] || "#FFE600"
-                border.color: "#0A0C10"; border.width: 1
-                visible: qcm.exists
-                Text {
-                    anchors.centerIn: parent
-                    text: ["A", "B", "C", "D", "E", "F", "G", "H"][qcm.index] || ""
-                    color: "#0A0C10"
-                    font.family: "sans-serif"; font.pixelSize: 12; font.bold: true
-                }
-            }
         }
     }
 
@@ -129,13 +114,23 @@ WaveFormItem {
 
     property int nowLinePositionInSamples: positionItem ? positionItem.currentPosition : 0
 
-    property real currentLoopInPosition: waveformView.deckData
+    readonly property var scHead: typeof root !== "undefined" && root && root.scShadowHeadOf ? root.scShadowHeadOf(deckIndex) : null
+    readonly property bool scHasShadowLoop: !!scHead && typeof scHead.loopStatus === "number"
+    readonly property QObjProperty pScSampleRate: Planck.getProperty("/Engine/Deck%1/Track/SampleRate".arg(deckIndex))
+    readonly property real scSampleRate: pScSampleRate && pScSampleRate.translator ? pScSampleRate.translator.value : 0
+    property real currentLoopInPosition: scHasShadowLoop
+        ? (scSampleRate > 0 && (scHead.loopStatus & 0x01) ? Math.round(scHead.loopIn * scSampleRate / 1000) : -1)
+        : waveformView.deckData
         ? waveformView.deckData.loopRegions.currentLoopInPosition
         : -1
-    property real currentLoopOutPosition: waveformView.deckData
+    property real currentLoopOutPosition: scHasShadowLoop
+        ? (scSampleRate > 0 && (scHead.loopStatus & 0x02) ? Math.round(scHead.loopOut * scSampleRate / 1000) : -1)
+        : waveformView.deckData
         ? waveformView.deckData.loopRegions.currentLoopOutPosition
         : -1
-    property int loopStatus: waveformView.deckData ? waveformView.deckData.loopRegions.currentLoopStatus : 0
+    property int loopStatus: scHasShadowLoop
+        ? (scSampleRate > 0 ? scHead.loopStatus : 0)
+        : waveformView.deckData ? waveformView.deckData.loopRegions.currentLoopStatus : 0
     property int loopRegionCreationIndex: waveformView.deckData
         ? waveformView.deckData.loopRegions.loopRegionCreationIndex
         : -1
@@ -215,7 +210,9 @@ WaveFormItem {
         id: activeLoop
         objectName: "Deck_Waveform_ActiveLoop"
 
-        active: waveformView.deckData ? waveformView.deckData.loopRegions.loopEnableState : false
+        active: waveformView.scHasShadowLoop
+            ? !!waveformView.scHead.loop
+            : waveformView.deckData ? waveformView.deckData.loopRegions.loopEnableState : false
 
         view: waveformView
         show: waveformView.loopStatus != 0
@@ -460,24 +457,23 @@ WaveFormItem {
         readonly property int busyState: live && wave ? root.scShadowBusy(sample, meta, detailed) : 0
         // While the detail is still coming, the scrolling lane shows only grid + playhead; a stretched overview there looks like the whole song (user report 11-10).
         readonly property string imageUrl: !meta ? "" : (overview ? meta.overviewUrl || meta.waveformUrl : detailed ? meta.waveformUrl || meta.overviewUrl : meta.detailPending ? "" : meta.overviewUrl || meta.waveformUrl) || ""
-        readonly property bool blueMode: root.scWave === "blue"
         readonly property bool rgb: graphical && (wave && typeof owner.waveformStyleProperty !== "undefined" && owner.waveformStyleProperty.translator ? owner.waveformStyleProperty.translator.index === 1 : root.scWave === "rgb")
-        readonly property color lowColor: (!rgb && typeof owner.colorLowColor !== "undefined" ? owner.colorLowColor : typeof owner.heightLowColor !== "undefined" ? owner.heightLowColor : (blueMode ? "#0068ff" : rgb ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowFadeColor))))
+        readonly property color lowColor: (!rgb && typeof owner.colorLowColor !== "undefined" ? owner.colorLowColor : typeof owner.heightLowColor !== "undefined" ? owner.heightLowColor : (rgb ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowFadeColor))))
         readonly property color pastLowColor: (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
-        readonly property color midColor: (!rgb && typeof owner.colorMidColor !== "undefined" ? owner.colorMidColor : typeof owner.heightMidColor !== "undefined" ? owner.heightMidColor : (blueMode ? "#0068ff" : rgb ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#b46a06" : Style.waveformMidFadeColor))))
+        readonly property color midColor: (!rgb && typeof owner.colorMidColor !== "undefined" ? owner.colorMidColor : typeof owner.heightMidColor !== "undefined" ? owner.heightMidColor : (rgb ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#b46a06" : Style.waveformMidFadeColor))))
         readonly property color pastMidColor: (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-        readonly property color highColor: (!rgb && typeof owner.colorHighColor !== "undefined" ? owner.colorHighColor : typeof owner.heightHighColor !== "undefined" ? owner.heightHighColor : (blueMode ? "#1e84ff" : rgb ? "#0078ff" : (root.scWave === "blue" ? "#1e84ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))))
-        readonly property color pastHighColor: (root.scWave === "blue" ? "#0e4280" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
+        readonly property color highColor: (!rgb && typeof owner.colorHighColor !== "undefined" ? owner.colorHighColor : typeof owner.heightHighColor !== "undefined" ? owner.heightHighColor : (rgb ? "#0078ff" : (root.scWave === "blue" ? "#42b8ff" : (root.scWave === "3band" ? "#f0f4ff" : Style.waveformHighFadeColor))))
+        readonly property color pastHighColor: (root.scWave === "blue" ? "#215c80" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
         readonly property real saturation: (typeof owner.saturationRgbWave !== "undefined" ? owner.saturationRgbWave : 1.612)
-        readonly property real brightAmp: (root.scWave === "blue" ? 0.16 : (typeof owner.brightAmpFactorRgbWave !== "undefined" ? owner.brightAmpFactorRgbWave : 0.473))
-        readonly property real brightGain: (root.scWave === "blue" ? 1.25 : (typeof owner.brightGainRgbWave !== "undefined" ? owner.brightGainRgbWave : 2.405))
+        readonly property real brightAmp: (typeof owner.brightAmpFactorRgbWave !== "undefined" ? owner.brightAmpFactorRgbWave : 0.473)
+        readonly property real brightGain: (typeof owner.brightGainRgbWave !== "undefined" ? owner.brightGainRgbWave : 2.405)
         readonly property real brightFloor: (typeof owner.brightFloorRgbWave !== "undefined" ? owner.brightFloorRgbWave : 0.197)
         property string paletteQuery: ""
         property string pastPaletteQuery: ""
         function refreshPalette() {
             const suffix = "&saturation=" + saturation + "&brightAmp=" + brightAmp + "&brightGain=" + brightGain + "&brightFloor=" + brightFloor + (half ? "&half=1" : "")
-            paletteQuery = "rgb=" + ((rgb || blueMode) ? "1" : "0") + "&low=" + String(lowColor).slice(1) + "&mid=" + String(midColor).slice(1) + "&high=" + String(highColor).slice(1) + suffix
-            pastPaletteQuery = (rgb || blueMode) ? paletteQuery + "&dim=0.6" : "rgb=0&low=" + String(pastLowColor).slice(1) + "&mid=" + String(pastMidColor).slice(1) + "&high=" + String(pastHighColor).slice(1) + suffix
+            paletteQuery = "rgb=" + (rgb ? "1" : "0") + "&low=" + String(lowColor).slice(1) + "&mid=" + String(midColor).slice(1) + "&high=" + String(highColor).slice(1) + suffix
+            pastPaletteQuery = rgb ? paletteQuery + "&dim=0.6" : "rgb=0&low=" + String(pastLowColor).slice(1) + "&mid=" + String(pastMidColor).slice(1) + "&high=" + String(pastHighColor).slice(1) + suffix
         }
         onRgbChanged: paletteUpdate.restart()
         onHalfChanged: paletteUpdate.restart()
@@ -823,7 +819,8 @@ WaveFormItem {
             id: scBusy
             // Auto mode, a CDJ this renderer draws because Engine cannot have its file
             // (sample.fallback, cdjFallback in stream-sync): the same line says why, for
-            // 8 s per track, and for as long as the lane has no waveform to draw.
+            // 8 s per track, and for as long as the lane has no waveform to draw. A console's
+            // Line In lane with a CDJ and this unit's Pro DJ Link switch off says "prolink-off".
             readonly property string why: scDisplay.busyState === 0 && scDisplay.live && scDisplay.sample && !scDisplay.sample.stale && scDisplay.sample.fallback || ""
             readonly property string whyKey: why === "" ? "" : why + scDisplay.sample.key
             property string told: ""
@@ -859,10 +856,28 @@ WaveFormItem {
                 Text { textFormat: Text.PlainText
                     anchors.verticalCenter: parent.verticalCenter
                     color: Style.font02Color; font: Style.fontH1
-                    readonly property int retried: scDisplay.busyState > 3 || ["network", "timeout"].indexOf(scBusy.why) >= 0 ? 1 : 0
-                    text: ([(Math.scI18n ? Math.scI18n.t("Downloading") : "Downloading"), (Math.scI18n ? Math.scI18n.t("Loading") : "Loading"), (Math.scI18n ? Math.scI18n.t("Waiting for source analysis") : "Waiting for source analysis"), (Math.scI18n ? Math.scI18n.t("File unavailable.") : "File unavailable."), (Math.scI18n ? Math.scI18n.t("Failed to open file within appropriate time.") : "Failed to open file within appropriate time."), (Math.scI18n ? Math.scI18n.t("Could not load via network.") : "Could not load via network.")][scDisplay.busyState - 1] || {streaming: (Math.scI18n ? Math.scI18n.t("Streaming: no file to copy from CDJ.") : "Streaming: no file to copy from CDJ."), link: (Math.scI18n ? Math.scI18n.t("rekordbox Link: no file to copy from CDJ.") : "rekordbox Link: no file to copy from CDJ."), media: (Math.scI18n ? Math.scI18n.t("CD or 2nd USB: no file to copy from CDJ.") : "CD or 2nd USB: no file to copy from CDJ."), network: (Math.scI18n ? Math.scI18n.t("Could not load via network.") : "Could not load via network."), timeout: (Math.scI18n ? Math.scI18n.t("Failed to open file within appropriate time.") : "Failed to open file within appropriate time.")}[scBusy.why] || " ") + [" ", " " + (Math.scI18n ? Math.scI18n.t("Retrying…") : "Retrying…")][retried]
+                    readonly property int retried: scDisplay.busyState > 3 && scDisplay.busyState < 7 || ["network", "timeout"].indexOf(scBusy.why) >= 0 ? 1 : 0
+                    text: ([(Math.scI18n ? Math.scI18n.t("Downloading") : "Downloading"), (Math.scI18n ? Math.scI18n.t("Loading") : "Loading"), (Math.scI18n ? Math.scI18n.t("Waiting for source analysis") : "Waiting for source analysis"), (Math.scI18n ? Math.scI18n.t("File unavailable.") : "File unavailable."), (Math.scI18n ? Math.scI18n.t("Failed to open file within appropriate time.") : "Failed to open file within appropriate time."), (Math.scI18n ? Math.scI18n.t("Could not load via network.") : "Could not load via network."), (Math.scI18n ? Math.scI18n.t("No source analysis yet; stopped waiting.") : "No source analysis yet; stopped waiting.")][scDisplay.busyState - 1] || {streaming: (Math.scI18n ? Math.scI18n.t("Streaming: no file to copy from CDJ.") : "Streaming: no file to copy from CDJ."), link: (Math.scI18n ? Math.scI18n.t("rekordbox Link: no file to copy from CDJ.") : "rekordbox Link: no file to copy from CDJ."), media: (Math.scI18n ? Math.scI18n.t("CD or 2nd USB: no file to copy from CDJ.") : "CD or 2nd USB: no file to copy from CDJ."), network: (Math.scI18n ? Math.scI18n.t("Could not load via network.") : "Could not load via network."), timeout: (Math.scI18n ? Math.scI18n.t("Failed to open file within appropriate time.") : "Failed to open file within appropriate time."), "prolink-off": (Math.scI18n ? Math.scI18n.t("Pro DJ Link is off: no CDJ waveform") : "Pro DJ Link is off: no CDJ waveform")}[scBusy.why] || " ") + [" ", " " + (Math.scI18n ? Math.scI18n.t("Retrying…") : "Retrying…")][retried]
                 }
             } }
+        }
+        // Console linking, stage 1: which unit a Line In lane shows (its player number, and its model when known).
+        Text {
+            objectName: "EngineX_Shadow_Unit"
+            textFormat: Text.PlainText
+            x: 8; y: 2
+            visible: scDisplay.live && !!scDisplay.sample && !!scDisplay.sample.lineIn && scDisplay.sample.player > 0
+            color: Style.font02Color; font: Style.fontH5
+            text: (Math.scI18n ? Math.scI18n.t("Linked player") : "Linked player") + " " + (scDisplay.sample ? scDisplay.sample.player : 0) + (scDisplay.sample && scDisplay.sample.model ? " · " + scDisplay.sample.model : "")
+        }
+        // Console linking, stage 2: a lane that shows a deck of the linked console (a player with the row Show Console).
+        Text {
+            objectName: "EngineX_Shadow_Console"
+            textFormat: Text.PlainText
+            x: 8; y: 2
+            visible: scDisplay.live && !!scDisplay.sample && scDisplay.sample.console > 0
+            color: Style.font02Color; font: Style.fontH5
+            text: (Math.scI18n ? Math.scI18n.t("Console deck") : "Console deck") + " " + (scDisplay.sample ? scDisplay.sample.console : 0) + (scDisplay.sample && scDisplay.sample.model ? " · " + ({PRIME4: "PRIME 4", PRIME4PLUS: "PRIME 4+", SCLIVE4: "SC LIVE 4", PRIME4G2: "PRIME 4 G2"}[scDisplay.sample.model] || scDisplay.sample.model) : "")
         }
         // Covers remote Stems, needle-drop, grid editing and transport touch targets;
         // only presses inside the shadow header's time display flip Elapsed/Remaining.

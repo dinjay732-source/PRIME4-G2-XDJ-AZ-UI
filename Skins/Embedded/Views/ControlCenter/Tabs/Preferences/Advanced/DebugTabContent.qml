@@ -5,7 +5,7 @@ import "Entries"
 
 FlickableTabContent {
     content: [
-        UseLayoutProxyDeck {},
+        MemoryFaults {},
         MemoryGuards {},
         ComputerModeDecks {},
         CrashOptions {},
@@ -33,6 +33,16 @@ FlickableTabContent {
         NetworkSpeedTest {},
         PlayLatencyTest {},
         PrefsHeadline {
+            text: "Offline Streaming"
+        },
+        FillOfflineLibraryPad {},
+        ClearOfflineLibraryPad {},
+        ExpireOfflineTracksForRevalidation {},
+        ExpireOfflineTracksPastRemovalGracePeriod {},
+        InvalidateOfflineTracks {},
+        RevalidateOfflineTracksNow {},
+        LogOfflineRevalidationState {},
+        PrefsHeadline {
             text: "System Tests"
         },
         StartSystemTests {},
@@ -59,6 +69,7 @@ FlickableTabContent {
         RGBWaveformBrightAmpFactor {},
         RGBWaveformBrightFloor {},
         RGBWaveformBrightGain {},
+        UseLayoutProxyDeck {},
         PrefsHeadline {
             text: (Math.scI18n ? Math.scI18n.t("Profile") : "Profile")
         },

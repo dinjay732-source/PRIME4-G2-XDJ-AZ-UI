@@ -42,11 +42,30 @@ FlickableTabContent {
 			onClicked: root.scCall("autoGain=" + (root.scAutoGain ? 0 : 1))
 		},
 
-		EntryBase.SwitchEntry {
-			text: (Math.scI18n ? Math.scI18n.t("Hi-Fi Output") : "Hi-Fi Output")
-			visible: root.scIsPlayerBoard && !root.scOff("dsp-guards") && !root.scOff("hifi-output")
-			checkedExternally: !!root.scHifiOutput
-			onClicked: root.scCall("hifiOutput=" + (root.scHifiOutput ? 0 : 1))
+		EntryBase.ListEntry {
+			text: (Math.scI18n ? Math.scI18n.t("Layer A Output") : "Layer A Output")
+			visible: root.scIsPlayerBoard && !root.scOff("dsp-guards") && !root.scOff("phono-out")
+			readonly property var ids: ["line", "2mv", "5mv", "10mv", "20mv"]
+			values: ["Line", "Phono 2 mV", "Phono 5 mV", "Phono 10 mV", "Phono 20 mV"]
+			currentValue: values[Math.max(0, ids.indexOf(root.scPhonoA))]
+			onSelected: function(index) { root.scConfirmPhono("A", ids[index]) }
+		},
+		EntryBase.ListEntry {
+			text: (Math.scI18n ? Math.scI18n.t("Layer B Output") : "Layer B Output")
+			visible: root.scIsPlayerBoard && !root.scOff("dsp-guards") && !root.scOff("phono-out")
+			readonly property var ids: ["line", "2mv", "5mv", "10mv", "20mv"]
+			values: ["Line", "Phono 2 mV", "Phono 5 mV", "Phono 10 mV", "Phono 20 mV"]
+			currentValue: values[Math.max(0, ids.indexOf(root.scPhonoB))]
+			onSelected: function(index) { root.scConfirmPhono("B", ids[index]) }
+		},
+		Text {
+			visible: root.scIsPlayerBoard && !root.scOff("dsp-guards") && !root.scOff("phono-out")
+			Layout.fillWidth: true
+			leftPadding: 24; rightPadding: 24
+			wrapMode: Text.WordWrap
+			color: (root.scPhonoA !== "line" || root.scPhonoB !== "line") ? "#f0a030" : "#9a9a9a"
+			font.pixelSize: 16
+			text: (Math.scI18n ? Math.scI18n.t("Connect RCA to mixer PHONO input with amplifier muted first; Safe Mode or stock firmware restores full 2 Vrms Line level!") : "Connect RCA to mixer PHONO input with amplifier muted first; Safe Mode or stock firmware restores full 2 Vrms Line level!")
 		},
 
 		EntryBase.SwitchEntry {
@@ -79,10 +98,18 @@ FlickableTabContent {
 			text: (Math.scI18n ? Math.scI18n.t("Color FX Style") : "Color FX Style")
 			// Played by each channel's filter knob; shown only where the hook installed that (its ready marker).
 			visible: root.scColorFxAvailable && !root.scOff("dsp-guards")
-			readonly property var ids: ["off", "dub_echo", "space"]
-			values: ["Off", "Dub Echo", "Space"]
+			readonly property var ids: ["off", "spiral", "pitch_echo", "slip_roll", "dub_echo", "space", "filter"]
+			values: ["Off", "Spiral", "Pitch Echo", "Slip Roll", "Dub Echo", "Space", "Filter"]
 			currentValue: values[Math.max(0, ids.indexOf(root.scPioneerFx))]
 			onSelected: function(index) { root.scCall("pioneerFx=" + ids[index]) }
+		},
+		EntryBase.ListEntry {
+			text: (Math.scI18n ? Math.scI18n.t("Color FX Button") : "Color FX Button")
+			visible: root.scColorFxAvailable && root.scPioneerFx !== "off" && !root.scOff("dsp-guards")
+			readonly property var ids: ["all", "filter", "echo", "wash", "noise", "reverb"]
+			values: ["All", "Filter", "Echo", "Wash", "Noise", "Reverb"]
+			currentValue: values[Math.max(0, ids.indexOf(root.scColorFxSlot))]
+			onSelected: function(index) { root.scCall("colorFxSlot=" + ids[index]) }
 		},
 		EntryBase.ListEntry {
 			text: (Math.scI18n ? Math.scI18n.t("PX Delay Time Mode") : "PX Delay Time Mode")
@@ -99,7 +126,7 @@ FlickableTabContent {
 			wrapMode: Text.WordWrap
 			color: "#9a9a9a"
 			font.pixelSize: 16
-			text: (Math.scI18n ? Math.scI18n.t("Dub Echo / Space; stock Beat FX stay in beats") : "Dub Echo / Space; stock Beat FX stay in beats")
+			text: (Math.scI18n ? Math.scI18n.t("Spiral / Pitch Echo / Dub Echo only; stock Beat FX stay in beats") : "Spiral / Pitch Echo / Dub Echo only; stock Beat FX stay in beats")
 		},
 		EntryBase.ListEntry {
 			text: (Math.scI18n ? Math.scI18n.t("PX Delay Time (ms)") : "PX Delay Time (ms)")
@@ -108,6 +135,22 @@ FlickableTabContent {
 			values: times.map(n => String(n))
 			currentValue: String(root.scFxTimeMs)
 			onSelected: function(index) { root.scCall("fxTimeMs=" + times[index]) }
+		},
+		EntryBase.ListEntry {
+			text: (Math.scI18n ? Math.scI18n.t("FX Select Popup") : "FX Select Popup")
+			visible: root.scFxSelectorAvailable && !root.scOff("dsp-guards")
+			readonly property var ids: [0, 1500, 3000, 5000, 8000]
+			values: ["Manual", "1.5 s", "3 s", "5 s", "8 s"]
+			currentValue: values[Math.max(0, ids.indexOf(root.scFxSelectTimeoutMs))]
+			onSelected: function(index) { root.scCall("fxSelectTimeoutMs=" + ids[index]) }
+		},
+		EntryBase.ListEntry {
+			text: (Math.scI18n ? Math.scI18n.t("FX Knob Sensitivity") : "FX Knob Sensitivity")
+			visible: root.scFxSelectorAvailable && !root.scOff("dsp-guards")
+			readonly property var ids: [6, 4, 3, 2, 1]
+			values: ["Slowest", "Slow", "Normal", "Fast", "Fastest"]
+			currentValue: values[Math.max(0, ids.indexOf(root.scFxKnobStep))]
+			onSelected: function(index) { root.scCall("fxKnobStep=" + ids[index]) }
 		}
     ]
 }

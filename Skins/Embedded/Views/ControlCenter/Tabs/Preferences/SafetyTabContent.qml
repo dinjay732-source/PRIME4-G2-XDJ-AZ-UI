@@ -6,7 +6,14 @@ import Planck 1.0
 import "Base"
 
 FlickableTabContent {
-    content: [LockPlayingDeck {}, NeedleLock {}, PadLock {}, KeyAdjust {},
+    content: [LockPlayingDeck {},
+		EntryBase.SwitchEntry {
+			text: (Math.scI18n ? Math.scI18n.t("Drive Removal Protection") : "Drive Removal Protection")
+			visible: !root.scOff("drive-protect")
+			checkedExternally: !!root.scDriveProtect
+			onClicked: root.scCall("driveProtect=" + (root.scDriveProtect ? 0 : 1))
+		},
+ NeedleLock {}, PadLock {}, KeyAdjust {},
 		EntryBase.ListEntry {
 			text: (Math.scI18n ? Math.scI18n.t("Sync Guard Tolerance") : "Sync Guard Tolerance")
 			readonly property var ids: [0, 10, 15, 20]

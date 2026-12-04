@@ -21,7 +21,7 @@ Item {
         objectName: "Library_WaveformOverview_WaveformOverviewView"
         anchors.left: parent.left
         anchors.top: parent.top
-        anchors.right: parent.right
+        width: Math.min(parent.width, 148)
 
         height: parent.height
 

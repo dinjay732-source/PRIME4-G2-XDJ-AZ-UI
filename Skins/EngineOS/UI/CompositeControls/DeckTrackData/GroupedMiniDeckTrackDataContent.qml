@@ -27,55 +27,29 @@ Control {
     readonly property bool canOpenTrackInfo: songLoaded && !isRemoteDeck
 
     contentItem: RowLayout {
-        spacing: 8
+        spacing: 6
 
-    Rectangle {
-        Layout.fillHeight: true; Layout.minimumWidth: 44; Layout.maximumWidth: 44; radius: 2
-        color: deckTrackDataContent.activeDeck ? "#0088EE" : "#7C828D"
-        Column { anchors.centerIn: parent; spacing: -2
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "DECK"; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: deckTrackDataContent.deckIndex; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 20; font.bold: true }
-        }
-    }
-    Rectangle {
-        id: perfVinylDisc
-        Layout.preferredWidth: 42
-        Layout.preferredHeight: 42
-        Layout.alignment: Qt.AlignVCenter
-        radius: 21
-        color: "#090B0F"
-        border.color: "#334155"
-        border.width: 1
-        visible: deckTrackDataContent.songLoaded
-        readonly property var pPlay: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/PlayState")
-        readonly property bool isPlaying: pPlay && pPlay.translator ? pPlay.translator.state : false
-        readonly property string artUrl: (deckTrackDataContent.deckView && deckTrackDataContent.deckView.artistSongView) ? deckTrackDataContent.deckView.artistSongView.albumArtPath : ""
-
-        RotationAnimator on rotation {
-            from: 0; to: 360
-            duration: 1800
-            loops: Animation.Infinite
-            running: perfVinylDisc.isPlaying && perfVinylDisc.visible
-        }
-
-        Rectangle { anchors.centerIn: parent; width: 35; height: 35; radius: 17.5; color: "transparent"; border.color: "#1E2530"; border.width: 1 }
-        Rectangle { anchors.centerIn: parent; width: 29; height: 29; radius: 14.5; color: "transparent"; border.color: "#222936"; border.width: 1 }
-        Image {
-            anchors.centerIn: parent
-            width: 22; height: 22
-            sourceSize.width: 128; sourceSize.height: 128
-            fillMode: Image.PreserveAspectCrop
-            smooth: true; mipmap: true
-            source: (typeof root !== "undefined" && root && root.scDeckArtUrl) ? root.scDeckArtUrl(deckTrackDataContent.deckIndex, perfVinylDisc.artUrl, 0, deckTrackDataContent.deckView && deckTrackDataContent.deckView.artistSongView ? deckTrackDataContent.deckView.artistSongView.songName : "") : perfVinylDisc.artUrl
-        }
-        Rectangle { anchors.centerIn: parent; width: 32; height: 32; radius: 16; color: "transparent"; border.color: "#090B0F"; border.width: 5 }
-        Rectangle { anchors.centerIn: parent; width: 23; height: 23; radius: 11.5; color: "transparent"; border.color: "#475569"; border.width: 1 }
         Rectangle {
-            anchors.centerIn: parent
-            width: 6; height: 6; radius: 3
-            color: "#05070A"; border.color: "#E2E8F0"; border.width: 1
+            Layout.fillHeight: true
+            Layout.minimumWidth: 36
+            Layout.maximumWidth: 36
+            radius: 2
+            color: deckTrackDataContent.activeDeck ? "#0088EE" : "#7C828D"
+            Column {
+                anchors.centerIn: parent
+                spacing: -2
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: "DECK"; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 9; font.bold: true }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; text: deckTrackDataContent.deckIndex; color: deckTrackDataContent.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: "sans-serif"; font.pixelSize: 20; font.bold: true }
+            }
         }
-    }
+
+        AlbumArt {
+            Layout.fillHeight: true
+            Layout.minimumWidth: height
+            Layout.maximumWidth: height
+            deckIndex: deckTrackDataContent.deckIndex
+            enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
+        }
 
         ColumnLayout {
             Layout.fillHeight: true
@@ -103,23 +77,49 @@ Control {
 
                 RowLayout {
                     Layout.preferredHeight: 44
-                    spacing: 0
+                    spacing: 6
                     visible: deckTrackDataContent.songLoaded
-                    Layout.bottomMargin: 3
-                    Layout.topMargin: 3
-                    DeckInfoTimeInfo {
-            visible: false
-                        Layout.fillHeight: true
-                        Layout.rightMargin: 16
-                        textAligned: Text.AlignHCenter
-                        showMilliseconds: false
-                        timeFont: Style.fontH0
-                        extraTouchHeight: 24
+                    Layout.bottomMargin: 1
+                    Layout.topMargin: 1
 
-                        deckIndex: deckTrackDataContent.deckIndex
+                    Item {
+                        id: azMiniRemain
+                        Layout.preferredHeight: 42
+                        Layout.minimumWidth: 84
+                        Layout.preferredWidth: 88
+                        property bool showElapsed: false
+                        readonly property var td: deckTrackDataContent.deckIndex === 1 ? Planck.trackDataDeck1 : (deckTrackDataContent.deckIndex === 2 ? Planck.trackDataDeck2 : (deckTrackDataContent.deckIndex === 3 ? Planck.trackDataDeck3 : Planck.trackDataDeck4))
+                        readonly property real totalSec: (td && td.lengthInSamples > 0) ? (td.lengthInSamples / 44100.0) : 0
+                        readonly property real ratio: Math.max(0, Math.min(1, deckTrackDataContent.deckData ? (deckTrackDataContent.deckData.songPosition || 0) : 0))
+                        readonly property real dispSec: showElapsed ? (totalSec * ratio) : Math.max(0, totalSec * (1.0 - ratio))
+                        readonly property string timeStr: {
+                            const sTot = Math.floor(dispSec)
+                            const m = Math.floor(sTot / 60)
+                            const s = sTot % 60
+                            return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s
+                        }
+                        Row {
+                            anchors.right: parent.right
+                            y: 0; spacing: 2
+                            Text { text: azMiniRemain.showElapsed ? "ELAPSED" : "REMAIN"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 8; font.bold: true }
+                            Text { text: "/ TIME"; color: "#7C828D"; font.family: "sans-serif"; font.pixelSize: 8; font.bold: true }
+                        }
+                        Text {
+                            anchors.right: parent.right
+                            y: 11
+                            text: azMiniRemain.totalSec > 0 ? azMiniRemain.timeStr : "00:00"
+                            color: "#FFFFFF"
+                            font.family: "sans-serif"
+                            font.pixelSize: 24
+                            font.weight: Font.Light
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: azMiniRemain.showElapsed = !azMiniRemain.showElapsed
+                        }
                     }
 
-                    Separator {}
+                    Separator { height: 28 }
 
                     KeyInfo {
                         Layout.fillHeight: true
@@ -130,26 +130,50 @@ Control {
                         keyEditorController: deckView && deckView.keyEditor
                     }
 
-                    Separator {}
-
                     Rectangle {
-                        Layout.fillHeight: true
+                        Layout.preferredHeight: 42
                         Layout.minimumHeight: 42
-                        Layout.preferredWidth: 124
-                        color: "#05070A"
+                        Layout.preferredWidth: 108
+                        Layout.minimumWidth: 108
+                        Layout.alignment: Qt.AlignVCenter
+                        color: "#000000"
                         border.color: "#FFFFFF"
-                        border.width: 2
-                        Text { x: 6; y: 2; text: "BPM"; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 10; font.bold: true }
+                        border.width: 1.5
+                        Text { x: 6; y: 3; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Normal }
                         BpmInfo {
+                            id: miniNativeBpmRef
                             objectName: "PerformanceView_Deck_BpmInfo"
+                            visible: false
+                            deckIndex: deckTrackDataContent.deckIndex
+                        }
+                        Row {
                             anchors.right: parent.right
                             anchors.rightMargin: 6
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.verticalCenterOffset: 4
-                            layoutAlignment: Qt.AlignRight | Qt.AlignVCenter
-                            width: parent.width - 10
-                            deckIndex: deckTrackDataContent.deckIndex
-                            font: Style.makeFont("sans-serif", 32, Font.Normal)
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 2
+                            spacing: 1
+                            readonly property var pCur: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/CurrentBPM")
+                            readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
+                            readonly property string fullStr: !deckTrackDataContent.songLoaded ? "---.0" : (val > 0 ? val.toFixed(1) : ((miniNativeBpmRef.bpmInfoView && miniNativeBpmRef.bpmInfoView.bpmText) ? (miniNativeBpmRef.bpmInfoView.bpmText + ".0") : "---.0"))
+                            readonly property var parts: fullStr.split(".")
+                            Text {
+                                id: miniBpmMainInt
+                                text: parent.parts[0]
+                                color: "#FFFFFF"
+                                font.family: Style.fontH3.family
+                                font.pixelSize: 30
+                                font.weight: Font.Light
+                                lineHeight: 0.85
+                            }
+                            Text {
+                                anchors.baseline: miniBpmMainInt.baseline
+                                text: "." + (parent.parts[1] || "0")
+                                color: "#FFFFFF"
+                                font.family: Style.fontH3.family
+                                font.pixelSize: 15
+                                font.weight: Font.Normal
+                                lineHeight: 0.85
+                            }
                         }
                     }
                 }
@@ -939,6 +963,7 @@ Control {
                                         Layout.fillWidth: false
                                         Layout.preferredWidth: 52
                                         Layout.rightMargin: 4
+                                        deckIndex: scDisplay.deck
                                         view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                         spacing: 4
                                         iconWidth: 16
@@ -1100,6 +1125,7 @@ Control {
                                 Layout.fillWidth: false
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.preferredWidth: 52
+                                deckIndex: scDisplay.deck
                                 view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                 spacing: 4
                                 iconWidth: 16

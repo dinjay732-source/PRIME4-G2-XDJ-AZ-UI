@@ -282,6 +282,17 @@ FocusScope {
         }
 
         onTextChanged: {
+            var isStreaming = Planck.librarianController && Planck.librarianController.streamingInterfaceController && Planck.librarianController.streamingInterfaceController.accountSelected
+            if (isStreaming && text.length > 0) {
+                var pColl = Planck.getProperty("/Client/Librarian/Collection")
+                if (pColl && pColl.translator && pColl.translator.string !== CollectionNameStreamingSearch) {
+                    pColl.translator.string = CollectionNameStreamingSearch
+                }
+                var pStreamSearch = Planck.getProperty("/Client/Librarian/StreamingCollection/Search")
+                if (pStreamSearch && pStreamSearch.translator) {
+                    pStreamSearch.translator.string = text
+                }
+            }
             pSearchString.translator.string = text
         }
     }

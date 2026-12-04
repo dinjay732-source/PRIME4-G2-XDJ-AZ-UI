@@ -382,7 +382,7 @@ FocusScope {
                 id: searchLayout
                 objectName: "SearchLayout"
                 anchors.fill: parent
-                visible: trackList.hasSearch
+                visible: trackList.hasSearch || browseView.streamingSearch
                 spacing: browseView.isPortraitView ? 0 : 4
 
                 Item {

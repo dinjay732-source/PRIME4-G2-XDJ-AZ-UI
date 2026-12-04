@@ -842,6 +842,7 @@ ColumnLayout {
                                         Layout.fillWidth: false
                                         Layout.preferredWidth: 52
                                         Layout.rightMargin: 4
+                                        deckIndex: scDisplay.deck
                                         view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                         spacing: 4
                                         iconWidth: 16
@@ -1003,6 +1004,7 @@ ColumnLayout {
                                 Layout.fillWidth: false
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.preferredWidth: 52
+                                deckIndex: scDisplay.deck
                                 view: scHeader.dv ? scHeader.dv.autoLoopView : null
                                 spacing: 4
                                 iconWidth: 16

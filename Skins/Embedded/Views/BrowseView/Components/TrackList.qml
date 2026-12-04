@@ -1065,7 +1065,6 @@ FocusScope {
                     }
                     Song {
                         id: songTextItem
-                        transform: Translate { x: scOverviewSlot.visible ? 164 : 0 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1077,7 +1076,6 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
-                        transform: Translate { x: scOverviewSlot.visible ? 164 : 0 }
                         objectName: "artist_tracklist"
                     }
                     Key {
@@ -1090,7 +1088,6 @@ FocusScope {
                     }
                     SortRole {
                         id: sortRoleItem
-                        transform: Translate { x: scOverviewSlot.visible ? 164 : 0 }
                     }
                     BrowseViewRating {
                         id: ratingItem
@@ -1122,6 +1119,9 @@ FocusScope {
                             height: scOverviewSlot.height
                             visible: scOverviewSlot.visible
                         }
+                        Binding { target: albumArtImageItem; property: "anchors.leftMargin"; value: 162; when: scOverviewSlot.visible }
+                        Binding { target: songTextItem; property: "anchors.leftMargin"; value: 168; when: scOverviewSlot.visible }
+                        Binding { target: artistTextItem; property: "anchors.leftMargin"; value: 168; when: scOverviewSlot.visible }
                     }
 
                     SamplerLoadHint {

@@ -59,3 +59,11 @@ cd PRIME4-G2-XDJ-AZ-UI
 ## Credits
 - Built for [EngineX OS](https://github.com) by `@Cd1s`.
 - Designed, tested, and maintained by `@dinjay732-source`.
+
+---
+
+## Community & Feedback
+
+Have questions, feedback, photos of your setup, or feature requests for future versions?
+- Join the direct conversation in **[GitHub Discussions](https://github.com)**.
+- Track official EngineX OS Mod Hub review on **[EngineX-OS Issue #416](https://github.com)**.

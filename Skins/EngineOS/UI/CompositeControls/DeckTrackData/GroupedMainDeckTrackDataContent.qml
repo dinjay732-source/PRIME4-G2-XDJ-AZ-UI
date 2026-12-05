@@ -85,15 +85,18 @@ RowLayout {
         }
 
         Rectangle {
-            Layout.preferredHeight: 74
-            Layout.minimumHeight: 74
-            Layout.preferredWidth: 166
-            Layout.minimumWidth: 166
+            Layout.preferredHeight: 62
+            Layout.minimumHeight: 62
+            Layout.maximumHeight: 62
+            Layout.preferredWidth: 156
+            Layout.minimumWidth: 156
+            Layout.rightMargin: 8
             Layout.alignment: Qt.AlignVCenter
+            clip: true
             color: "#000000"
             border.color: "#FFFFFF"
             border.width: 1.5
-            Text { x: 7; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 14; font.weight: Font.Normal }
+            Text { x: 7; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 13; font.weight: Font.Normal }
             BpmInfo {
                 id: nativeBpmRef
                 objectName: "PerformanceView_Deck_BpmInfo"
@@ -115,7 +118,7 @@ RowLayout {
                     text: parent.parts[0]
                     color: "#FFFFFF"
                     font.family: Style.fontH3.family
-                    font.pixelSize: 54
+                    font.pixelSize: 46
                     font.weight: Font.Light
                     lineHeight: 0.85
                 }
@@ -124,7 +127,7 @@ RowLayout {
                     text: "." + (parent.parts[1] || "0")
                     color: "#FFFFFF"
                     font.family: Style.fontH3.family
-                    font.pixelSize: 24
+                    font.pixelSize: 21
                     font.weight: Font.Normal
                     lineHeight: 0.85
                 }
@@ -928,17 +931,12 @@ RowLayout {
                                     }
                                 }
                                 Rectangle { width: 1; height: scHeader.splitMain || scHeader.splitMini ? 56 : scHeader.groupedMain ? 32 : 20; Layout.alignment: Qt.AlignVCenter; color: Style.surface03Color }
-                                Rectangle {
+                                Item {
                                     objectName: "PerformanceView_Deck_BpmInfo"
-                                    Layout.leftMargin: 10
-                                    Layout.preferredWidth: scHeader.splitMain ? 204 : scHeader.splitMini ? 168 : scHeader.groupedMain ? 166 : 138
-                                    Layout.minimumWidth: scShadowBpm.displayWidth + 16
-                                    Layout.preferredHeight: scHeader.splitMain ? 88 : scHeader.splitMini ? 66 : scHeader.groupedMain ? 74 : 52
-                                    Layout.alignment: Qt.AlignVCenter
-                                    color: "#000000"
-                                    border.color: "#FFFFFF"
-                                    border.width: 1.5
-                                    Text { x: 7; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 14 : 11; font.weight: Font.Normal }
+                                    Layout.leftMargin: 16
+                                    Layout.preferredWidth: scHeader.splitMain ? 184 : scHeader.splitMini ? 148 : scHeader.groupedMain ? 104 : 88
+                                    Layout.minimumWidth: scShadowBpm.displayWidth
+                                    Layout.fillHeight: true
                                     Item {
                                         id: scShadowBpmSlot
                                         width: scShadowBpm.displayWidth

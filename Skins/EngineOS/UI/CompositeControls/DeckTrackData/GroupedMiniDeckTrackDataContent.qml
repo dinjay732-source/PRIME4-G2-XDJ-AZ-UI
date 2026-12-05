@@ -93,9 +93,11 @@ Control {
                     Rectangle {
                         Layout.preferredHeight: 52
                         Layout.minimumHeight: 52
+                        Layout.maximumHeight: 52
                         Layout.preferredWidth: 138
                         Layout.minimumWidth: 138
                         Layout.alignment: Qt.AlignVCenter
+                        clip: true
                         color: "#000000"
                         border.color: "#FFFFFF"
                         border.width: 1.5
@@ -1042,17 +1044,12 @@ Control {
                                     }
                                 }
                                 Rectangle { width: 1; height: scHeader.splitMain || scHeader.splitMini ? 56 : scHeader.groupedMain ? 32 : 20; Layout.alignment: Qt.AlignVCenter; color: Style.surface03Color }
-                                Rectangle {
+                                Item {
                                     objectName: "PerformanceView_Deck_BpmInfo"
-                                    Layout.leftMargin: 10
-                                    Layout.preferredWidth: scHeader.splitMain ? 204 : scHeader.splitMini ? 168 : scHeader.groupedMain ? 166 : 138
-                                    Layout.minimumWidth: scShadowBpm.displayWidth + 16
-                                    Layout.preferredHeight: scHeader.splitMain ? 88 : scHeader.splitMini ? 66 : scHeader.groupedMain ? 74 : 52
-                                    Layout.alignment: Qt.AlignVCenter
-                                    color: "#000000"
-                                    border.color: "#FFFFFF"
-                                    border.width: 1.5
-                                    Text { x: 7; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 14 : 11; font.weight: Font.Normal }
+                                    Layout.leftMargin: 16
+                                    Layout.preferredWidth: scHeader.splitMain ? 184 : scHeader.splitMini ? 148 : scHeader.groupedMain ? 104 : 88
+                                    Layout.minimumWidth: scShadowBpm.displayWidth
+                                    Layout.fillHeight: true
                                     Item {
                                         id: scShadowBpmSlot
                                         width: scShadowBpm.displayWidth

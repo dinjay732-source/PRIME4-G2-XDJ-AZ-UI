@@ -28,9 +28,9 @@ Custom pure-declarative QML UI overhaul bringing the club-standard **AlphaTheta 
 ## Installation
 
 ### Option 1: EngineX OS Mod Hub (Recommended — 1-Click Install)
-1. Download **`xdj-az-ui-theme-1.3.1.tar.gz`** from the [Releases](https://github.com) page (or from `dist/xdj-az-ui-theme-1.3.1.tar.gz`).
+1. Download **`xdj-az-ui-theme-1.3.2.tar.gz`** from the [Releases](https://github.com) page (or from `dist/xdj-az-ui-theme-1.3.2.tar.gz`).
 2. Open your console's **EngineX OS Web Console** (`http://<console-ip>:8080`) in a browser on the same network.
-3. Go to **Mod Hub**, drag & drop **`xdj-az-ui-theme-1.3.1.tar.gz`** into the upload box, and enable **AlphaTheta XDJ-AZ UI + Beat FX & Rekordbox Blue Waveforms**.
+3. Go to **Mod Hub**, drag & drop **`xdj-az-ui-theme-1.3.2.tar.gz`** into the upload box, and enable **AlphaTheta XDJ-AZ UI + Beat FX & Rekordbox Blue Waveforms**.
 
 ### Option 2: Manual SSH / Script Install
 Clone this repository on your Mac/PC and run the included installer against your console IP:
@@ -42,15 +42,15 @@ cd PRIME4-G2-XDJ-AZ-UI
 
 ---
 
-## Mod Package Specification (`v1.3.1`)
+## Mod Package Specification (`v1.3.2`)
 
 | Field | Value |
 | :--- | :--- |
 | **Mod ID** | `xdj-az-ui-theme` |
-| **Version** | `1.3.1` |
+| **Version** | `1.3.2` |
 | **Category** | `ui` (Pure declarative QML overlay) |
 | **License** | MIT |
-| **Package** | `dist/xdj-az-ui-theme-1.3.1.tar.gz` (`105451` bytes / `103 KB`) |
+| **Package** | `dist/xdj-az-ui-theme-1.3.2.tar.gz` (`105451` bytes / `103 KB`) |
 | **SHA-256** | `05b4bce2391d3fa722edb027cf0e285936c2753b211e936137c406736ad5ba4c` |
 | **Tested Hardware** | Denon DJ PRIME 4 G2 (`EngineX OS 5.4.0.1`) |
 

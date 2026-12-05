@@ -61,11 +61,11 @@ Control {
                 }
 
                 RowLayout {
-                    Layout.preferredHeight: 26
+                    Layout.preferredHeight: 34
                     spacing: 0
                     visible: deckTrackDataContent.songLoaded
-                    Layout.bottomMargin: 3
-                    Layout.topMargin: 3
+                    Layout.bottomMargin: 2
+                    Layout.topMargin: 2
                     DeckInfoTimeInfo {
                         Layout.fillHeight: true
                         Layout.rightMargin: 16
@@ -91,17 +91,17 @@ Control {
                     Separator {}
 
                     Rectangle {
-                        Layout.preferredHeight: 52
-                        Layout.minimumHeight: 52
-                        Layout.maximumHeight: 52
-                        Layout.preferredWidth: 138
-                        Layout.minimumWidth: 138
+                        Layout.preferredHeight: 34
+                        Layout.minimumHeight: 34
+                        Layout.maximumHeight: 34
+                        Layout.preferredWidth: 118
+                        Layout.minimumWidth: 118
                         Layout.alignment: Qt.AlignVCenter
                         clip: true
                         color: "#000000"
                         border.color: "#FFFFFF"
                         border.width: 1.5
-                        Text { x: 7; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 11; font.weight: Font.Normal }
+                        Text { x: 6; y: 2; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Normal }
                         BpmInfo {
                             id: nativeBpmRef
                             objectName: "PerformanceView_Deck_BpmInfo"
@@ -110,9 +110,9 @@ Control {
                         }
                         Row {
                             anchors.right: parent.right
-                            anchors.rightMargin: 8
+                            anchors.rightMargin: 7
                             anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 4
+                            anchors.bottomMargin: 3
                             spacing: 1
                             readonly property var pCur: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/CurrentBPM")
                             readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
@@ -123,7 +123,7 @@ Control {
                                 text: parent.parts[0]
                                 color: "#FFFFFF"
                                 font.family: Style.fontH3.family
-                                font.pixelSize: 38
+                                font.pixelSize: 25
                                 font.weight: Font.Light
                                 lineHeight: 0.85
                             }
@@ -132,7 +132,7 @@ Control {
                                 text: "." + (parent.parts[1] || "0")
                                 color: "#FFFFFF"
                                 font.family: Style.fontH3.family
-                                font.pixelSize: 18
+                                font.pixelSize: 13
                                 font.weight: Font.Normal
                                 lineHeight: 0.85
                             }

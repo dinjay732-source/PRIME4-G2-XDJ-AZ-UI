@@ -2,8 +2,8 @@
 
 Custom pure-declarative QML UI overhaul bringing the club-standard **AlphaTheta XDJ-AZ** screen layout, **14 XDJ-AZ Beat FX presets**, classic **Rekordbox Monochrome Blue Waveforms**, and high-density browsing natively to the **Denon DJ PRIME 4 G2** running **EngineX OS 5.4.0.1** — while keeping 100% of Denon's standalone capabilities intact.
 
-> **⚠️ WARNING — Do NOT update to official Denon Engine OS 5.4!**  
-> This custom UI and Mod Hub package are built and verified exclusively for **EngineX OS 5.4.0.1**. Installing the official Denon 5.4 firmware update will overwrite the system partition and remove EngineX OS. Stay on **EngineX OS 5.4.0.1** until a compatible EngineX OS release is available.
+> **ℹ️ Compatibility Note:**  
+> Built and verified on **EngineX OS 5.4.0.1** (tested on **Denon DJ PRIME 4 G2**). Installing via the **EngineX OS Mod Hub** keeps the theme safely managed and reversible.
 
 ---
 

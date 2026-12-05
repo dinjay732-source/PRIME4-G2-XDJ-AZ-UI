@@ -62,40 +62,30 @@ Control {
         }
 
         Waveforms {
-            id: waveformsSection
             objectName: "MainViewResponsiveWaveforms_Waveforms"
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredHeight: 400
 
-            leftPadding: responsiveWaveform.isStackedDeckPair || waveformsSection.visibleWaveformCount === 1 ? 16 : 8
-
-            waveformGap: responsiveWaveform.isStackedDeckPair ? 16 : 2
-            waveformsTopMargin: responsiveWaveform.isStackedDeckPair ? responsiveWaveform.stackedWaveformTopMargin : 8
-            waveformsBottomMargin: responsiveWaveform.isStackedDeckPair ? 14 : 8
-
             control: responsiveWaveform.control.waveformController
             showPerformanceLibrary: responsiveWaveform.control.libraryView &&
                 responsiveWaveform.control.libraryView.visible
-            decksSwapped: responsiveWaveform.deckControl.decksSwapped
+            decksSwapped: responsiveWaveform.scDecksSwapped
             playheadPosition: responsiveWaveform.control.waveformController.playheadPosition.toFixed(4)
             isPortrait: PlanckGUI.views.isPortrait
             deckStyle: responsiveWaveform.deckControl.deckStyle
-            backgroundColor: responsiveWaveform.gradientVisible ? "transparent" : "#000000"
         }
 
         Loader {
             Layout.fillWidth: true
 
-            active: responsiveWaveform.padViewController && responsiveWaveform.padViewController.visible
+            active: !!responsiveWaveform.padViewController
             visible: active && responsiveWaveform.padViewController.visible
 
             sourceComponent: DeckPads {
                 id: bottomPads
-                persistent: true
                 padsModel: responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation)
-                decksSwapped: responsiveWaveform.deckControl.decksSwapped
-                backgroundColor: responsiveWaveform.transparentDeckBackgrounds ? "transparent" : "#000000"
+                decksSwapped: responsiveWaveform.scDecksSwapped
 
                 Connections {
                     target: responsiveWaveform.padViewController
@@ -127,10 +117,9 @@ Control {
         Decks {
             id: topDecks
             Layout.fillWidth: true
-            decksSwapped: responsiveWaveform.deckControl.decksSwapped
+            decksSwapped: responsiveWaveform.scDecksSwapped
             deckViewsModel: responsiveWaveform.deckControl.topDeckViews(planckQuickView.screenLocation)
             isPortrait: PlanckGUI.views.isPortrait
-            backgroundColor: responsiveWaveform.transparentDeckBackgrounds ? "transparent" : "#000000"
 
             Connections {
                 target: responsiveWaveform.deckControl
@@ -155,12 +144,9 @@ Control {
         Decks {
             id: bottomDecks
             Layout.fillWidth: true
-            Layout.topMargin: responsiveWaveform.isWaveDualDeck ? 46 : 0
-            Layout.bottomMargin: responsiveWaveform.isStackedDeckPair ? -18 : 0
-            decksSwapped: responsiveWaveform.deckControl.decksSwapped
+            decksSwapped: responsiveWaveform.scDecksSwapped
             deckViewsModel: responsiveWaveform.deckControl.bottomDeckViews(planckQuickView.screenLocation)
             isPortrait: PlanckGUI.views.isPortrait
-            backgroundColor: responsiveWaveform.transparentDeckBackgrounds ? "transparent" : "#000000"
 
             Connections {
                 target: responsiveWaveform.deckControl
@@ -171,15 +157,7 @@ Control {
                 }
             }
         }
-
-        Item {
-            Layout.fillHeight: true
-            visible: responsiveWaveform.deckControl.deckStyle !== PerformanceViewDeckInterface.Classic &&
-                !planckQuickView.isMainScreen
-        }
-
-
     }
 
-    background: null
+    background: Rectangle { color: "#000000" }
 }

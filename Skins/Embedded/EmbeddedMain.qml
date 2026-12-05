@@ -5353,7 +5353,7 @@ AIRMainWindow {
 		if (v.version) scVersion = v.version
 		if (v.buildTag !== undefined) scBuildTag = String(v.buildTag || "")
 		if (v.language) scLang = v.language
-		if (v.waveform) scWave = v.waveform
+		if (v.waveform && scWave !== "blue") scWave = v.waveform
 		scQuality = v.quality || "flac"
 		scNeteaseMode = v.neteaseMode || "official"
 		scSpotifySource = v.spotifySource || "auto"

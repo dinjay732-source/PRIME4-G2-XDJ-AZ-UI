@@ -17,7 +17,7 @@ import "SortMenu"
 FocusScope {
     id: trackList
 
-    property bool compactStyle: false
+    property bool compactStyle: true
     property alias dragHandleObjectName: dragHandle.objectName
 
     readonly property bool showMatchFooter: collectionController.isMatchAvailableForCurrentCollection &&
@@ -433,7 +433,7 @@ FocusScope {
                 : null
             readonly property bool showsFileList: trackList.isFileSystemList // this is used when dragged around. search for handle.origin.showFileList
 
-            rowHeight: 92
+            rowHeight: 48
             selectedRowHeight: rowHeight
 
             property bool updateTranslator: true
@@ -637,10 +637,10 @@ FocusScope {
                 }
             }
 
-            rowSpacing: 2
+            rowSpacing: 0
             Rectangle {
                 id: background
-                color: Style.base01Color
+                color: "#000000"
                 anchors.fill: parent
             }
 
@@ -661,6 +661,7 @@ FocusScope {
             rowDelegate: AIRTouchListDelegate {
                 id: row
                 objectName: "EmbeddedTracklistRowDelegate"
+                height: 48
 
                 readonly property bool isLabel: modelData.rowType === HybridModeRowType.Label
                 readonly property bool isButton: modelData.rowType === HybridModeRowType.Button
@@ -777,9 +778,9 @@ FocusScope {
                     } else if (streamingFlags & StreamingTrackFlags.LoginRequired || !trackLoadPermitted) {
                         Style.disabled01Color
                     } else if (playedThisSession) {
-                        Style.active01Color
+                        "#00E676"
                     } else {
-                        Style.font02Color
+                        "#FFFFFF"
                     }
                 }
                 color: {
@@ -794,20 +795,20 @@ FocusScope {
                         !searchHasActiveFocus &&
                         !isDownloading) {
                         if (previewItem.isListening) {
-                            "#0088EE"
+                            "#007ACC"
                         } else {
-                            "#0088EE"
+                            "#007ACC"
                         }
                     } else if (isCurrentRow && !isLabel && !isButton && !isDownloading) {
-                        "#005599"
+                        "#0C2E4E"
                     } else if (!trackLoadPossible ||
                         streamingFlags & StreamingTrackFlags.LoginRequired ||
                         !trackLoadPermitted) {
                         "#000000"
                     } else if (row.modelData.specialFlags & SpecialTrackFlags.Fetching) {
-                        Style.base01Color
+                        "#000000"
                     } else {
-                        index % 2 === 0 ? "#000000" : "#222428"
+                        index % 2 === 0 ? "#000000" : "#16191F"
                     }
                 }
                 onIndexChanged: {
@@ -1017,6 +1018,14 @@ FocusScope {
                     id: mainInfo
                     visible: !fetchMore.visible
                     anchors.fill: parent
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 1
+                        color: "#262C36"
+                        z: 5
+                    }
                     layer.enabled: true
                     layer.smooth: true
 
@@ -1053,18 +1062,23 @@ FocusScope {
                     }
                     ProviderIcon {
                         id: providerIcon
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                     }
                     OfflineDownloadIcon {
                         id: offlineDownloadIcon
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                     }
                     Explicit {
                         id: explicitImage
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                     }
                     StemsIcon {
                         id: stemsIcon
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                     }
                     Song {
                         id: songTextItem
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                         objectName: "song_tracklist"
                         scroll: isCurrentRow &&
                             !row.isSwiping &&
@@ -1076,8 +1090,8 @@ FocusScope {
                     }
                     Artist {
                         id: artistTextItem
+                        transform: Translate { x: row.state.indexOf("Compact") >= 0 ? 54 : 0 }
                         objectName: "artist_tracklist"
-                        visible: !scOverviewSlot.visible
                     }
                     Key {
                         id: keyTextItem
@@ -1101,28 +1115,16 @@ FocusScope {
                     PreviewWarning {
                         id: previewWarningItem
                     }
-                    Item {
-                        id: scOverviewSlot
+                    Overview {
+                        id: overviewItem
+                        objectName: "overview_tracklist"
                         anchors.left: parent.left
-                        anchors.leftMargin: 2
-                        y: 3
-                        width: 186
-                        height: parent.height - 6
-                        z: 10
-                        visible: hasValidData && !row.isButton && !row.isLabel && trackList.showOverView
-
-                        Overview {
-                            id: overviewItem
-                            objectName: "overview_tracklist"
-                            x: 0
-                            y: 0
-                            width: scOverviewSlot.width
-                            height: scOverviewSlot.height
-                            visible: scOverviewSlot.visible
-                        }
-                        Binding { target: albumArtImageItem; property: "anchors.leftMargin"; value: 162; when: scOverviewSlot.visible }
-                        Binding { target: songTextItem; property: "anchors.leftMargin"; value: 168; when: scOverviewSlot.visible }
-                        Binding { target: artistTextItem; property: "anchors.leftMargin"; value: 168; when: scOverviewSlot.visible }
+                        anchors.leftMargin: 6
+                        y: 8
+                        width: 146
+                        height: parent.height - 16
+                        z: 5
+                        visible: hasValidData && trackList.showOverView && row.state.indexOf("Compact") >= 0
                     }
 
                     SamplerLoadHint {
@@ -1210,7 +1212,7 @@ FocusScope {
                                 ? trackListView.selectedRowHeight
                                 : trackListView.rowHeight
                         )
-                        color: "#000000"
+                        color: Style.surface01Color
                     }
                 }
             }
@@ -1219,7 +1221,7 @@ FocusScope {
                 objectName: "Match_TrackList_Footer"
                 width: trackListView.width
                 height: trackListView.rowHeight
-                color: "#000000"
+                color: Style.surface01Color
                 visible: showMatchFooter
                 z: 1
 

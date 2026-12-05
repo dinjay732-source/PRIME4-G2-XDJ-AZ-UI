@@ -90,20 +90,51 @@ Control {
 
                     Separator {}
 
-                    BpmInfo {
-                        objectName: "PerformanceView_Deck_BpmInfo"
-
-                        property int extraTouchMargin: 12
-                        Layout.topMargin: -extraTouchMargin
-                        Layout.bottomMargin: -extraTouchMargin
-                        topInset: extraTouchMargin
-                        bottomInset: extraTouchMargin
-
-                        Layout.leftMargin: 16
-                        Layout.preferredWidth: 88
-
-                        deckIndex: deckTrackDataContent.deckIndex
-                        font: Style.makeFont(Style.fontDisplay.family, 36, Font.Normal)
+                    Rectangle {
+                        Layout.preferredHeight: 52
+                        Layout.minimumHeight: 52
+                        Layout.preferredWidth: 138
+                        Layout.minimumWidth: 138
+                        Layout.alignment: Qt.AlignVCenter
+                        color: "#000000"
+                        border.color: "#FFFFFF"
+                        border.width: 1.5
+                        Text { x: 7; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 11; font.weight: Font.Normal }
+                        BpmInfo {
+                            id: nativeBpmRef
+                            objectName: "PerformanceView_Deck_BpmInfo"
+                            visible: false
+                            deckIndex: deckTrackDataContent.deckIndex
+                        }
+                        Row {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 4
+                            spacing: 1
+                            readonly property var pCur: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/CurrentBPM")
+                            readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
+                            readonly property string fullStr: !deckTrackDataContent.songLoaded ? "---.0" : (val > 0 ? val.toFixed(1) : ((nativeBpmRef.bpmInfoView && nativeBpmRef.bpmInfoView.bpmText) ? (nativeBpmRef.bpmInfoView.bpmText + ".0") : "---.0"))
+                            readonly property var parts: fullStr.split(".")
+                            Text {
+                                id: bpmMainInt
+                                text: parent.parts[0]
+                                color: "#FFFFFF"
+                                font.family: Style.fontH3.family
+                                font.pixelSize: 38
+                                font.weight: Font.Light
+                                lineHeight: 0.85
+                            }
+                            Text {
+                                anchors.baseline: bpmMainInt.baseline
+                                text: "." + (parent.parts[1] || "0")
+                                color: "#FFFFFF"
+                                font.family: Style.fontH3.family
+                                font.pixelSize: 18
+                                font.weight: Font.Normal
+                                lineHeight: 0.85
+                            }
+                        }
                     }
                 }
             }
@@ -1011,12 +1042,17 @@ Control {
                                     }
                                 }
                                 Rectangle { width: 1; height: scHeader.splitMain || scHeader.splitMini ? 56 : scHeader.groupedMain ? 32 : 20; Layout.alignment: Qt.AlignVCenter; color: Style.surface03Color }
-                                Item {
+                                Rectangle {
                                     objectName: "PerformanceView_Deck_BpmInfo"
-                                    Layout.leftMargin: 16
-                                    Layout.preferredWidth: scHeader.splitMain ? 184 : scHeader.splitMini ? 148 : scHeader.groupedMain ? 104 : 88
-                                    Layout.minimumWidth: scShadowBpm.displayWidth
-                                    Layout.fillHeight: true
+                                    Layout.leftMargin: 10
+                                    Layout.preferredWidth: scHeader.splitMain ? 204 : scHeader.splitMini ? 168 : scHeader.groupedMain ? 166 : 138
+                                    Layout.minimumWidth: scShadowBpm.displayWidth + 16
+                                    Layout.preferredHeight: scHeader.splitMain ? 88 : scHeader.splitMini ? 66 : scHeader.groupedMain ? 74 : 52
+                                    Layout.alignment: Qt.AlignVCenter
+                                    color: "#000000"
+                                    border.color: "#FFFFFF"
+                                    border.width: 1.5
+                                    Text { x: 7; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 14 : 11; font.weight: Font.Normal }
                                     Item {
                                         id: scShadowBpmSlot
                                         width: scShadowBpm.displayWidth

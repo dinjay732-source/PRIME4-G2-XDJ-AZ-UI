@@ -1,49 +1,61 @@
-> ⚠️ **WARNING — Do NOT update to official Denon Engine OS 5.4!**  
-> This custom UI is verified **exclusively for EngineX-OS (5.4.0.1)**.  
-> Installing the official Denon **5.4** firmware update will overwrite the system partition and remove **EngineX-OS** along with this custom UI. Stay on **EngineX-OS 5.4.0.1** until a compatible EngineX-OS release is available.
+# AlphaTheta XDJ-AZ Custom UI Theme for Denon DJ PRIME 4 G2 (EngineX OS 5.4.0.1)
 
-# AlphaTheta XDJ-AZ Custom UI Theme for Denon DJ PRIME 4 G2 (EngineX-OS)
+Custom pure-declarative QML UI overhaul bringing the club-standard **AlphaTheta XDJ-AZ** screen layout, **14 XDJ-AZ Beat FX presets**, classic **Rekordbox Monochrome Blue Waveforms**, and high-density browsing natively to the **Denon DJ PRIME 4 G2** running **EngineX OS 5.4.0.1** — while keeping 100% of Denon's standalone capabilities intact.
 
-Custom QML interface overhaul bringing the club-standard **AlphaTheta XDJ-AZ** screen layout, **Classic CDJ Monochrome Blue Waveforms**, and **Rekordbox-style browsing** natively to the **Denon DJ PRIME 4 G2** (verified on **EngineX-OS 5.4.0.1**), while keeping 100% of Denon's standalone capabilities intact.
-
----
-
-## ✨ Key Features
-
-* **Classic CDJ Monochrome "Blue" Waveform Mode:**
-  * Authentic single-tone monochrome blue waveform (`#0077FF` / `#00367A`) inspired by classic Pioneer CDJ-1000 / CDJ-2000 players across main scrolling waveforms, deck overviews, and library previews—selectable in both the Control Center and **Settings -> Waveform Style**.
-* **1:1 AlphaTheta XDJ-AZ & Rekordbox Browse View:**
-  * Exact XDJ-AZ row order with zero wasted gaps: **Flush-left Waveform Preview (`#0077FF`) → Square Album Cover → Track Title & Artist**.
-  * Clean Expanded Browse View with unobstructed columns for Key, Duration, Title, Artist, and BPM.
-  * Full 10-icon vertical left sidebar (`SOURCE`, `ARTIST`, `ALBUM`, `TRACK`, `KEY`, `PLAYLIST`, `HISTORY`, `MATCHING`, `FOLDER`, `REC`) with crisp square artwork across **Beatport**, **Deezer**, and local drives.
-* **AlphaTheta XDJ-AZ Performance View (2-Deck & 4-Deck):**
-  * High-contrast scrolling waveforms on pure black with Performance Pads and FX positioned right above the bottom deck strip.
-  * Left Waveform Status Sidebar with active `DECK 1–4` badges, an interactive touch **Eject (`⏏`)** button, per-deck dynamic source detection (`USB`, `SD`, `SSD`, `SPOTIFY`, `DEEZER`, `TIDAL`, `BEATPORT`, `BEATSOURCE`, `SOUNDCLOUD`, `NETEASE`), live track `KEY`, `BEAT JUMP` size, and `Q` (Quantize) status.
-  * Full-width bottom waveform overviews with 1:1 touch needle-drop scrubbing, `REMAIN` / `TIME` counters, framed white BPM boxes, and hardware-synced `A–H` Hot Cue squares.
-* **100% Native Performance:**
-  * Preserves native 4-Part Stems, streaming services, and Rekordbox USB playback.
+> **⚠️ WARNING — Do NOT update to official Denon Engine OS 5.4!**  
+> This custom UI and Mod Hub package are built and verified exclusively for **EngineX OS 5.4.0.1**. Installing the official Denon 5.4 firmware update will overwrite the system partition and remove EngineX OS. Stay on **EngineX OS 5.4.0.1** until a compatible EngineX OS release is available.
 
 ---
 
-## 🚀 Quick Installation Guide
+## Key Features
 
-**Requirements:** Denon DJ PRIME 4 G2 running **EngineX-OS (5.4.0.1)** connected to the same Wi-Fi network as your computer.
+- **AlphaTheta XDJ-AZ Performance View (2 & 4 Decks):**
+  - Full-width top-mounted scrolling waveforms with left deck status sidebar (`DECK 1–4` badge, dynamic USB/SD/SSD/Streaming source indicator, real track `KEY`, Beat Jump display, `QUANTIZE` badge, and interactive `EJECT` button).
+  - High-contrast white-framed BPM readout boxes across both 2-deck and 4-deck layouts.
+  - Denon-colored Hot Cue `A–H` overview markers aligned above the waveform overview.
+- **Rekordbox Monochrome Blue Waveforms:**
+  - Classic CDJ/Rekordbox blue monochrome waveform palette selectable directly in **Control Center** and **Preferences** alongside `Denon`, `RGB`, and `3-Band` (with persistent Blue palette lock).
+- **14 AlphaTheta XDJ-AZ Beat FX Presets (Main FX & Touch FX):**
+  - Includes `Delay (AZ)`, `Echo (AZ)`, `Ping Pong (AZ)`, `Spiral (AZ)`, `Reverb (AZ)`, `Trans (AZ)`, `Filter (AZ)`, `Triplet Filter (AZ)`, `Flanger (AZ)`, `Phaser (AZ)`, `Roll (AZ)`, `Triplet Roll (AZ)`, `Helix (AZ)`, and `Mobius (AZ)` with real-time parameter modulation.
+  - Unlocks the on-screen **Main FX** toggle in **Settings → Preferences** for PRIME 4 G2.
+- **High-Density XDJ-AZ Track Browser:**
+  - Compact dark track list with inline waveform previews, sharp typography, and streamlined metadata columns.
+- **100% Web Console Mod Hub Compatible:**
+  - Pure declarative QML overlay (`17` files, every single QML file under **79 KiB**, well within the 512 KiB Web Console upload limit — no helper binaries or Python required).
 
-1. **Download & extract:**
-   Download **`PRIME4-G2-XDJ-AZ-UI.zip`** from the [Releases](https://github.com) page and unzip it on your computer.
-2. **Find your console's IP address:**
-   On your PRIME 4 G2, open **Control Center -> Settings -> Wi-Fi** (or **About**) and note its IP address (e.g. `192.168.0.214`).
-3. **Copy & install via Terminal (macOS / Linux / Windows PowerShell):**
-   Open your Terminal where you extracted the folder and run:
-   ```bash
-   scp -r PRIME4-G2-XDJ-AZ-UI root@192.168.0.214:/tmp/
-   ssh root@192.168.0.214 "cd /tmp/PRIME4-G2-XDJ-AZ-UI && chmod +x install.sh && ./install.sh"
-   ```
-   *(Replace `192.168.0.214` with your deck's IP address; the default EngineX-OS SSH password is usually `enginex` or blank).*
-4. **Done!** Engine OS will automatically restart with the **AlphaTheta XDJ-AZ** UI and **Classic CDJ Blue Waveform** mode selectable from the Control Center.
+---
 
-### 🔄 Rollback / Uninstall (Anytime)
-An automatic backup is created before installation. To restore the previous UI:
+## Installation
+
+### Option 1: EngineX OS Mod Hub (Recommended — 1-Click Install)
+1. Download **`xdj-az-ui-theme-1.3.1.tar.gz`** from the [Releases](https://github.com) page (or from `dist/xdj-az-ui-theme-1.3.1.tar.gz`).
+2. Open your console's **EngineX OS Web Console** (`http://<console-ip>:8080`) in a browser on the same network.
+3. Go to **Mod Hub**, drag & drop **`xdj-az-ui-theme-1.3.1.tar.gz`** into the upload box, and enable **AlphaTheta XDJ-AZ UI + Beat FX & Rekordbox Blue Waveforms**.
+
+### Option 2: Manual SSH / Script Install
+Clone this repository on your Mac/PC and run the included installer against your console IP:
 ```bash
-ssh root@192.168.0.214 "/tmp/PRIME4-G2-XDJ-AZ-UI/uninstall.sh"
+git clone https://github.com
+cd PRIME4-G2-XDJ-AZ-UI
+./install.sh <console-ip>
 ```
+
+---
+
+## Mod Package Specification (`v1.3.1`)
+
+| Field | Value |
+| :--- | :--- |
+| **Mod ID** | `xdj-az-ui-theme` |
+| **Version** | `1.3.1` |
+| **Category** | `ui` (Pure declarative QML overlay) |
+| **License** | MIT |
+| **Package** | `dist/xdj-az-ui-theme-1.3.1.tar.gz` (`105451` bytes / `103 KB`) |
+| **SHA-256** | `05b4bce2391d3fa722edb027cf0e285936c2753b211e936137c406736ad5ba4c` |
+| **Tested Hardware** | Denon DJ PRIME 4 G2 (`EngineX OS 5.4.0.1`) |
+
+---
+
+## Credits
+- Built for [EngineX OS](https://github.com) by `@Cd1s`.
+- Designed, tested, and maintained by `@dinjay732-source`.

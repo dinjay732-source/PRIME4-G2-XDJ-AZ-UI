@@ -25,7 +25,75 @@ RowLayout {
            "Scale Down", "Reverb", "LFO Verb", "Reverb Drop", "Reverse Verb",
            "Reverb Rise", "Flanger (-)", "Flex Gate", "BeatBreak", "LFO Filter",
            "Backspin", "Brake", "Crush"]
-    readonly property var scFxNames: scMixFxOpen ? scMixFxList : (scFxController ? scFxController.scFxNames : (djFxView ? Array.from(djFxView.effectsNames) : []))
+    readonly property var azBeatFxPresets: [
+        { name: "Delay (AZ)",          targets: ["Delay", "Echo"],                                      rate: 0.5,  p1: 0.45, p2: 0.50, mod: "" },
+        { name: "Echo (AZ)",           targets: ["Echo", "Delay"],                                      rate: 0.75, p1: 0.55, p2: 0.50, mod: "" },
+        { name: "Ping Pong (AZ)",      targets: ["Ping Pong", "Delay", "Echo"],                         rate: 0.5,  p1: 0.52, p2: 0.50, mod: "" },
+        { name: "Spiral (AZ)",         targets: ["Echo", "Delay", "Ping Pong"],                         rate: 0.75, p1: 0.88, p2: 0.72, mod: "spiral" },
+        { name: "Reverb (AZ)",         targets: ["Reverb", "Hall Reverb", "Arena Reverb"],              rate: 1.0,  p1: 0.68, p2: 0.60, mod: "" },
+        { name: "Trans (AZ)",          targets: ["Auto Gate", "Gate", "Flex Gate", "BeatBreak"],        rate: 0.125,p1: 0.92, p2: 0.50, mod: "" },
+        { name: "Filter (AZ)",         targets: ["LFO Filter", "Filter", "Auto Filter", "Phaser"],      rate: 4.0,  p1: 0.62, p2: 0.50, mod: "" },
+        { name: "Triplet Filter (AZ)", targets: ["LFO Filter", "Filter", "Auto Filter", "Phaser"],      rate: 0.75, p1: 0.68, p2: 0.50, mod: "" },
+        { name: "Flanger (AZ)",        targets: ["Flanger", "Flanger (–)", "Phaser"],              rate: 4.0,  p1: 0.72, p2: 0.55, mod: "" },
+        { name: "Phaser (AZ)",         targets: ["Phaser", "Flanger"],                                  rate: 4.0,  p1: 0.68, p2: 0.50, mod: "" },
+        { name: "Roll (AZ)",           targets: ["Roll", "BeatBreak", "Delay"],                         rate: 0.5,  p1: 0.75, p2: 0.50, mod: "" },
+        { name: "Triplet Roll (AZ)",   targets: ["Roll", "BeatBreak", "Delay"],                         rate: 0.75, p1: 0.75, p2: 0.50, mod: "" },
+        { name: "Helix (AZ)",          targets: ["Swell Verb", "Reverse Verb", "Reverb", "Hall Reverb"],rate: 1.0,  p1: 0.86, p2: 0.78, mod: "helix" },
+        { name: "Mobius (AZ)",         targets: ["Phaser", "Flanger", "Riser", "Pitch Down"],           rate: 0.25, p1: 0.88, p2: 0.80, mod: "mobius" }
+    ]
+    property string azSelectedFxName: ""
+    property string azActiveMod: ""
+    property real azModPhase: 0.0
+    function azResolveStockIndex(stockList, targets) {
+        if (!stockList || !stockList.length) return 0
+        for (let t = 0; t < targets.length; t++) {
+            const want = targets[t].toLowerCase()
+            for (let i = 0; i < stockList.length; i++) if (String(stockList[i]).toLowerCase() === want) return i
+        }
+        for (let t = 0; t < targets.length; t++) {
+            const want = targets[t].toLowerCase()
+            for (let i = 0; i < stockList.length; i++) if (String(stockList[i]).toLowerCase().indexOf(want) >= 0) return i
+        }
+        return 0
+    }
+    function azSetParamNorm(param, norm) {
+        if (!param) return
+        const s = (param.rangeStart !== undefined) ? param.rangeStart : 0.0
+        const e = (param.rangeEnd !== undefined) ? param.rangeEnd : 1.0
+        param.value = s + (e - s) * Math.max(0.0, Math.min(1.0, norm))
+    }
+    function azApplyParams(params, preset) {
+        if (!params || !preset) return
+        try {
+            if (params.length > 0 && params[0]) {
+                const lbl0 = String(params[0].label || "").toLowerCase()
+                if (lbl0.indexOf("beat") >= 0 || lbl0.indexOf("rate") >= 0 || lbl0.indexOf("time") >= 0) params[0].value = preset.rate
+                else azSetParamNorm(params[0], preset.p1)
+            }
+            if (params.length > 1 && params[1]) azSetParamNorm(params[1], preset.p1)
+            if (params.length > 2 && params[2]) azSetParamNorm(params[2], preset.p2)
+        } catch (e) {}
+    }
+    function azStepMod(params) {
+        if (!params || azActiveMod === "") return
+        azModPhase += 0.035
+        if (azActiveMod === "mobius") {
+            const saw = azModPhase - Math.floor(azModPhase)
+            if (params.length > 1 && params[1]) azSetParamNorm(params[1], 0.15 + saw * 0.80)
+            if (params.length > 2 && params[2]) azSetParamNorm(params[2], 0.85)
+        } else if (azActiveMod === "helix") {
+            const rise = Math.min(1.0, azModPhase * 0.45)
+            if (params.length > 1 && params[1]) azSetParamNorm(params[1], 0.65 + rise * 0.32)
+            if (params.length > 2 && params[2]) azSetParamNorm(params[2], 0.50 + rise * 0.45)
+        } else if (azActiveMod === "spiral") {
+            const wave = 0.5 + 0.5 * Math.sin(azModPhase * 3.14159)
+            if (params.length > 1 && params[1]) azSetParamNorm(params[1], 0.84 + wave * 0.10)
+            if (params.length > 2 && params[2]) azSetParamNorm(params[2], 0.40 + wave * 0.45)
+        }
+    }
+    Timer { interval: 45; repeat: true; running: djFx.azActiveMod !== "" && djFx.djFxView && djFx.djFxView.enabled; onRunningChanged: if (running) djFx.azModPhase = 0.0; onTriggered: djFx.azStepMod(djFx.djFxView ? djFx.djFxView.variantParameters : null) }
+    readonly property var azBaseFxNames: scMixFxOpen ? scMixFxList : (scFxController ? scFxController.scFxNames : (djFxView ? Array.from(djFxView.effectsNames) : []))
+    readonly property var scFxNames: scMixFxOpen ? scMixFxList : azBaseFxNames.concat(azBeatFxPresets.map(p => p.name))
     readonly property int scFxIndex: scFxController ? scFxController.scFxIndex : -1
     readonly property int scFxSelected: scFxController ? scFxController.scFxSelected : -1
     function scFxRegister() { if (scFxController && djFxView) scFxController.djFxView = djFxView }
@@ -121,6 +189,8 @@ RowLayout {
             if (typeof root !== "undefined" && root) root.scMixstreamFxOpen = false
             return
         }
+        if (!scMixFxOpen && index >= azBaseFxNames.length) { const preset = azBeatFxPresets[index - azBaseFxNames.length]; if (preset && djFxView) { azSelectedFxName = preset.name; azActiveMod = preset.mod || ""; azModPhase = 0.0; djFxView.selectEffect(azResolveStockIndex(Array.from(djFxView.effectsNames), preset.targets)); azApplyParams(djFxView.variantParameters, preset); djFxView.abortSelecting() } return }
+        azSelectedFxName = ""; azActiveMod = ""
         if (scFxController && scFxController.scFxEnabled) scFxController.scFxAccept(index)
         else if (djFxView) djFxView.selectEffect(index)
     }
@@ -219,7 +289,7 @@ RowLayout {
             objectName: `DJFx${djFx.indicator}_Name_Parameter`
             effectActive: djFxView && djFxView.enabled
             parameter: djFxView ? djFxView.selectParameter : null
-            text: djFx.scFxSelected >= 0 ? djFx.scFxNames[djFx.scFxSelected].replace(" (PX)", "") : (parameter ? parameter.valueText : "")
+            text: djFx.azSelectedFxName !== "" ? djFx.azSelectedFxName : (djFx.scFxSelected >= 0 ? djFx.scFxNames[djFx.scFxSelected].replace(" (PX)", "") : (parameter ? parameter.valueText : ""))
 
             DJFxSelectCarousel {
                 objectName: `DJFx${djFx.indicator}_Select_Carousel`

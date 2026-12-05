@@ -3,7 +3,7 @@ import StateMap 1.0
 import "Base"
 
 PrefsConditionalEntry {
-    active: Config.ui.hasDJFxUI && !Config.device.hasDJFxDisplays
+    active: Config.ui.hasDJFxUI
     sourceComponent: SwitchEntry {
         objectName: "Preferences_Entry"
 

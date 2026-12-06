@@ -123,8 +123,10 @@ Item {
                 horizontalAlignment: control.textAligned
                 textFormat: Text.PlainText
                 color: control.timeInfo && control.timeInfo.enabled ? control.timeColor : control.unloadedColor
-                font: control.timeFont
-                verticalAlignment: Text.AlignBottom
+                font.family: Style.fontH3.family
+                font.pixelSize: control.height > 26 ? 30 : 22
+                font.weight: Font.Light
+                verticalAlignment: Text.AlignVCenter
                 visible: !showInfinity
 
                 Binding {

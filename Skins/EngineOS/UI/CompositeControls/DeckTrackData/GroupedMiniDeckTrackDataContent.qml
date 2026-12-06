@@ -132,9 +132,36 @@ Control {
 
                 Column {
                     Layout.alignment: Qt.AlignVCenter
-                    spacing: -1
-                    Text { text: "REMAIN"; color: "#8e96a2"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
-                    DeckInfoTimeInfo { height: 20; textAligned: Text.AlignLeft; showMilliseconds: false; timeFont: Style.fontH0; extraTouchHeight: 16; deckIndex: deckTrackDataContent.deckIndex }
+                    spacing: -2
+                    Row {
+                        spacing: 2
+                        Text { text: "REMAIN"; color: azMiniTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
+                        Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
+                        Text { text: "TIME"; color: !azMiniTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
+                    }
+                    Item {
+                        width: Math.max(74, azMiniTimeText.implicitWidth)
+                        height: 26
+                        Text {
+                            id: azMiniTimeText
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: (azMiniTime.timeInfo && azMiniTime.timeInfo.time) ? azMiniTime.timeInfo.time : "--:--"
+                            color: "#FFFFFF"
+                            font.family: Style.fontH3.family
+                            font.pixelSize: 27
+                            font.weight: Font.Light
+                            lineHeight: 0.85
+                        }
+                        DeckInfoTimeInfo {
+                            id: azMiniTime
+                            anchors.fill: parent
+                            opacity: 0.01
+                            showMilliseconds: false
+                            extraTouchHeight: 16
+                            deckIndex: deckTrackDataContent.deckIndex
+                        }
+                    }
                 }
 
                 Separator { height: 18 }
@@ -893,18 +920,29 @@ Control {
                                     id: scTimeSlot
                                     objectName: "Deck_TimeInfo"
                                     Layout.fillHeight: true
-                                    Layout.rightMargin: scHeader.splitMain ? 40 : 16
-                                    implicitWidth: scTimeText.implicitWidth
-                                    Text {
-                                        id: scTimeText
-                                        objectName: "Deck_TimeInfo_TextItem"
+                                    Layout.rightMargin: scHeader.splitMain ? 32 : 12
+                                    implicitWidth: Math.max(scTimeCol.implicitWidth, scHeader.groupedMain || scHeader.splitMain ? 104 : 74)
+                                    Column {
+                                        id: scTimeCol
                                         anchors.centerIn: parent
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignBottom
-                                        textFormat: Text.PlainText
-                                        font: scHeader.splitMain ? Style.fontDisplay : scHeader.splitMini ? Style.fontTitle : Style.fontH0
-                                        color: scHeader.timeText !== "" ? Style.font02Color : Style.font01Color
-                                        text: scHeader.timeText
+                                        spacing: -2
+                                        Row {
+                                            spacing: 2
+                                            Text { text: "REMAIN"; color: !scHeader.timeElapsed ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 9 : 8; font.weight: Font.Bold }
+                                            Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 9 : 8; font.weight: Font.Bold }
+                                            Text { text: "TIME"; color: scHeader.timeElapsed ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 9 : 8; font.weight: Font.Bold }
+                                        }
+                                        Text {
+                                            id: scTimeText
+                                            objectName: "Deck_TimeInfo_TextItem"
+                                            horizontalAlignment: Text.AlignLeft
+                                            textFormat: Text.PlainText
+                                            font.family: Style.fontH3.family
+                                            font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 40 : 27
+                                            font.weight: Font.Light
+                                            color: scHeader.timeText !== "" ? "#FFFFFF" : Style.font01Color
+                                            text: scHeader.timeText
+                                        }
                                     }
                                 }
                                 Rectangle { width: 1; height: scHeader.splitMain || scHeader.splitMini ? 56 : scHeader.groupedMain ? 32 : 20; Layout.alignment: Qt.AlignVCenter; color: Style.surface03Color }

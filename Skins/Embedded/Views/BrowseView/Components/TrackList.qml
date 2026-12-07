@@ -322,6 +322,31 @@ FocusScope {
     Item {
         anchors.fill: parent
 
+        // Righe grigie e nere alternate stile Rekordbox XDJ-AZ su tutta l'altezza della Prepare List
+        Column {
+            visible: trackList.isPrepareBrowserView
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            z: 0
+            Repeater {
+                model: 24
+                Rectangle {
+                    width: parent.width
+                    height: 54
+                    color: index % 2 === 0 ? "#000000" : "#16191F"
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 1
+                        color: "#262C36"
+                    }
+                }
+            }
+        }
+
         AIRTouchList {
             id: trackListView
             objectName: "Browser_TrackList_View"
@@ -1522,19 +1547,30 @@ FocusScope {
         clip: true
 
         Rectangle {
-            anchors.fill: parent
+            anchors.left: parent.left
+            anchors.leftMargin: 36
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
             gradient: Gradient {
-                GradientStop { position: 0.0; color: "#090B0E" }
-                GradientStop { position: 0.5; color: "#11151C" }
-                GradientStop { position: 1.0; color: "#090B0E" }
+                GradientStop { position: 0.0; color: "#030406" }
+                GradientStop { position: 0.5; color: "#0B0E14" }
+                GradientStop { position: 1.0; color: "#030406" }
             }
         }
+        // Sfumatura morbida ad alta risoluzione sul lato sinistro (zero linea netta, fusione stile CDJ-2000)
         Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: 1
-            color: "#2A303C"
+            width: 48
+            z: 2
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#00000000" }
+                GradientStop { position: 0.55; color: "#B8040508" }
+                GradientStop { position: 1.0; color: "#FF06070A" }
+            }
         }
 
         PathView {

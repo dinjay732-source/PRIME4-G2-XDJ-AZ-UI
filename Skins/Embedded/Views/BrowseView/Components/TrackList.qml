@@ -1534,13 +1534,14 @@ FocusScope {
         }
 
         Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: 48
+            anchors.leftMargin: -(parent.height - 48) / 2
+            width: parent.height
+            height: 48
+            rotation: -90
             z: 2
             gradient: Gradient {
-                orientation: Gradient.Horizontal
                 GradientStop { position: 0.0; color: "transparent" }
                 GradientStop { position: 0.55; color: "#B8040508" }
                 GradientStop { position: 1.0; color: "#06070A" }

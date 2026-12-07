@@ -1533,7 +1533,6 @@ FocusScope {
         Planck.createProperty("ToggleTrackPreview", true, 3)
     }
 
-    // Pannello destro "Sfoglio Vinili" ad alta risoluzione nella vista Prepare / MATCHING
     Item {
         id: vinylCoverFlowPanel
         visible: trackList.isPrepareBrowserView && trackListView.rowCount > 0
@@ -1556,6 +1555,7 @@ FocusScope {
                 GradientStop { position: 1.0; color: "#030406" }
             }
         }
+
         Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top

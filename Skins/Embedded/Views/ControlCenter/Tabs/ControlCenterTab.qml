@@ -74,6 +74,12 @@ Item {
 			height: 104
 			radius: 16
 			color: Style.surface03Color
+			Connections {
+				target: root
+				function onScWaveChanged() {
+					if (Math.azBlueWaveLocked && root.scWave !== "blue") root.scWave = "blue"
+				}
+			}
 			Text {
 				x: 14
 				y: 8

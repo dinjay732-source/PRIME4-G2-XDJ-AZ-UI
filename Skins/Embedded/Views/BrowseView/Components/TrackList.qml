@@ -1516,171 +1516,201 @@ FocusScope {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: parent.right
-        width: Math.min(310, Math.max(220, Math.round(trackList.width * 0.30)))
+        width: Math.min(310, Math.max(230, Math.round(trackList.width * 0.30)))
         z: 15
         clip: true
 
+        // Fondo nero puro ad alta risoluzione che copre le linee delle righe vuote a destra
         Rectangle {
-            anchors.left: parent.left
-            anchors.leftMargin: 36
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "#030406" }
-                GradientStop { position: 0.5; color: "#0B0E14" }
-                GradientStop { position: 1.0; color: "#030406" }
-            }
-        }
-
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.left: parent.left
-            anchors.leftMargin: -(parent.height - 48) / 2
-            width: parent.height
-            height: 48
-            rotation: -90
-            z: 2
-            gradient: Gradient {
-                GradientStop { position: 0.0; color: "transparent" }
-                GradientStop { position: 0.55; color: "#B8040508" }
-                GradientStop { position: 1.0; color: "#06070A" }
-            }
-        }
-
-        PathView {
-            id: vinylPathView
             anchors.fill: parent
-            model: trackListView.model
-            pathItemCount: 3
-            preferredHighlightBegin: 0.5
-            preferredHighlightEnd: 0.5
-            highlightRangeMode: PathView.StrictlyEnforceRange
-            highlightMoveDuration: 230
-            dragMargin: width
-            interactive: true
+            color: "#000000"
+        }
 
-            currentIndex: Math.max(0, Math.min(count - 1, trackListView.currentRowIndex))
-            onCurrentIndexChanged: {
-                if (vinylCoverFlowPanel.visible && currentIndex >= 0 && currentIndex !== trackListView.currentRowIndex) {
-                    trackListView.currentRowIndex = currentIndex
-                    trackListView.positionViewAtIndex(currentIndex)
-                }
-            }
+        // Contatore "Total Track N" in alto a destra stile CDJ-2000
+        Text {
+            id: cdjTotalTracksLabel
+            anchors.top: parent.top
+            anchors.topMargin: 12
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "Total Track " + trackListView.rowCount
+            color: "#F4F6FA"
+            font.pixelSize: 20
+            font.bold: true
+        }
 
-            path: Path {
-                startX: vinylPathView.width * 0.5
-                startY: -vinylPathView.height * 0.14
-                PathAttribute { name: "itemScale"; value: 0.66 }
-                PathAttribute { name: "itemOpacity"; value: 0.38 }
-                PathAttribute { name: "itemZ"; value: 1 }
+        // Cornice copertina stile Pioneer CDJ-2000 con sfumatura interna + piedistallo a 3 gradini
+        Item {
+            id: cdjFrameWrapper
+            readonly property real boxSize: Math.min(parent.width - 48, Math.max(150, Math.round(parent.height * 0.56)))
+            anchors.top: cdjTotalTracksLabel.bottom
+            anchors.topMargin: 12
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: boxSize + 36
+            height: boxSize + 24
 
-                PathLine {
-                    x: vinylPathView.width * 0.5
-                    y: vinylPathView.height * 0.5
-                }
-                PathAttribute { name: "itemScale"; value: 1.0 }
-                PathAttribute { name: "itemOpacity"; value: 1.0 }
-                PathAttribute { name: "itemZ"; value: 10 }
-
-                PathLine {
-                    x: vinylPathView.width * 0.5
-                    y: vinylPathView.height * 1.14
-                }
-                PathAttribute { name: "itemScale"; value: 0.66 }
-                PathAttribute { name: "itemOpacity"; value: 0.38 }
-                PathAttribute { name: "itemZ"; value: 1 }
-            }
-
-            delegate: Item {
-                id: vinylCard
-                readonly property real cardSize: Math.min(vinylPathView.width - 34, Math.max(150, Math.round(vinylPathView.height * 0.56)))
-                width: cardSize
-                height: cardSize + 40
-                scale: PathView.itemScale !== undefined ? PathView.itemScale : 1.0
-                opacity: PathView.itemOpacity !== undefined ? PathView.itemOpacity : 1.0
-                z: PathView.itemZ !== undefined ? PathView.itemZ : 1
-                readonly property bool isCenter: PathView.isCurrentItem
-
-                readonly property string songTitle: (typeof song !== "undefined" && song) ? String(song) : ""
-                readonly property string songArtist: (typeof artist !== "undefined" && artist) ? String(artist) : ""
-                readonly property string rawArt: (typeof albumArt !== "undefined" && albumArt) ? String(albumArt) : ""
-                readonly property string resolvedArt: {
-                    if ((!rawArt || rawArt === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && songTitle !== "") {
-                        return String(root.scRowArt(root.scPlainTitle(songTitle), songArtist, root.scArtMissGen) || "")
-                    }
-                    return rawArt
+            // Riquadro principale CDJ-2000
+            Rectangle {
+                id: cdjCoverFrame
+                anchors.top: parent.top
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: cdjFrameWrapper.boxSize
+                height: cdjFrameWrapper.boxSize
+                radius: 0
+                border.color: "#D0D6E0"
+                border.width: 2
+                clip: true
+                gradient: Gradient {
+                    GradientStop { position: 0.0; color: "#363D4A" }
+                    GradientStop { position: 0.45; color: "#141820" }
+                    GradientStop { position: 1.0; color: "#050608" }
                 }
 
-                Rectangle {
-                    id: sleeveBox
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.top: parent.top
-                    width: vinylCard.cardSize
-                    height: vinylCard.cardSize
-                    radius: 8
-                    color: "#151921"
-                    border.color: vinylCard.isCenter ? "#00C3E3" : "#384152"
-                    border.width: vinylCard.isCenter ? 2 : 1
-
-                    Image {
-                        id: hiResCover
-                        anchors.fill: parent
-                        anchors.margins: 2
-                        source: vinylCard.resolvedArt
-                        sourceSize.width: 512
-                        sourceSize.height: 512
-                        fillMode: Image.PreserveAspectCrop
-                        smooth: true
-                        asynchronous: true
-                        visible: status === Image.Ready && String(source) !== ""
-                    }
-                    Image {
-                        anchors.fill: parent
-                        anchors.margins: 2
-                        source: "qrc:/AlbumArtPlaceholder.png"
-                        fillMode: Image.PreserveAspectCrop
-                        smooth: true
-                        visible: !hiResCover.visible
-                    }
-                }
-
-                Column {
-                    visible: vinylCard.isCenter
-                    anchors.top: sleeveBox.bottom
-                    anchors.topMargin: 6
-                    anchors.left: sleeveBox.left
-                    anchors.right: sleeveBox.right
-                    spacing: 1
-                    Text {
-                        width: parent.width
-                        text: vinylCard.songTitle
-                        color: "#FFFFFF"
-                        font.pixelSize: 14
-                        font.bold: true
-                        elide: Text.ElideRight
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                    Text {
-                        width: parent.width
-                        text: vinylCard.songArtist
-                        color: "#9AA4B5"
-                        font.pixelSize: 12
-                        elide: Text.ElideRight
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-                }
-
-                MouseArea {
+                // Scorrimento fluido delle copertine dentro la cornice CDJ-2000
+                PathView {
+                    id: vinylPathView
                     anchors.fill: parent
-                    onClicked: {
-                        if (vinylPathView.currentIndex !== index) {
-                            vinylPathView.currentIndex = index
-                        } else {
-                            trackList.rowDoubleClicked(index)
+                    anchors.margins: 2
+                    model: trackListView.model
+                    pathItemCount: 3
+                    preferredHighlightBegin: 0.5
+                    preferredHighlightEnd: 0.5
+                    highlightRangeMode: PathView.StrictlyEnforceRange
+                    highlightMoveDuration: 220
+                    dragMargin: width
+                    interactive: true
+                    clip: true
+
+                    currentIndex: Math.max(0, Math.min(count - 1, trackListView.currentRowIndex))
+                    onCurrentIndexChanged: {
+                        if (vinylCoverFlowPanel.visible && currentIndex >= 0 && currentIndex !== trackListView.currentRowIndex) {
+                            trackListView.currentRowIndex = currentIndex
+                            trackListView.positionViewAtIndex(currentIndex)
+                        }
+                    }
+
+                    path: Path {
+                        startX: vinylPathView.width * 0.5
+                        startY: -vinylPathView.height * 0.5
+                        PathAttribute { name: "itemOpacity"; value: 0.35 }
+
+                        PathLine {
+                            x: vinylPathView.width * 0.5
+                            y: vinylPathView.height * 0.5
+                        }
+                        PathAttribute { name: "itemOpacity"; value: 1.0 }
+
+                        PathLine {
+                            x: vinylPathView.width * 0.5
+                            y: vinylPathView.height * 1.5
+                        }
+                        PathAttribute { name: "itemOpacity"; value: 0.35 }
+                    }
+
+                    delegate: Item {
+                        id: vinylCard
+                        width: vinylPathView.width
+                        height: vinylPathView.height
+                        opacity: PathView.itemOpacity !== undefined ? PathView.itemOpacity : 1.0
+
+                        readonly property string songTitle: (typeof song !== "undefined" && song) ? String(song) : ""
+                        readonly property string songArtist: (typeof artist !== "undefined" && artist) ? String(artist) : ""
+                        readonly property string rawArt: (typeof albumArt !== "undefined" && albumArt) ? String(albumArt) : ""
+                        readonly property string resolvedArt: {
+                            if ((!rawArt || rawArt === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && songTitle !== "") {
+                                return String(root.scRowArt(root.scPlainTitle(songTitle), songArtist, root.scArtMissGen) || "")
+                            }
+                            return rawArt
+                        }
+
+                        Image {
+                            id: hiResCover
+                            anchors.fill: parent
+                            source: vinylCard.resolvedArt
+                            sourceSize.width: 512
+                            sourceSize.height: 512
+                            fillMode: Image.PreserveAspectCrop
+                            smooth: true
+                            asynchronous: true
+                            visible: status === Image.Ready && String(source) !== ""
+                        }
+
+                        // Simbolo nota musicale stile CDJ-2000 quando il brano non ha copertina
+                        Text {
+                            anchors.centerIn: parent
+                            visible: !hiResCover.visible
+                            text: "♪"
+                            color: "#DCE2EC"
+                            font.pixelSize: Math.round(parent.height * 0.46)
+                            font.bold: true
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (vinylPathView.currentIndex !== index) {
+                                    vinylPathView.currentIndex = index
+                                } else {
+                                    trackList.rowDoubleClicked(index)
+                                }
+                            }
                         }
                     }
                 }
+            }
+
+            // Piedistallo a 3 gradini orizzontali stile Pioneer CDJ-2000 sotto il riquadro
+            Rectangle {
+                anchors.top: cdjCoverFrame.bottom
+                anchors.topMargin: 3
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: cdjCoverFrame.width + 12
+                height: 3
+                color: "#D0D6E0"
+            }
+            Rectangle {
+                anchors.top: cdjCoverFrame.bottom
+                anchors.topMargin: 8
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: cdjCoverFrame.width + 24
+                height: 3
+                color: "#B8C0CC"
+            }
+            Rectangle {
+                anchors.top: cdjCoverFrame.bottom
+                anchors.topMargin: 13
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: cdjCoverFrame.width + 36
+                height: 2
+                color: "#7E8794"
+            }
+        }
+
+        // Titolo e Artista del brano selezionato sotto il piedistallo CDJ-2000
+        Column {
+            anchors.top: cdjFrameWrapper.bottom
+            anchors.topMargin: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 14
+            anchors.right: parent.right
+            anchors.rightMargin: 14
+            spacing: 2
+            readonly property var curItem: vinylPathView.currentItem
+            Text {
+                width: parent.width
+                text: parent.curItem ? parent.curItem.songTitle : ""
+                color: "#FFFFFF"
+                font.pixelSize: 15
+                font.bold: true
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+            }
+            Text {
+                width: parent.width
+                text: parent.curItem ? parent.curItem.songArtist : ""
+                color: "#9AA4B5"
+                font.pixelSize: 13
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
             }
         }
     }

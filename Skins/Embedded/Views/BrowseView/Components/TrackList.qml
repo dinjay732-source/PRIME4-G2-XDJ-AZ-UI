@@ -1653,7 +1653,6 @@ FocusScope {
                             source: vinylCard.resolvedArt
                             fillMode: Image.PreserveAspectCrop
                             smooth: true
-                            mipmap: true
                             asynchronous: true
                             cache: true
                             visible: status === Image.Ready && String(source) !== ""

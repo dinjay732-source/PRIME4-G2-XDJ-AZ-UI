@@ -28,6 +28,9 @@ FocusScope {
     property string previousView: ""
 
     property bool isPrepareList: false
+    readonly property QObjProperty pLibCollections: Planck.getProperty("/Client/Librarian/Collections")
+    readonly property string activeLibCollection: pLibCollections && pLibCollections.translator ? String(pLibCollections.translator.string || "") : ""
+    readonly property bool isPrepareBrowserView: isPrepareList || currentCollection === CollectionNamePreparelist || activeLibCollection === CollectionNamePreparelist || activeLibCollection.toLowerCase().indexOf("prepare") >= 0
 
     signal swipedLeft(int rowIndex, int actionIndex, bool viaButton)
     signal swipedRight(int rowIndex, int actionIndex, bool viaButton)
@@ -322,7 +325,10 @@ FocusScope {
         AIRTouchList {
             id: trackListView
             objectName: "Browser_TrackList_View"
-            anchors.fill: parent
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: vinylCoverFlowPanel.visible ? vinylCoverFlowPanel.left : parent.right
 
             focus: true
             asynchronous: true
@@ -1502,5 +1508,169 @@ FocusScope {
     Component.onCompleted: {
         Planck.createProperty("ShowTrackInfo", true, 3)
         Planck.createProperty("ToggleTrackPreview", true, 3)
+    }
+
+    // Pannello destro "Sfoglio Vinili" ad alta risoluzione nella vista Prepare / MATCHING
+    Item {
+        id: vinylCoverFlowPanel
+        visible: trackList.isPrepareBrowserView && trackListView.rowCount > 0
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: Math.min(310, Math.max(220, Math.round(trackList.width * 0.30)))
+        z: 15
+        clip: true
+
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#090B0E" }
+                GradientStop { position: 0.5; color: "#11151C" }
+                GradientStop { position: 1.0; color: "#090B0E" }
+            }
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 1
+            color: "#2A303C"
+        }
+
+        PathView {
+            id: vinylPathView
+            anchors.fill: parent
+            model: trackListView.model
+            pathItemCount: 3
+            preferredHighlightBegin: 0.5
+            preferredHighlightEnd: 0.5
+            highlightRangeMode: PathView.StrictlyEnforceRange
+            highlightMoveDuration: 230
+            dragMargin: width
+            interactive: true
+
+            currentIndex: Math.max(0, Math.min(count - 1, trackListView.currentRowIndex))
+            onCurrentIndexChanged: {
+                if (vinylCoverFlowPanel.visible && currentIndex >= 0 && currentIndex !== trackListView.currentRowIndex) {
+                    trackListView.currentRowIndex = currentIndex
+                    trackListView.positionViewAtIndex(currentIndex)
+                }
+            }
+
+            path: Path {
+                startX: vinylPathView.width * 0.5
+                startY: -vinylPathView.height * 0.14
+                PathAttribute { name: "itemScale"; value: 0.66 }
+                PathAttribute { name: "itemOpacity"; value: 0.38 }
+                PathAttribute { name: "itemZ"; value: 1 }
+
+                PathLine {
+                    x: vinylPathView.width * 0.5
+                    y: vinylPathView.height * 0.5
+                }
+                PathAttribute { name: "itemScale"; value: 1.0 }
+                PathAttribute { name: "itemOpacity"; value: 1.0 }
+                PathAttribute { name: "itemZ"; value: 10 }
+
+                PathLine {
+                    x: vinylPathView.width * 0.5
+                    y: vinylPathView.height * 1.14
+                }
+                PathAttribute { name: "itemScale"; value: 0.66 }
+                PathAttribute { name: "itemOpacity"; value: 0.38 }
+                PathAttribute { name: "itemZ"; value: 1 }
+            }
+
+            delegate: Item {
+                id: vinylCard
+                readonly property real cardSize: Math.min(vinylPathView.width - 34, Math.max(150, Math.round(vinylPathView.height * 0.56)))
+                width: cardSize
+                height: cardSize + 40
+                scale: PathView.itemScale !== undefined ? PathView.itemScale : 1.0
+                opacity: PathView.itemOpacity !== undefined ? PathView.itemOpacity : 1.0
+                z: PathView.itemZ !== undefined ? PathView.itemZ : 1
+                readonly property bool isCenter: PathView.isCurrentItem
+
+                readonly property string songTitle: (typeof song !== "undefined" && song) ? String(song) : ""
+                readonly property string songArtist: (typeof artist !== "undefined" && artist) ? String(artist) : ""
+                readonly property string rawArt: (typeof albumArt !== "undefined" && albumArt) ? String(albumArt) : ""
+                readonly property string resolvedArt: {
+                    if ((!rawArt || rawArt === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && songTitle !== "") {
+                        return String(root.scRowArt(root.scPlainTitle(songTitle), songArtist, root.scArtMissGen) || "")
+                    }
+                    return rawArt
+                }
+
+                Rectangle {
+                    id: sleeveBox
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.top: parent.top
+                    width: vinylCard.cardSize
+                    height: vinylCard.cardSize
+                    radius: 8
+                    color: "#151921"
+                    border.color: vinylCard.isCenter ? "#00C3E3" : "#384152"
+                    border.width: vinylCard.isCenter ? 2 : 1
+
+                    Image {
+                        id: hiResCover
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        source: vinylCard.resolvedArt
+                        sourceSize.width: 512
+                        sourceSize.height: 512
+                        fillMode: Image.PreserveAspectCrop
+                        smooth: true
+                        asynchronous: true
+                        visible: status === Image.Ready && String(source) !== ""
+                    }
+                    Image {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        source: "qrc:/AlbumArtPlaceholder.png"
+                        fillMode: Image.PreserveAspectCrop
+                        smooth: true
+                        visible: !hiResCover.visible
+                    }
+                }
+
+                Column {
+                    visible: vinylCard.isCenter
+                    anchors.top: sleeveBox.bottom
+                    anchors.topMargin: 6
+                    anchors.left: sleeveBox.left
+                    anchors.right: sleeveBox.right
+                    spacing: 1
+                    Text {
+                        width: parent.width
+                        text: vinylCard.songTitle
+                        color: "#FFFFFF"
+                        font.pixelSize: 14
+                        font.bold: true
+                        elide: Text.ElideRight
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                    Text {
+                        width: parent.width
+                        text: vinylCard.songArtist
+                        color: "#9AA4B5"
+                        font.pixelSize: 12
+                        elide: Text.ElideRight
+                        horizontalAlignment: Text.AlignHCenter
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        if (vinylPathView.currentIndex !== index) {
+                            vinylPathView.currentIndex = index
+                        } else {
+                            trackList.rowDoubleClicked(index)
+                        }
+                    }
+                }
+            }
+        }
     }
 }

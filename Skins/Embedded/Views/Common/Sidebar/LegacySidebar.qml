@@ -3,7 +3,6 @@ import QtQuick.Layouts 1.15
 import StateMap 1.0
 import Planck 1.0
 import EngineOS.UI.Style 1.0
-import "../../../Items"
 
 FocusScope {
     id: sidebar
@@ -44,13 +43,13 @@ FocusScope {
                 color: isSel ? "#686A75" : (ma.pressed ? "#4A4A4E" : "#323234")
                 Item {
                     anchors.horizontalCenter: parent.horizontalCenter; y: Math.max(4, (parent.height - 44) / 2); width: 28; height: 24
-                    ColoredImage {
+                    Image {
                         anchors.centerIn: parent
                         width: 24; height: 24
+                        fillMode: Image.PreserveAspectFit
                         visible: btn.itemId === "SOURCE"
                         readonly property string u: PlanckGUI.views.sourceScreenView.iconUrl
                         source: u.indexOf("TIDAL") >= 0 && typeof root !== "undefined" && root.scScope ? root.scIcon(root.scScope) : u
-                        useOriginal: PlanckGUI.views.sourceScreenView.useOriginalIcon || u.indexOf("TIDAL") >= 0
                     }
                     Item { anchors.fill: parent; visible: btn.itemId === "ARTIST"; Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 1; width: 11; height: 11; radius: 6; color: "transparent"; border.color: "#B4B6BE"; border.width: 1.6 } Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 13; width: 20; height: 10; radius: 5; color: "transparent"; border.color: "#B4B6BE"; border.width: 1.6 } }
                     Rectangle { anchors.centerIn: parent; width: 22; height: 20; color: "transparent"; border.color: "#B4B6BE"; border.width: 1.5; visible: btn.itemId === "ALBUM"; Rectangle { x: 4; y: 0; width: 1.5; height: 20; color: "#B4B6BE" } Rectangle { x: 8; y: 4; width: 11; height: 11; radius: 6; color: "transparent"; border.color: "#B4B6BE"; border.width: 1.5 } Rectangle { x: 12; y: 8; width: 3; height: 3; radius: 2; color: "#B4B6BE" } }

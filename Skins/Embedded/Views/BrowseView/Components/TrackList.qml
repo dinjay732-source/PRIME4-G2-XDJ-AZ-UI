@@ -322,18 +322,16 @@ FocusScope {
     Item {
         anchors.fill: parent
 
-        // Righe grigie e nere alternate stile Rekordbox XDJ-AZ su tutta l'altezza della Prepare List
-        Column {
+        Item {
             visible: trackList.isPrepareBrowserView
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.left: parent.left
-            anchors.right: parent.right
+            anchors.fill: parent
             z: 0
             Repeater {
-                model: 24
+                model: 20
                 Rectangle {
-                    width: parent.width
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    y: index * 54
                     height: 54
                     color: index % 2 === 0 ? "#000000" : "#16191F"
                     Rectangle {
@@ -1558,7 +1556,6 @@ FocusScope {
                 GradientStop { position: 1.0; color: "#030406" }
             }
         }
-        // Sfumatura morbida ad alta risoluzione sul lato sinistro (zero linea netta, fusione stile CDJ-2000)
         Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
@@ -1567,9 +1564,9 @@ FocusScope {
             z: 2
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#00000000" }
+                GradientStop { position: 0.0; color: "transparent" }
                 GradientStop { position: 0.55; color: "#B8040508" }
-                GradientStop { position: 1.0; color: "#FF06070A" }
+                GradientStop { position: 1.0; color: "#06070A" }
             }
         }
 

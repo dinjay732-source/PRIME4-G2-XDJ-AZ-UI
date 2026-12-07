@@ -140,7 +140,7 @@ Item {
 						MouseArea {
 							id: segTap
 							anchors.fill: parent
-							onClicked: if (!seg.selected) { if (root.scSetWave) root.scSetWave(seg.waveId); else { root.scWave = seg.waveId; root.scCall("waveform=" + seg.waveId) } }
+							onClicked: if (!seg.selected) { if (seg.waveId === "blue") { Math.azBlueWaveLocked = true; root.scWave = "blue" } else { Math.azBlueWaveLocked = false; if (root.scSetWave) root.scSetWave(seg.waveId); else { root.scWave = seg.waveId; root.scCall("waveform=" + seg.waveId) } } }
 						}
 					}
 				}

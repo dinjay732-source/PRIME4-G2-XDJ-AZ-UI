@@ -10,6 +10,7 @@ import UIKit.Elements 1.0
 import Planck 1.0
 
 RowLayout {
+    Connections { id: azBlueWaveGuard; target: root; function onScWaveChanged() { if (Math.azBlueWaveLocked && root.scWave !== "blue") root.scWave = "blue" } }
     id: deckTrackDataContent
 
     required property PerformanceViewDeckInterface deckView

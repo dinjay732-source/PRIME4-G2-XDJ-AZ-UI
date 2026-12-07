@@ -69,17 +69,11 @@ Item {
 			id: scWaveTile
 			objectName: "ControlCenter_WaveformStyle"
 			readonly property var ids: ["denon", "rgb", "3band", "blue"]
-			readonly property string current: Math.azBlueWaveLocked ? "blue" : (ids.indexOf(root.scWave) >= 0 ? root.scWave : "denon")
+			readonly property string current: ids.indexOf(root.scWave) >= 0 ? root.scWave : "denon"
 			width: 256
 			height: 104
 			radius: 16
 			color: Style.surface03Color
-			Connections {
-				target: root
-				function onScWaveChanged() {
-					if (Math.azBlueWaveLocked && root.scWave !== "blue") root.scWave = "blue"
-				}
-			}
 			Text {
 				x: 14
 				y: 8
@@ -146,7 +140,7 @@ Item {
 						MouseArea {
 							id: segTap
 							anchors.fill: parent
-							onClicked: if (!seg.selected) { Math.azBlueWaveLocked = (seg.waveId === "blue"); root.scWave = seg.waveId; root.scCall("waveform=" + (seg.waveId === "blue" ? "3band" : seg.waveId)) }
+							onClicked: if (!seg.selected) { if (root.scSetWave) root.scSetWave(seg.waveId); else { root.scWave = seg.waveId; root.scCall("waveform=" + seg.waveId) } }
 						}
 					}
 				}

@@ -322,29 +322,6 @@ FocusScope {
     Item {
         anchors.fill: parent
 
-        Item {
-            visible: trackList.isPrepareBrowserView
-            anchors.fill: parent
-            z: 0
-            Repeater {
-                model: 20
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    y: index * 54
-                    height: 54
-                    color: index % 2 === 0 ? "#000000" : "#16191F"
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        height: 1
-                        color: "#262C36"
-                    }
-                }
-            }
-        }
-
         AIRTouchList {
             id: trackListView
             objectName: "Browser_TrackList_View"

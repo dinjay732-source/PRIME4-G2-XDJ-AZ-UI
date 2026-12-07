@@ -82,7 +82,8 @@ RowLayout {
         // Reserve the Cue slot even without a cue: LEAD never changes width.
         Layout.alignment: Qt.AlignVCenter
         Layout.preferredHeight: 22
-        Layout.minimumWidth: 112
+        Layout.fillWidth: Config.audio.fx.hasNHFx
+        Layout.minimumWidth: Config.audio.fx.hasNHFx ? 0 : 112
         Layout.preferredWidth: 112
         Layout.maximumWidth: 112
         Layout.leftMargin: 3
@@ -1070,29 +1071,18 @@ RowLayout {
                                     id: scTimeSlot
                                     objectName: "Deck_TimeInfo"
                                     Layout.fillHeight: true
-                                    Layout.rightMargin: scHeader.splitMain ? 32 : 12
-                                    implicitWidth: Math.max(scTimeCol.implicitWidth, scHeader.groupedMain || scHeader.splitMain ? 104 : 74)
-                                    Column {
-                                        id: scTimeCol
+                                    Layout.rightMargin: scHeader.splitMain ? 40 : 16
+                                    implicitWidth: scTimeText.implicitWidth
+                                    Text {
+                                        id: scTimeText
+                                        objectName: "Deck_TimeInfo_TextItem"
                                         anchors.centerIn: parent
-                                        spacing: -2
-                                        Row {
-                                            spacing: 2
-                                            Text { text: "REMAIN"; color: !scHeader.timeElapsed ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 9 : 8; font.weight: Font.Bold }
-                                            Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 9 : 8; font.weight: Font.Bold }
-                                            Text { text: "TIME"; color: scHeader.timeElapsed ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 9 : 8; font.weight: Font.Bold }
-                                        }
-                                        Text {
-                                            id: scTimeText
-                                            objectName: "Deck_TimeInfo_TextItem"
-                                            horizontalAlignment: Text.AlignLeft
-                                            textFormat: Text.PlainText
-                                            font.family: Style.fontH3.family
-                                            font.pixelSize: scHeader.groupedMain || scHeader.splitMain ? 40 : 27
-                                            font.weight: Font.Light
-                                            color: scHeader.timeText !== "" ? "#FFFFFF" : Style.font01Color
-                                            text: scHeader.timeText
-                                        }
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignBottom
+                                        textFormat: Text.PlainText
+                                        font: scHeader.splitMain ? Style.fontDisplay : scHeader.splitMini ? Style.fontTitle : Style.fontH0
+                                        color: scHeader.timeText !== "" ? Style.font02Color : Style.font01Color
+                                        text: scHeader.timeText
                                     }
                                 }
                                 Rectangle { width: 1; height: scHeader.splitMain || scHeader.splitMini ? 56 : scHeader.groupedMain ? 32 : 20; Layout.alignment: Qt.AlignVCenter; color: Style.surface03Color }

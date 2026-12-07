@@ -1637,21 +1637,25 @@ FocusScope {
                         readonly property string songArtist: (typeof artist !== "undefined" && artist) ? String(artist) : ""
                         readonly property string rawArt: (typeof albumArt !== "undefined" && albumArt) ? String(albumArt) : ""
                         readonly property string resolvedArt: {
-                            if ((!rawArt || rawArt === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && songTitle !== "") {
-                                return String(root.scRowArt(root.scPlainTitle(songTitle), songArtist, root.scArtMissGen) || "")
+                            var u = rawArt
+                            if ((!u || u === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && songTitle !== "") {
+                                u = String(root.scRowArt(root.scPlainTitle(songTitle), songArtist, root.scArtMissGen) || "")
                             }
-                            return rawArt
+                            if (u.indexOf("100x100") >= 0) u = u.replace("100x100", "600x600")
+                            else if (u.indexOf("200x200") >= 0) u = u.replace("200x200", "600x600")
+                            else if (u.indexOf("300x300") >= 0) u = u.replace("300x300", "600x600")
+                            return u
                         }
 
                         Image {
                             id: hiResCover
                             anchors.fill: parent
                             source: vinylCard.resolvedArt
-                            sourceSize.width: 512
-                            sourceSize.height: 512
                             fillMode: Image.PreserveAspectCrop
                             smooth: true
+                            mipmap: true
                             asynchronous: true
+                            cache: true
                             visible: status === Image.Ready && String(source) !== ""
                         }
 

@@ -328,7 +328,7 @@ FocusScope {
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             anchors.left: parent.left
-            anchors.right: vinylCoverFlowPanel.visible ? vinylCoverFlowPanel.left : parent.right
+            anchors.right: parent.right
 
             focus: true
             asynchronous: true
@@ -1510,6 +1510,28 @@ FocusScope {
         Planck.createProperty("ToggleTrackPreview", true, 3)
     }
 
+    // Sfumatura morbida tra le righe della Prepare List e il pannello nero delle copertine
+    Item {
+        visible: vinylCoverFlowPanel.visible
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: vinylCoverFlowPanel.left
+        width: 44
+        z: 14
+        clip: true
+        Rectangle {
+            anchors.centerIn: parent
+            width: parent.height
+            height: parent.width
+            rotation: -90
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 0.6; color: "#CC000000" }
+                GradientStop { position: 1.0; color: "#000000" }
+            }
+        }
+    }
+
     Item {
         id: vinylCoverFlowPanel
         visible: trackList.isPrepareBrowserView && trackListView.rowCount > 0
@@ -1538,13 +1560,12 @@ FocusScope {
             font.bold: true
         }
 
-        // Cornice copertina stile Pioneer CDJ-2000 con sfumatura interna + piedistallo a 3 gradini
+        // Cornice copertina stile Pioneer CDJ-2000 centrata esattamente al centro della finestra a destra
         Item {
             id: cdjFrameWrapper
-            readonly property real boxSize: Math.min(parent.width - 48, Math.max(150, Math.round(parent.height * 0.56)))
-            anchors.top: cdjTotalTracksLabel.bottom
-            anchors.topMargin: 12
-            anchors.horizontalCenter: parent.horizontalCenter
+            readonly property real boxSize: Math.min(parent.width - 48, Math.max(148, Math.round(parent.height * 0.52)))
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -6
             width: boxSize + 36
             height: boxSize + 24
 

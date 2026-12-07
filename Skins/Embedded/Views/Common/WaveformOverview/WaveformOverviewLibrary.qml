@@ -39,12 +39,12 @@ Item {
 
         songPosition: songPosition
 
-        remainingLowColor: rgbMode ? "#ff1428" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
-        remainingMidColor: rgbMode ? "#00e632" : (root.scWave === "blue" ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
-        remainingHighColor: rgbMode ? "#0078ff" : (root.scWave === "blue" ? "#42b8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
-        elapsedLowColor: rgbMode ? "#7f0a14" : (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
-        elapsedMidColor: rgbMode ? "#007319" : (root.scWave === "blue" ? "#00327a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
-        elapsedHighColor: rgbMode ? "#003c80" : (root.scWave === "blue" ? "#215c80" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
+        remainingLowColor: rgbMode ? "#ff1428" : ((root.scWave === "blue" || Boolean(Math.azBlueWaveLocked)) ? "#0068ff" : (root.scWave === "3band" ? "#0055e2" : Style.waveformLowColor))
+        remainingMidColor: rgbMode ? "#00e632" : ((root.scWave === "blue" || Boolean(Math.azBlueWaveLocked)) ? "#0068ff" : (root.scWave === "3band" ? "#ffa500" : Style.waveformMidColor))
+        remainingHighColor: rgbMode ? "#0078ff" : ((root.scWave === "blue" || Boolean(Math.azBlueWaveLocked)) ? "#42b8ff" : (root.scWave === "3band" ? "#ffffff" : Style.waveformHighColor))
+        elapsedLowColor: rgbMode ? "#7f0a14" : ((root.scWave === "blue" || Boolean(Math.azBlueWaveLocked)) ? "#00327a" : (root.scWave === "3band" ? "#00307f" : Style.waveformLowPastColor))
+        elapsedMidColor: rgbMode ? "#007319" : ((root.scWave === "blue" || Boolean(Math.azBlueWaveLocked)) ? "#00327a" : (root.scWave === "3band" ? "#996300" : Style.waveformMidPastColor))
+        elapsedHighColor: rgbMode ? "#003c80" : ((root.scWave === "blue" || Boolean(Math.azBlueWaveLocked)) ? "#215c80" : (root.scWave === "3band" ? "#999999" : Style.waveformHighPastColor))
     }
 
     Repeater {

@@ -69,7 +69,7 @@ Item {
 			id: scWaveTile
 			objectName: "ControlCenter_WaveformStyle"
 			readonly property var ids: ["denon", "rgb", "3band", "blue"]
-			readonly property string current: ids.indexOf(root.scWave) >= 0 ? root.scWave : "denon"
+			readonly property string current: Math.azBlueWaveLocked ? "blue" : (ids.indexOf(root.scWave) >= 0 ? root.scWave : "denon")
 			width: 256
 			height: 104
 			radius: 16

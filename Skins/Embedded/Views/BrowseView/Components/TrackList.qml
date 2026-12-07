@@ -1611,8 +1611,8 @@ FocusScope {
 
                     path: Path {
                         startX: vinylPathView.width * 0.5
-                        startY: -vinylPathView.height * 0.5
-                        PathAttribute { name: "itemOpacity"; value: 0.35 }
+                        startY: -vinylPathView.height * 1.15
+                        PathAttribute { name: "itemOpacity"; value: 1.0 }
 
                         PathLine {
                             x: vinylPathView.width * 0.5
@@ -1622,9 +1622,9 @@ FocusScope {
 
                         PathLine {
                             x: vinylPathView.width * 0.5
-                            y: vinylPathView.height * 1.5
+                            y: vinylPathView.height * 2.15
                         }
-                        PathAttribute { name: "itemOpacity"; value: 0.35 }
+                        PathAttribute { name: "itemOpacity"; value: 1.0 }
                     }
 
                     delegate: Item {

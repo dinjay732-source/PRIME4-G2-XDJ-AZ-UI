@@ -1629,10 +1629,10 @@ FocusScope {
 
             Timer { id: settleTimer; interval: 170; onTriggered: cdjFrameWrapper.isScrolling = false }
             Timer { interval: 200; running: vinylCoverFlowPanel.visible; repeat: true; onTriggered: cdjFrameWrapper.artTick++ }
-            NumberAnimation { id: stackStepAnim; target: cdjFrameWrapper; property: "stackPhase"; to: 0.0; duration: 180; easing.type: Easing.OutQuad }
+            NumberAnimation { id: stackStepAnim; target: cdjFrameWrapper; property: "stackPhase"; to: 0.0; duration: 290; easing.type: Easing.OutCubic }
 
             property real riseProgress: isScrolling ? 0.0 : 1.0
-            Behavior on riseProgress { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            Behavior on riseProgress { NumberAnimation { duration: 270; easing.type: Easing.OutCubic } }
 
             function grabArt(obj, d) {
                 if (!obj || d > 8) return ""
@@ -1653,66 +1653,66 @@ FocusScope {
                 return ""
             }
 
+            readonly property var activeRowObj: {
+                var _t = artTick; var _r = activeRow
+                if (typeof trackListView === "undefined" || !trackListView) return null
+                if (trackListView.currentItem) return trackListView.currentItem
+                if (trackListView.contentItem) {
+                    var kids = trackListView.contentItem.children
+                    for (var i = 0; i < kids.length; i++) {
+                        var it = kids[i]
+                        if (!it) continue
+                        var rIdx = (typeof it.rowIndex !== "undefined") ? it.rowIndex : ((typeof it.index !== "undefined") ? it.index : -999)
+                        if (rIdx === trackListView.currentRowIndex) return it
+                    }
+                }
+                return null
+            }
+
+            readonly property string currentSongTitle: {
+                var r = activeRowObj
+                if (r) {
+                    if (r.song) return String(r.song)
+                    if (r.itemData && r.itemData.song) return String(r.itemData.song)
+                }
+                if (typeof vinylCoverFlowPanel !== "undefined" && vinylCoverFlowPanel.currentSong)
+                    return String(vinylCoverFlowPanel.currentSong)
+                return ""
+            }
+
+            readonly property string currentSongArtist: {
+                var r = activeRowObj
+                if (r) {
+                    if (r.artist) return String(r.artist)
+                    if (r.itemData && r.itemData.artist) return String(r.itemData.artist)
+                }
+                if (typeof vinylCoverFlowPanel !== "undefined" && vinylCoverFlowPanel.currentArtist)
+                    return String(vinylCoverFlowPanel.currentArtist)
+                return ""
+            }
+
             readonly property string currentCoverUrl: {
-                var _t = artTick; var u = ""; var t = ""; var a = ""
-                var idx = (typeof trackListView !== "undefined" && trackListView) ? trackListView.currentRowIndex : -1
-                if (typeof trackListView !== "undefined" && trackListView) {
-                    if (trackListView.currentItem) {
-                        u = grabArt(trackListView.currentItem, 0)
-                        t = String(trackListView.currentItem.song || "")
-                        a = String(trackListView.currentItem.artist || "")
-                    }
-                    if ((!u || t === "") && trackListView.contentItem) {
-                        var kids = trackListView.contentItem.children
-                        for (var i = 0; i < kids.length; i++) {
-                            var it = kids[i]
-                            if (!it) continue
-                            var rIdx = (typeof it.rowIndex !== "undefined") ? it.rowIndex : ((typeof it.index !== "undefined") ? it.index : -999)
-                            if (rIdx === idx) {
-                                if (!u) u = grabArt(it, 0)
-                                if (t === "" && it.song) t = String(it.song)
-                                if (a === "" && it.artist) a = String(it.artist)
-                                break
-                            }
-                        }
-                    }
-                    if ((!u || t === "") && trackListView.model && idx >= 0) {
-                        var m = trackListView.model
-                        if (typeof m.get === "function") {
-                            var row = m.get(idx)
-                            if (row) {
-                                if (!u && row.albumArt) u = String(row.albumArt)
-                                if (t === "" && row.song) t = String(row.song)
-                                if (a === "" && row.artist) a = String(row.artist)
-                            }
-                        }
-                    }
-                }
-                if (t === "" && typeof vinylCoverFlowPanel !== "undefined") {
-                    if (vinylCoverFlowPanel.currentSong) t = String(vinylCoverFlowPanel.currentSong)
-                    if (vinylCoverFlowPanel.currentArtist) a = String(vinylCoverFlowPanel.currentArtist)
-                }
+                var _t = artTick; var u = ""; var t = currentSongTitle; var a = currentSongArtist; var r = activeRowObj
+                if (r) u = grabArt(r, 0)
                 if ((!u || u === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && t !== "")
                     u = String(root.scRowArt(root.scPlainTitle(t), a, root.scArtMissGen) || "")
                 return u.replace("100x100", "600x600").replace("200x200", "600x600").replace("300x300", "600x600")
             }
 
-            // PILA DINAMICA 3D IN BASSO (si apre leggermente quando la copertina fuoriesce)
+            // PILA DINAMICA 3D PIU' BASSA E PIU' DISTANZIATA
             Item {
                 id: bottomStack3D
-                width: cdjFrameWrapper.width; height: 58; y: cdjFrameWrapper.boxSize + 2; z: 25
+                width: cdjFrameWrapper.width; height: 74; y: cdjFrameWrapper.boxSize + 10; z: 25
                 Repeater {
                     model: 5
                     delegate: Item {
                         id: slot
                         readonly property real pos: index + cdjFrameWrapper.stackPhase
                         readonly property real cp: Math.max(0.0, pos)
-                        // La prima linea (index === 0) si sposta leggermente in avanti quando la copertina esce
-                        readonly property real slotGap: (index === 0) ? (cdjFrameWrapper.riseProgress * 3.5) : (cdjFrameWrapper.riseProgress * 1.5)
-                        width: cdjFrameWrapper.boxSize + 10 + cp * 13.0; height: 24
-                        x: (bottomStack3D.width - width) * 0.5; y: cp * 9.5 + slotGap
+                        width: cdjFrameWrapper.boxSize + 10 + cp * 14.5; height: 24
+                        x: (bottomStack3D.width - width) * 0.5; y: cp * 13.5
                         z: 20 - index
-                        opacity: pos < 0 ? Math.max(0, 1 + pos * 2) : (pos > 3.5 ? Math.max(0, 1 - (pos - 3.5) * 2.0) : 1)
+                        opacity: pos < 0 ? Math.max(0, 1 + pos * 2) : (pos > 3.4 ? Math.max(0, 1 - (pos - 3.4) * 1.8) : 1)
                         visible: opacity > 0.02
                         transform: Rotation { origin.x: slot.width * 0.5; origin.y: slot.height; axis { x: 1; y: 0; z: 0 } angle: 68 + cp * 2.2 }
 
@@ -1738,7 +1738,7 @@ FocusScope {
                 }
             }
 
-            // ARTWORK CHE SI SFILA DA FERMO VERSO L'ESTERNO (Z-POP IN AVANTI) QUANDO TI FERMI SUL BRANO
+            // ARTWORK CHE SI SFILA DA FERMO VERSO L'ESTERNO
             Item {
                 id: risingCard
                 width: cdjFrameWrapper.boxSize; height: cdjFrameWrapper.boxSize
@@ -1771,6 +1771,32 @@ FocusScope {
                             gradient: Gradient { GradientStop { position: 0.0; color: "#1CFFFFFF" } GradientStop { position: 1.0; color: "#00FFFFFF" } }
                         }
                     }
+                }
+            }
+
+            // TITOLO E ARTISTA SOTTO LA PILA DINAMICA
+            Column {
+                width: parent.width - 12
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: bottomStack3D.y + 66
+                spacing: 2
+                z: 40
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    text: cdjFrameWrapper.currentSongTitle
+                    color: "#F2F6FC"
+                    font.pixelSize: 15
+                    font.bold: true
+                }
+                Text {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    text: cdjFrameWrapper.currentSongArtist
+                    color: "#9AA8BE"
+                    font.pixelSize: 13
                 }
             }
         }

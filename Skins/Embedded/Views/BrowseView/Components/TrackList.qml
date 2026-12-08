@@ -1542,62 +1542,43 @@ FocusScope {
         z: 15
         clip: true
 
-        property bool isScrollingTracks: false
+        property real feedPhase: 0.0
         property real lastContentY: 0
         property int lastRowIdx: -1
-        property real scrollShiftPx: 0
-        property int scrollDir: 1
 
-        function triggerStackMotion(dir) {
+        NumberAnimation {
+            id: cdjSpringReset
+            target: vinylCoverFlowPanel
+            property: "feedPhase"
+            to: 0.0
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
+
+        function pulseMagazine(stepDelta) {
             if (!visible) return
-            scrollDir = dir >= 0 ? 1 : -1
-            isScrollingTracks = true
-            cdjSettleTimer.restart()
+            cdjSpringReset.stop()
+            feedPhase = Math.max(-1.0, Math.min(1.0, feedPhase + stepDelta))
+            cdjSpringReset.start()
         }
 
-        Timer {
-            id: cdjSettleTimer
-            interval: 260
-            repeat: false
-            onTriggered: {
-                if (!trackListView.moving && !trackListView.dragging) {
-                    vinylCoverFlowPanel.isScrollingTracks = false
-                } else {
-                    cdjSettleTimer.restart()
-                }
-            }
-        }
-
-        // 60 FPS continuous conveyor motion while scrolling
-        Timer {
-            id: cdjConveyorTimer
-            interval: 16
-            repeat: true
-            running: vinylCoverFlowPanel.visible && vinylCoverFlowPanel.isScrollingTracks
-            onTriggered: {
-                vinylCoverFlowPanel.scrollShiftPx = (vinylCoverFlowPanel.scrollShiftPx + (vinylCoverFlowPanel.scrollDir * 3.2)) % 110
-                if (vinylCoverFlowPanel.scrollShiftPx < 0) vinylCoverFlowPanel.scrollShiftPx += 110
-            }
-        }
-
-        // Watch both touch contentY and encoder currentRowIndex reliably
         Timer {
             id: cdjScrollWatchTimer
-            interval: 50
+            interval: 32
             repeat: true
             running: vinylCoverFlowPanel.visible
             onTriggered: {
                 const cy = trackListView.contentY
                 const ri = trackListView.currentRowIndex
-                if (Math.abs(cy - vinylCoverFlowPanel.lastContentY) > 0.5) {
-                    const d = cy - vinylCoverFlowPanel.lastContentY
+                if (Math.abs(cy - vinylCoverFlowPanel.lastContentY) > 1.0) {
+                    const dy = cy - vinylCoverFlowPanel.lastContentY
                     vinylCoverFlowPanel.lastContentY = cy
-                    vinylCoverFlowPanel.triggerStackMotion(-d)
+                    vinylCoverFlowPanel.pulseMagazine(dy > 0 ? -0.45 : 0.45)
                 }
                 if (ri !== vinylCoverFlowPanel.lastRowIdx) {
-                    const d2 = ri - vinylCoverFlowPanel.lastRowIdx
+                    const dr = ri - vinylCoverFlowPanel.lastRowIdx
                     vinylCoverFlowPanel.lastRowIdx = ri
-                    vinylCoverFlowPanel.triggerStackMotion(-d2)
+                    vinylCoverFlowPanel.pulseMagazine(dr > 0 ? -0.85 : 0.85)
                 }
             }
         }
@@ -1632,7 +1613,6 @@ FocusScope {
             // Riquadro principale CDJ-2000
             Rectangle {
                 id: cdjCoverFrame
-                visible: !vinylCoverFlowPanel.isScrollingTracks
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: cdjFrameWrapper.boxSize
@@ -1751,27 +1731,32 @@ FocusScope {
             }
 
             // Pila dinamica stile Pioneer CDJ-2000 Tag List: cresce con Total Track e illumina in blu la posizione corrente
+            // Caricatore prospettico Pioneer CDJ-2000 Tag List sotto il riquadro copertina
             Item {
                 id: cdjDynamicStack
-                anchors.fill: parent
+                anchors.top: cdjCoverFrame.bottom
+                anchors.topMargin: 3
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: cdjCoverFrame.width + 64
+                height: 36
                 clip: true
-                readonly property bool fullScrollMode: vinylCoverFlowPanel.isScrollingTracks
-                readonly property int baseOffsetY: fullScrollMode ? 6 : (cdjCoverFrame.height + 3)
-                readonly property int stepSpacing: fullScrollMode ? 11 : 5
-                readonly property int maxLines: fullScrollMode ? 22 : Math.max(1, Math.min(7, trackListView.rowCount))
+
+                readonly property int lineCount: Math.max(2, Math.min(7, trackListView.rowCount + 1))
 
                 Repeater {
-                    model: 24
+                    model: 8
                     Rectangle {
-                        readonly property int shift: cdjDynamicStack.fullScrollMode ? Math.round((vinylCoverFlowPanel.scrollShiftPx * 1.8) % cdjDynamicStack.stepSpacing) : 0
-                        readonly property int lineY: cdjDynamicStack.baseOffsetY + (index * cdjDynamicStack.stepSpacing) + shift - (cdjDynamicStack.fullScrollMode ? cdjDynamicStack.stepSpacing : 0)
-                        visible: index <= cdjDynamicStack.maxLines && lineY >= (cdjDynamicStack.fullScrollMode ? 0 : cdjDynamicStack.baseOffsetY) && lineY <= cdjDynamicStack.height
+                        visible: index < cdjDynamicStack.lineCount
+                        readonly property real normPos: (index + vinylCoverFlowPanel.feedPhase) / Math.max(1, cdjDynamicStack.lineCount - 1)
+                        readonly property real clampedPos: Math.max(0.0, Math.min(1.15, normPos))
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: lineY
-                        width: Math.round(cdjDynamicStack.fullScrollMode ? (cdjCoverFrame.width * 0.65 + (lineY * 0.38)) : (cdjCoverFrame.width + 8 + ((lineY - cdjDynamicStack.baseOffsetY) * 1.2)))
+                        y: Math.round(clampedPos * 28)
+                        // Prospettiva CDJ-2000: in alto largo quanto la copertina, verso il basso si allarga a trapezio
+                        width: Math.round((cdjCoverFrame.width - 6) + (clampedPos * 46))
                         height: 2
                         antialiasing: false
-                        color: index < 2 ? "#F5F8FC" : (index < 6 ? "#D4DCE8" : (index < 12 ? "#A8B4C6" : "#6C798C"))
+                        opacity: clampedPos > 1.0 ? Math.max(0, 1.0 - (clampedPos - 1.0) * 6) : 1.0
+                        color: clampedPos < 0.2 ? "#F5F8FC" : (clampedPos < 0.5 ? "#CFD8E6" : (clampedPos < 0.8 ? "#99A6BA" : "#647287"))
                     }
                 }
             }

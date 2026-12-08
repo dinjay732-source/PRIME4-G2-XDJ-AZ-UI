@@ -1699,46 +1699,56 @@ FocusScope {
                 return u.replace("100x100", "600x600").replace("200x200", "600x600").replace("300x300", "600x600")
             }
 
-            // PILA DINAMICA 3D PIU' BASSA E PIU' DISTANZIATA
+            // PILA DINAMICA 3D STILE PIONEER CDJ-2000 (3 GRADINI SPESSI SMUSSATI)
             Item {
                 id: bottomStack3D
-                width: cdjFrameWrapper.width; height: 74; y: cdjFrameWrapper.boxSize + 10; z: 25
+                width: cdjFrameWrapper.width; height: 48; y: cdjFrameWrapper.boxSize + 8; z: 25
                 Repeater {
-                    model: 5
+                    model: 3
                     delegate: Item {
                         id: slot
                         readonly property real pos: index + cdjFrameWrapper.stackPhase
                         readonly property real cp: Math.max(0.0, pos)
-                        width: cdjFrameWrapper.boxSize + 10 + cp * 14.5; height: 24
-                        x: (bottomStack3D.width - width) * 0.5; y: cp * 13.5
+                        width: cdjFrameWrapper.boxSize + 16 + cp * 20.0
+                        height: 8
+                        x: (bottomStack3D.width - width) * 0.5
+                        y: cp * 12.0
                         z: 20 - index
-                        opacity: pos < 0 ? Math.max(0, 1 + pos * 2) : (pos > 3.4 ? Math.max(0, 1 - (pos - 3.4) * 1.8) : 1)
+                        opacity: pos < 0 ? Math.max(0, 1 + pos * 2) : (pos > 2.2 ? Math.max(0, 1 - (pos - 2.2) * 1.4) : 1)
                         visible: opacity > 0.02
-                        transform: Rotation { origin.x: slot.width * 0.5; origin.y: slot.height; axis { x: 1; y: 0; z: 0 } angle: 68 + cp * 2.2 }
 
+                        // Ombra 3D di appoggio sotto ogni gradino
                         Rectangle {
-                            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: -3; height: 6
-                            gradient: Gradient { GradientStop { position: 0.0; color: "#E6000000" } GradientStop { position: 1.0; color: "#00000000" } }
+                            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: -3
+                            height: 4; radius: 2; color: "#CC000000"
                         }
+
+                        // Barra cilindrica 3D con estremità smussate e sfumatura argento-ghiaccio Pioneer
                         Rectangle {
-                            anchors.fill: parent; border.color: "#525E73"; border.width: 1
+                            anchors.fill: parent; radius: 3; border.color: "#4B5970"; border.width: 1
                             gradient: Gradient {
                                 GradientStop { position: 0.00; color: "#FFFFFF" }
-                                GradientStop { position: 0.14; color: "#C6D5EC" }
-                                GradientStop { position: 0.34; color: "#586882" }
-                                GradientStop { position: 0.68; color: "#1B212C" }
-                                GradientStop { position: 1.00; color: "#040508" }
+                                GradientStop { position: 0.28; color: "#E6EEF8" }
+                                GradientStop { position: 0.62; color: "#8C9DB5" }
+                                GradientStop { position: 0.88; color: "#2D3748" }
+                                GradientStop { position: 1.00; color: "#0B0E14" }
                             }
+                            // Sfumatura laterale 3D sui bordi sinistro e destro
                             Rectangle {
-                                anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 4
-                                gradient: Gradient { GradientStop { position: 0.0; color: "#FFFFFF" } GradientStop { position: 0.5; color: "#DCE8FA" } GradientStop { position: 1.0; color: "#6E809E" } }
+                                anchors.fill: parent; radius: 3
+                                gradient: Gradient {
+                                    GradientStop { position: 0.00; color: "#55000000" }
+                                    GradientStop { position: 0.14; color: "#00000000" }
+                                    GradientStop { position: 0.86; color: "#00000000" }
+                                    GradientStop { position: 1.00; color: "#55000000" }
+                                }
                             }
                         }
                     }
                 }
             }
 
-            // ARTWORK ANCORATO ALLA PILA DI VINILI CHE FUORIESCE DIRETTAMENTE DALLA LINEA IN BASSO
+            // ARTWORK APPOGGIATO A FILO SUL 1° GRADINO CHE FUORIESCE DALLA PILA
             Item {
                 id: risingCard
                 width: cdjFrameWrapper.boxSize; height: cdjFrameWrapper.boxSize
@@ -1748,7 +1758,6 @@ FocusScope {
                 visible: opacity > 0.01
                 z: 22
 
-                // Perno sul bordo inferiore (origin.y = height): la base resta incollata alla pila e la copertina si sfila fuori
                 transform: Scale {
                     origin.x: risingCard.width * 0.5
                     origin.y: risingCard.height
@@ -1756,54 +1765,18 @@ FocusScope {
                     yScale: 0.04 + 0.96 * cdjFrameWrapper.riseProgress
                 }
 
-                Rectangle { anchors.fill: parent; anchors.margins: -3; color: "#88000000"; z: -1 }
+                Rectangle { anchors.fill: parent; anchors.margins: -2; color: "#88000000"; z: -1 }
                 Rectangle {
-                    anchors.fill: parent; border.color: "#8FA2C0"; border.width: 1; clip: true
-                    gradient: Gradient {
-                        GradientStop { position: 0.00; color: "#FFFFFF" }
-                        GradientStop { position: 0.03; color: "#D4E1F5" }
-                        GradientStop { position: 0.18; color: "#6A7A94" }
-                        GradientStop { position: 0.50; color: "#262E3D" }
-                        GradientStop { position: 0.85; color: "#4D5B73" }
-                        GradientStop { position: 0.97; color: "#8C9CB8" }
-                        GradientStop { position: 1.00; color: "#080A0F" }
+                    anchors.fill: parent; color: "#0A0D12"; border.color: "#C8D5E8"; border.width: 1.5; clip: true
+                    Image {
+                        id: cov; anchors.fill: parent; anchors.margins: 1.5
+                        source: cdjFrameWrapper.currentCoverUrl; fillMode: Image.PreserveAspectCrop; asynchronous: true
+                        visible: status === Image.Ready && String(source) !== ""
                     }
-                    Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 2; color: "#F4F8FF" }
-                    Rectangle {
-                        anchors.fill: parent; anchors.margins: 4; color: "#090B10"; border.color: "#161C26"; border.width: 1
-                        Image { id: cov; anchors.fill: parent; anchors.margins: 1; source: cdjFrameWrapper.currentCoverUrl; fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: status === Image.Ready && String(source) !== "" }
-                        Text { anchors.centerIn: parent; visible: !cov.visible; text: "♪"; color: "#DCE2EC"; font.pixelSize: Math.round(parent.height * 0.46); font.bold: true }
-                        Rectangle {
-                            anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: parent.height * 0.22
-                            gradient: Gradient { GradientStop { position: 0.0; color: "#1CFFFFFF" } GradientStop { position: 1.0; color: "#00FFFFFF" } }
-                        }
+                    Text {
+                        anchors.centerIn: parent; visible: !cov.visible; text: "♪"
+                        color: "#DCE2EC"; font.pixelSize: Math.round(parent.height * 0.46); font.bold: true
                     }
-                }
-            }
-
-            // TITOLO E ARTISTA SOTTO LA PILA DINAMICA
-            Column {
-                width: parent.width - 12
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: bottomStack3D.y + 66
-                spacing: 2
-                z: 40
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    text: cdjFrameWrapper.currentSongTitle
-                    color: "#F2F6FC"
-                    font.pixelSize: 15
-                    font.bold: true
-                }
-                Text {
-                    width: parent.width
-                    horizontalAlignment: Text.AlignHCenter
-                    elide: Text.ElideRight
-                    text: cdjFrameWrapper.currentSongArtist
-                    color: "#9AA8BE"
-                    font.pixelSize: 13
                 }
             }
         }

@@ -1699,32 +1699,55 @@ FocusScope {
 
             Item {
                 id: bottomStack3D
-                width: cdjFrameWrapper.width; height: 54; y: cdjFrameWrapper.boxSize + 2; z: 10
+                width: cdjFrameWrapper.width; height: 56; y: cdjFrameWrapper.boxSize + 2; z: 10
                 Repeater {
                     model: 5
                     delegate: Item {
                         id: slot
                         readonly property real pos: index + cdjFrameWrapper.stackPhase
                         readonly property real cp: Math.max(0.0, pos)
-                        width: cdjFrameWrapper.boxSize + 10 + cp * 12.5; height: 22
+                        width: cdjFrameWrapper.boxSize + 10 + cp * 13.0; height: 24
                         x: (bottomStack3D.width - width) * 0.5; y: cp * 9.5
-                        opacity: pos < 0 ? Math.max(0, 1 + pos * 2) : (pos > 3.6 ? Math.max(0, 1 - (pos - 3.6) * 2.2) : 1)
+                        opacity: pos < 0 ? Math.max(0, 1 + pos * 2) : (pos > 3.5 ? Math.max(0, 1 - (pos - 3.5) * 2.0) : 1)
                         visible: opacity > 0.02
                         transform: Rotation { origin.x: slot.width * 0.5; origin.y: slot.height; axis { x: 1; y: 0; z: 0 } angle: 68 + cp * 2.2 }
+
+                        // Ombra 3D di separazione tra una custodia e la successiva
                         Rectangle {
-                            anchors.fill: parent; border.color: "#7C889C"; border.width: 1
+                            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: -3; height: 6
                             gradient: Gradient {
-                                GradientStop { position: 0.0; color: "#F8FAFF" }
-                                GradientStop { position: 0.22; color: "#9AA7BC" }
-                                GradientStop { position: 0.55; color: "#2A3240" }
-                                GradientStop { position: 1.0; color: "#06080C" }
+                                GradientStop { position: 0.0; color: "#D9000000" }
+                                GradientStop { position: 1.0; color: "#00000000" }
                             }
+                        }
+
+                        // Corpo 3D della custodia inclinata con sfumatura metallica Pioneer
+                        Rectangle {
+                            anchors.fill: parent; border.color: "#525E73"; border.width: 1
+                            gradient: Gradient {
+                                GradientStop { position: 0.00; color: "#FFFFFF" }
+                                GradientStop { position: 0.14; color: "#C6D5EC" }
+                                GradientStop { position: 0.34; color: "#586882" }
+                                GradientStop { position: 0.68; color: "#1B212C" }
+                                GradientStop { position: 1.00; color: "#040508" }
+                            }
+                            // Riflesso superiore 3D smussato (bordo luce argento-ghiaccio)
                             Rectangle {
-                                anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 5
+                                anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 4
                                 gradient: Gradient {
                                     GradientStop { position: 0.0; color: "#FFFFFF" }
-                                    GradientStop { position: 0.45; color: "#C8D3E6" }
-                                    GradientStop { position: 1.0; color: "#4E5A6E" }
+                                    GradientStop { position: 0.5; color: "#DCE8FA" }
+                                    GradientStop { position: 1.0; color: "#6E809E" }
+                                }
+                            }
+                            // Sfumatura laterale 3D (ombreggiatura sui bordi sinistro e destro)
+                            Rectangle {
+                                anchors.fill: parent
+                                gradient: Gradient {
+                                    GradientStop { position: 0.00; color: "#66000000" }
+                                    GradientStop { position: 0.25; color: "#00000000" }
+                                    GradientStop { position: 0.75; color: "#00000000" }
+                                    GradientStop { position: 1.00; color: "#66000000" }
                                 }
                             }
                         }
@@ -1741,19 +1764,51 @@ FocusScope {
                 opacity: Math.min(1.0, cdjFrameWrapper.riseProgress * 1.35)
                 visible: opacity > 0.02; z: 30
                 transform: Rotation { origin.x: risingCard.width * 0.5; origin.y: risingCard.height; axis { x: 1; y: 0; z: 0 } angle: (1.0 - cdjFrameWrapper.riseProgress) * 68.0 }
+
+                // Ombra portata 3D dietro la copertina
                 Rectangle {
-                    anchors.fill: parent; border.color: "#6C788C"; border.width: 1; clip: true
+                    anchors.fill: parent; anchors.margins: -3; color: "#88000000"; z: -1
+                }
+
+                // Cornice esterna 3D smussata stile Pioneer CDJ-2000
+                Rectangle {
+                    anchors.fill: parent; border.color: "#8FA2C0"; border.width: 1; clip: true
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#FFFFFF" }
-                        GradientStop { position: 0.04; color: "#B8C4D8" }
-                        GradientStop { position: 0.5; color: "#222936" }
-                        GradientStop { position: 0.96; color: "#5C687C" }
-                        GradientStop { position: 1.0; color: "#080A0E" }
+                        GradientStop { position: 0.00; color: "#FFFFFF" }
+                        GradientStop { position: 0.03; color: "#D4E1F5" }
+                        GradientStop { position: 0.18; color: "#6A7A94" }
+                        GradientStop { position: 0.50; color: "#262E3D" }
+                        GradientStop { position: 0.85; color: "#4D5B73" }
+                        GradientStop { position: 0.97; color: "#8C9CB8" }
+                        GradientStop { position: 1.00; color: "#080A0F" }
                     }
+
+                    // Filo luce superiore interno
                     Rectangle {
-                        anchors.fill: parent; anchors.margins: 3; color: "#0D1016"; border.color: "#1B222E"; border.width: 1
-                        Image { id: cov; anchors.fill: parent; anchors.margins: 1; source: cdjFrameWrapper.currentCoverUrl; fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: status === Image.Ready && String(source) !== "" }
-                        Text { anchors.centerIn: parent; visible: !cov.visible; text: "♪"; color: "#DCE2EC"; font.pixelSize: Math.round(parent.height * 0.46); font.bold: true }
+                        anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 2
+                        color: "#F4F8FF"
+                    }
+
+                    // Incasso interno scuro 3D attorno all'artwork
+                    Rectangle {
+                        anchors.fill: parent; anchors.margins: 4; color: "#090B10"; border.color: "#161C26"; border.width: 1
+                        Image {
+                            id: cov; anchors.fill: parent; anchors.margins: 1
+                            source: cdjFrameWrapper.currentCoverUrl; fillMode: Image.PreserveAspectCrop; asynchronous: true
+                            visible: status === Image.Ready && String(source) !== ""
+                        }
+                        Text {
+                            anchors.centerIn: parent; visible: !cov.visible; text: "♪"
+                            color: "#DCE2EC"; font.pixelSize: Math.round(parent.height * 0.46); font.bold: true
+                        }
+                        // Riflesso vetro sottile sull'angolo superiore dell'artwork
+                        Rectangle {
+                            anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: parent.height * 0.22
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: "#1CFFFFFF" }
+                                GradientStop { position: 1.0; color: "#00FFFFFF" }
+                            }
+                        }
                     }
                 }
             }

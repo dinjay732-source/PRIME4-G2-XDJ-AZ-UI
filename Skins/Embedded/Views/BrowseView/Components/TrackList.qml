@@ -1709,26 +1709,25 @@ FocusScope {
             // Pila dinamica stile Pioneer CDJ-2000 Tag List: cresce con Total Track e illumina in blu la posizione corrente
             Item {
                 id: cdjDynamicStack
-                readonly property bool fullScrollMode: vinylCoverFlowPanel.isScrollingTracks
-                readonly property int stackCount: fullScrollMode ? 18 : Math.max(1, Math.min(7, trackListView.rowCount))
-                readonly property int stepSpacing: fullScrollMode ? 9 : 6
-                anchors.top: fullScrollMode ? parent.top : cdjCoverFrame.bottom
-                anchors.topMargin: fullScrollMode ? 4 : 3
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: cdjCoverFrame.width + 52
-                height: fullScrollMode ? (parent.height - 6) : 36
+                anchors.fill: parent
                 clip: true
+                readonly property bool fullScrollMode: vinylCoverFlowPanel.isScrollingTracks
+                readonly property int baseOffsetY: fullScrollMode ? 6 : (cdjCoverFrame.height + 3)
+                readonly property int stepSpacing: fullScrollMode ? 11 : 5
+                readonly property int maxLines: fullScrollMode ? 22 : Math.max(1, Math.min(7, trackListView.rowCount))
+
                 Repeater {
-                    model: 20
+                    model: 24
                     Rectangle {
-                        readonly property real rawY: (index * cdjDynamicStack.stepSpacing) + Math.round(vinylCoverFlowPanel.scrollShiftPx * (cdjDynamicStack.fullScrollMode ? 1.5 : 1.0)) - (cdjDynamicStack.fullScrollMode ? cdjDynamicStack.stepSpacing : 0)
-                        visible: index <= cdjDynamicStack.stackCount && rawY >= 0 && rawY <= cdjDynamicStack.height
+                        readonly property int shift: cdjDynamicStack.fullScrollMode ? Math.round((vinylCoverFlowPanel.scrollShiftPx * 1.8) % cdjDynamicStack.stepSpacing) : 0
+                        readonly property int lineY: cdjDynamicStack.baseOffsetY + (index * cdjDynamicStack.stepSpacing) + shift - (cdjDynamicStack.fullScrollMode ? cdjDynamicStack.stepSpacing : 0)
+                        visible: index <= cdjDynamicStack.maxLines && lineY >= (cdjDynamicStack.fullScrollMode ? 0 : cdjDynamicStack.baseOffsetY) && lineY <= cdjDynamicStack.height
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: Math.round(rawY)
-                        width: Math.round(cdjDynamicStack.fullScrollMode ? (cdjCoverFrame.width * 0.62 + (rawY * 0.42)) : (cdjCoverFrame.width + 8 + (rawY * 1.15)))
+                        y: lineY
+                        width: Math.round(cdjDynamicStack.fullScrollMode ? (cdjCoverFrame.width * 0.65 + (lineY * 0.38)) : (cdjCoverFrame.width + 8 + ((lineY - cdjDynamicStack.baseOffsetY) * 1.2)))
                         height: 2
                         antialiasing: false
-                        color: rawY < 16 ? "#F5F8FC" : (rawY < 45 ? "#D4DCE8" : (rawY < 95 ? "#A8B4C6" : "#6C798C"))
+                        color: index < 2 ? "#F5F8FC" : (index < 6 ? "#D4DCE8" : (index < 12 ? "#A8B4C6" : "#6C798C"))
                     }
                 }
             }

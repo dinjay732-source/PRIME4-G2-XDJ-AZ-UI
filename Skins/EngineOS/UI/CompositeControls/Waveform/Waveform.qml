@@ -87,11 +87,49 @@ Control {
                 onLoadedChanged: { if (loaded) savedSource = detectSourceNow() }
                 Component.onCompleted: { if (loaded) savedSource = detectSourceNow() }
 
+                property bool keyMenuOpen: false
                 readonly property string liveSource: !loaded ? "---" : savedSource
-                readonly property string keyLabel: !loaded ? "---" : ((scHead && scHead.keyName && scHead.keyName !== "-") ? scHead.keyName : ((dv && dv.keyEditor && dv.keyEditor.getViewModel() && dv.keyEditor.getViewModel().currentKey) ? dv.keyEditor.getViewModel().currentKey : "---"))
-                readonly property string beatJumpVal: (dv && dv.beatJumpView && dv.beatJumpView.beatJumpLabel) ? dv.beatJumpView.beatJumpLabel : "16"
-                readonly property bool quantizeOn: { const pq = Planck.getProperty("/Client/Preferences/Profile/Application/Quantize"); return (pq && pq.translator) ? pq.translator.state : true }
+                readonly property var pKeyOffset: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/Track/KeyOffset")
+                readonly property int keyOffset: (pKeyOffset && pKeyOffset.translator && pKeyOffset.translator.unnormalized !== undefined) ? Math.round(pKeyOffset.translator.unnormalized) : 0
+                readonly property var keyVm: (dv && dv.keyEditor && dv.keyEditor.getViewModel) ? dv.keyEditor.getViewModel() : null
+                readonly property string baseKey: !loaded ? "---" : ((keyVm && keyVm.currentKey && String(keyVm.currentKey) !== "") ? String(keyVm.currentKey) : ((scHead && scHead.keyName && scHead.keyName !== "-") ? String(scHead.keyName) : "---"))
+                readonly property string keyLabel: (!loaded || baseKey === "---" || baseKey === "-") ? "---" : (keyOffset !== 0 ? (baseKey + (keyOffset > 0 ? " +" : " ") + keyOffset) : baseKey)
+                function shiftKeyBy(delta) {
+                    if (!loaded || !pKeyOffset || !pKeyOffset.translator) return;
+                    const cur = Math.round(pKeyOffset.translator.unnormalized || 0);
+                    const nxt = Math.max(-12, Math.min(12, cur + delta));
+                    pKeyOffset.translator.unnormalized = nxt;
+                }
+                function resetKeyShift() {
+                    if (pKeyOffset && pKeyOffset.translator) pKeyOffset.translator.unnormalized = 0;
+                }
+                readonly property var pJumpLen: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/Track/BeatJumpLength")
+                readonly property var pJumpSize: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/BeatJumpSize")
+                readonly property var pDefJump: Planck.getProperty("/Client/Preferences/Profile/Application/DefaultBeatJumpSize")
+                function fmtJump(v) { if (!v || isNaN(v) || v <= 0) return ""; if (v >= 1) return String(Math.round(v)); const d = Math.round(1.0 / v); return d > 1 ? ("1/" + d) : String(v); }
+                readonly property string beatJumpVal: {
+                    if (dv && dv.beatJumpView && dv.beatJumpView.beatJumpLabel && String(dv.beatJumpView.beatJumpLabel) !== "") return String(dv.beatJumpView.beatJumpLabel)
+                    if (pJumpLen && pJumpLen.translator && pJumpLen.translator.value > 0) return fmtJump(pJumpLen.translator.value)
+                    if (pJumpSize && pJumpSize.translator && pJumpSize.translator.value > 0) return fmtJump(pJumpSize.translator.value)
+                    if (pDefJump && pDefJump.translator && pDefJump.translator.value > 0) return fmtJump(pDefJump.translator.value)
+                    return "16"
+                }
+                readonly property var pMasterQ: Planck.getProperty("/Engine/Master/QuantizeEnabled")
+                readonly property bool quantizeOn: (pMasterQ && pMasterQ.translator && pMasterQ.translator.state !== undefined) ? pMasterQ.translator.state : true
 
+                Rectangle {
+                    visible: azWaveSidebar.keyMenuOpen && azWaveSidebar.loaded
+                    x: 164; y: Math.max(4, Math.min(parent.height - 48, keyRowBox.y + (keyRowBox.height - 44) / 2))
+                    width: 244; height: 44; radius: 6; color: "#151922"; border.color: "#00C3E3"; border.width: 1.5; z: 40
+                    RowLayout {
+                        anchors.fill: parent; anchors.margins: 4; spacing: 4
+                        Rectangle { Layout.preferredWidth: 42; Layout.fillHeight: true; radius: 4; color: mDn.pressed ? "#0078D7" : "#242A36"; Text { anchors.centerIn: parent; text: "-1"; color: "#FFF"; font.pixelSize: 14; font.bold: true } MouseArea { id: mDn; anchors.fill: parent; onClicked: azWaveSidebar.shiftKeyBy(-1) } }
+                        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: 4; color: "#0D1016"; Text { anchors.centerIn: parent; text: azWaveSidebar.keyLabel; color: azWaveSidebar.keyOffset !== 0 ? "#00C3E3" : "#FFF"; font.pixelSize: 14; font.bold: true } }
+                        Rectangle { Layout.preferredWidth: 42; Layout.fillHeight: true; radius: 4; color: mUp.pressed ? "#0078D7" : "#242A36"; Text { anchors.centerIn: parent; text: "+1"; color: "#FFF"; font.pixelSize: 14; font.bold: true } MouseArea { id: mUp; anchors.fill: parent; onClicked: azWaveSidebar.shiftKeyBy(1) } }
+                        Rectangle { Layout.preferredWidth: 44; Layout.fillHeight: true; radius: 4; color: mRs.pressed ? "#0078D7" : "#242A36"; Text { anchors.centerIn: parent; text: "RST"; color: azWaveSidebar.keyOffset !== 0 ? "#FF9800" : "#94A3B8"; font.pixelSize: 11; font.bold: true } MouseArea { id: mRs; anchors.fill: parent; onClicked: azWaveSidebar.resetKeyShift() } }
+                        Rectangle { Layout.preferredWidth: 28; Layout.fillHeight: true; radius: 4; color: mCl.pressed ? "#334155" : "#1E2430"; Text { anchors.centerIn: parent; text: "✕"; color: "#CBD5E1"; font.pixelSize: 12; font.bold: true } MouseArea { id: mCl; anchors.fill: parent; onClicked: azWaveSidebar.keyMenuOpen = false } }
+                    }
+                }
                 ColumnLayout {
                     anchors.fill: parent; spacing: 0
                     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 23; color: waveform.activeDeck ? "#0078D7" : "#4A505C"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "DECK " + waveform.deckIndex; color: waveform.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: Style.fontH3.family; font.pixelSize: 12; font.bold: true } Rectangle {
@@ -139,16 +177,37 @@ Control {
                         }
                     } }
                     Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"; Row { x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: 6; Rectangle { width: 14; height: 15; radius: 2; color: "#CBD5E1"; anchors.verticalCenter: parent.verticalCenter; Text { anchors.centerIn: parent; text: (azWaveSidebar.liveSource === "USB" || azWaveSidebar.liveSource === "SD" || azWaveSidebar.liveSource === "SSD") ? "U" : "S"; color: "#0B0E14"; font.pixelSize: 9; font.bold: true } } Text { anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.liveSource; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 14; elide: Text.ElideRight; width: 102 } } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } }
-                    Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "KEY"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 10; font.bold: true } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.keyLabel; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 15 } Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: "transparent"; border.color: "#8C93A0"; border.width: 1; Text { anchors.centerIn: parent; text: "▸"; color: "#CBD5E1"; font.pixelSize: 10 } } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } }
-                    Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"; Column { x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: -2; Text { text: "BEAT"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } Text { text: "JUMP"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.beatJumpVal; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 15 } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } }
-                    Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "Q"; color: azWaveSidebar.quantizeOn ? "#FF5A1F" : "#64748B"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.quantizeOn ? "1" : "OFF"; color: azWaveSidebar.quantizeOn ? "#FF5A1F" : "#64748B"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true } }
+                    Rectangle { id: keyRowBox; Layout.fillWidth: true; Layout.fillHeight: true; color: (keyMa.pressed || azWaveSidebar.keyMenuOpen) ? "#232834" : "transparent"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "KEY"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 10; font.bold: true } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.keyLabel; color: azWaveSidebar.keyOffset !== 0 ? "#00C3E3" : "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true; width: 66; elide: Text.ElideRight } Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: azWaveSidebar.keyMenuOpen ? "#0078D7" : "transparent"; border.color: "#8C93A0"; border.width: 1; Text { anchors.centerIn: parent; text: "▸"; color: "#CBD5E1"; font.pixelSize: 10 } } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } MouseArea { id: keyMa; anchors.fill: parent; onClicked: { if (azWaveSidebar.loaded) azWaveSidebar.keyMenuOpen = !azWaveSidebar.keyMenuOpen } } }
+                    Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: jumpMa.pressed ? "#232834" : "transparent"; Column { x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: -2; Text { text: "BEAT"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } Text { text: "JUMP"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.beatJumpVal; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 15; font.bold: true } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } MouseArea { id: jumpMa; anchors.fill: parent; onClicked: { if (azWaveSidebar.dv && azWaveSidebar.dv.beatJumpView && azWaveSidebar.dv.beatJumpView.onBeatJumpClicked) { azWaveSidebar.dv.beatJumpView.onBeatJumpClicked(); return; } const steps = [1, 2, 4, 8, 16, 32, 64, 0.5, 0.25]; var cur = (azWaveSidebar.pJumpLen && azWaveSidebar.pJumpLen.translator && azWaveSidebar.pJumpLen.translator.value > 0) ? azWaveSidebar.pJumpLen.translator.value : 16; var idx = 4; for (var i = 0; i < steps.length; i++) if (Math.abs(steps[i] - cur) < 0.01) { idx = i; break; } const nxt = steps[(idx + 1) % steps.length]; if (azWaveSidebar.pJumpLen && azWaveSidebar.pJumpLen.translator) azWaveSidebar.pJumpLen.translator.value = nxt; if (azWaveSidebar.pJumpSize && azWaveSidebar.pJumpSize.translator) azWaveSidebar.pJumpSize.translator.value = nxt; } } }
+                    Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: qMa.pressed ? "#232834" : "transparent"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "Q"; color: azWaveSidebar.quantizeOn ? "#FF5A1F" : "#64748B"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.quantizeOn ? "1" : "OFF"; color: azWaveSidebar.quantizeOn ? "#FF5A1F" : "#64748B"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true } MouseArea { id: qMa; anchors.fill: parent; onClicked: { if (azWaveSidebar.pMasterQ && azWaveSidebar.pMasterQ.translator) azWaveSidebar.pMasterQ.translator.state = !azWaveSidebar.quantizeOn; } } }
+                }
+            }
+
+            // Badge verticale numero Deck (1, 2, 3, 4) attaccato a destra della sidebar in stile XDJ-AZ (vista 2 e 4 deck)
+            Rectangle {
+                id: azVerticalDeckNumBadge
+                x: 136
+                y: 0
+                width: 26
+                height: parent.height
+                z: 20
+                color: waveform.activeDeck ? "#0078D7" : "#242934"
+                border.color: waveform.activeDeck ? "#2B95EB" : "#343B48"
+                border.width: 1
+                Text {
+                    anchors.centerIn: parent
+                    text: String(waveform.deckIndex)
+                    color: waveform.activeDeck ? "#FFFFFF" : "#CBD5E1"
+                    font.family: Style.fontH3.family
+                    font.pixelSize: 16
+                    font.bold: true
                 }
             }
 
             RotateableSlipWaveformLabeled {
                 id: horizontalWaveform
                 anchors.left: parent.left
-                anchors.leftMargin: 138
+                anchors.leftMargin: 163
                 anchors.right: parent.right
                 anchors.top: horizontalOverviewLoader.visible && parent.overviewAtTopSide
                     ? horizontalOverviewLoader.bottom

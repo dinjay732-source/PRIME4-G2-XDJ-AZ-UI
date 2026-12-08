@@ -1634,31 +1634,40 @@ FocusScope {
             property real riseProgress: isScrolling ? 0.0 : 1.0
             Behavior on riseProgress { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
-            function findArt(item, d) {
-                if (!item || d > 6) return ""
-                if (typeof item.source !== "undefined" && item.source) {
-                    var s = String(item.source)
-                    if (s !== "" && s !== "undefined" && s !== "null" && s !== "image://streaming/" && s.indexOf("qrc:") !== 0) return s
+            function grabArt(obj, d) {
+                if (!obj || d > 7) return ""
+                var props = ["albumArt", "source", "imageSource", "artwork", "coverUrl"]
+                for (var k = 0; k < props.length; k++) {
+                    var v = obj[props[k]]
+                    if (v) {
+                        var s = String(v)
+                        if (s !== "" && s !== "undefined" && s !== "null" && s !== "image://streaming/" && s.indexOf("qrc:") !== 0 && s.indexOf("icon") < 0) return s
+                    }
                 }
-                if (typeof item.albumArt !== "undefined" && item.albumArt) {
-                    var a = String(item.albumArt)
-                    if (a !== "" && a !== "undefined" && a !== "null" && a !== "image://streaming/") return a
-                }
-                var ch = item.children
+                var ch = obj.children
                 for (var i = 0; ch && i < ch.length; i++) {
-                    var f = findArt(ch[i], d + 1)
-                    if (f !== "") return f
+                    var r = grabArt(ch[i], d + 1)
+                    if (r !== "") return r
                 }
                 return ""
             }
 
             readonly property string currentCoverUrl: {
-                var _t = artTick; var u = ""; var t = ""; var a = ""
-                var ci = (typeof trackListView !== "undefined" && trackListView) ? trackListView.currentItem : null
-                if (ci) {
-                    u = findArt(ci, 0)
-                    if (typeof ci.song !== "undefined" && ci.song) t = String(ci.song)
-                    if (typeof ci.artist !== "undefined" && ci.artist) a = String(ci.artist)
+                var _t = artTick; var u = ""; var t = ""; var a = ""; var rowObj = null
+                if (typeof trackListView !== "undefined" && trackListView) {
+                    if (trackListView.currentItem) rowObj = trackListView.currentItem
+                    if (!rowObj && trackListView.contentItem) {
+                        var kids = trackListView.contentItem.children
+                        for (var i = 0; i < kids.length; i++) {
+                            if (kids[i] && kids[i].rowIndex === trackListView.currentRowIndex) { rowObj = kids[i]; break }
+                        }
+                    }
+                }
+                if (rowObj) {
+                    u = grabArt(rowObj, 0)
+                    if (rowObj.song) t = String(rowObj.song)
+                    if (rowObj.artist) a = String(rowObj.artist)
+                    if (t === "" && rowObj.itemData) { t = String(rowObj.itemData.song || ""); a = String(rowObj.itemData.artist || "") }
                 }
                 if ((!u || u === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && t !== "")
                     u = String(root.scRowArt(root.scPlainTitle(t), a, root.scArtMissGen) || "")
@@ -1680,8 +1689,21 @@ FocusScope {
                         visible: opacity > 0.02
                         transform: Rotation { origin.x: slot.width * 0.5; origin.y: slot.height; axis { x: 1; y: 0; z: 0 } angle: 68 + cp * 2.2 }
                         Rectangle {
-                            anchors.fill: parent; color: "#151A22"; border.color: "#A8B4C6"; border.width: 2
-                            Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 4; color: "#F2F6FC" }
+                            anchors.fill: parent; border.color: "#7C889C"; border.width: 1
+                            gradient: Gradient {
+                                GradientStop { position: 0.0; color: "#F8FAFF" }
+                                GradientStop { position: 0.22; color: "#9AA7BC" }
+                                GradientStop { position: 0.55; color: "#2A3240" }
+                                GradientStop { position: 1.0; color: "#06080C" }
+                            }
+                            Rectangle {
+                                anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 5
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: "#FFFFFF" }
+                                    GradientStop { position: 0.45; color: "#C8D3E6" }
+                                    GradientStop { position: 1.0; color: "#4E5A6E" }
+                                }
+                            }
                         }
                     }
                 }
@@ -1697,10 +1719,19 @@ FocusScope {
                 visible: opacity > 0.02; z: 30
                 transform: Rotation { origin.x: risingCard.width * 0.5; origin.y: risingCard.height; axis { x: 1; y: 0; z: 0 } angle: (1.0 - cdjFrameWrapper.riseProgress) * 68.0 }
                 Rectangle {
-                    anchors.fill: parent; border.color: "#E8EEF8"; border.width: 2; clip: true
-                    gradient: Gradient { GradientStop { position: 0.0; color: "#363E4D" } GradientStop { position: 0.5; color: "#141820" } GradientStop { position: 1.0; color: "#050608" } }
-                    Image { id: cov; anchors.fill: parent; anchors.margins: 2; source: cdjFrameWrapper.currentCoverUrl; fillMode: Image.PreserveAspectCrop; visible: status === Image.Ready && String(source) !== "" }
-                    Text { anchors.centerIn: parent; visible: !cov.visible; text: "♪"; color: "#DCE2EC"; font.pixelSize: Math.round(parent.height * 0.46); font.bold: true }
+                    anchors.fill: parent; border.color: "#6C788C"; border.width: 1; clip: true
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#FFFFFF" }
+                        GradientStop { position: 0.04; color: "#B8C4D8" }
+                        GradientStop { position: 0.5; color: "#222936" }
+                        GradientStop { position: 0.96; color: "#5C687C" }
+                        GradientStop { position: 1.0; color: "#080A0E" }
+                    }
+                    Rectangle {
+                        anchors.fill: parent; anchors.margins: 3; color: "#0D1016"; border.color: "#1B222E"; border.width: 1
+                        Image { id: cov; anchors.fill: parent; anchors.margins: 1; source: cdjFrameWrapper.currentCoverUrl; fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: status === Image.Ready && String(source) !== "" }
+                        Text { anchors.centerIn: parent; visible: !cov.visible; text: "♪"; color: "#DCE2EC"; font.pixelSize: Math.round(parent.height * 0.46); font.bold: true }
+                    }
                 }
             }
         }

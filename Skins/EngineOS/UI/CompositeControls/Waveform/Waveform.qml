@@ -88,13 +88,7 @@ Control {
                 Component.onCompleted: { if (loaded) savedSource = detectSourceNow() }
 
                 property bool keyMenuOpen: false
-                readonly property bool isFourDeckWaveView: {
-                    const dc = (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.performanceViewController) ? PlanckGUI.views.performanceViewController.deckController : null;
-                    if (dc && dc.deckViews && dc.deckViews.length >= 4 && dc.deckViews[0] && dc.deckViews[2]) {
-                        return dc.deckViews[0].visible && dc.deckViews[2].visible;
-                    }
-                    return waveform.height > 0 && waveform.height < 95;
-                }
+                readonly property bool isFourDeckWaveView: waveform.height > 0 && waveform.height < 132
                 readonly property string liveSource: !loaded ? "---" : savedSource
                 readonly property var pKeyOffset: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/Track/KeyOffset")
                 readonly property int keyOffset: (pKeyOffset && pKeyOffset.translator && pKeyOffset.translator.unnormalized !== undefined) ? Math.round(pKeyOffset.translator.unnormalized) : 0

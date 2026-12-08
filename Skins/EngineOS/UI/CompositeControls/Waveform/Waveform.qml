@@ -88,6 +88,13 @@ Control {
                 Component.onCompleted: { if (loaded) savedSource = detectSourceNow() }
 
                 property bool keyMenuOpen: false
+                readonly property bool isFourDeckWaveView: {
+                    const dc = (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.performanceViewController) ? PlanckGUI.views.performanceViewController.deckController : null;
+                    if (dc && dc.deckViews && dc.deckViews.length >= 4 && dc.deckViews[0] && dc.deckViews[2]) {
+                        return dc.deckViews[0].visible && dc.deckViews[2].visible;
+                    }
+                    return waveform.height > 0 && waveform.height < 95;
+                }
                 readonly property string liveSource: !loaded ? "---" : savedSource
                 readonly property var pKeyOffset: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/Track/KeyOffset")
                 readonly property int keyOffset: (pKeyOffset && pKeyOffset.translator && pKeyOffset.translator.unnormalized !== undefined) ? Math.round(pKeyOffset.translator.unnormalized) : 0
@@ -119,7 +126,7 @@ Control {
 
                 Rectangle {
                     visible: azWaveSidebar.keyMenuOpen && azWaveSidebar.loaded
-                    x: 164; y: Math.max(4, Math.min(parent.height - 48, keyRowBox.y + (keyRowBox.height - 44) / 2))
+                    x: azWaveSidebar.isFourDeckWaveView ? 164 : 138; y: Math.max(4, Math.min(parent.height - 48, keyRowBox.y + (keyRowBox.height - 44) / 2))
                     width: 244; height: 44; radius: 6; color: "#151922"; border.color: "#00C3E3"; border.width: 1.5; z: 40
                     RowLayout {
                         anchors.fill: parent; anchors.margins: 4; spacing: 4
@@ -183,9 +190,10 @@ Control {
                 }
             }
 
-            // Badge verticale numero Deck (1, 2, 3, 4) attaccato a destra della sidebar in stile XDJ-AZ (vista 2 e 4 deck)
+            // Badge verticale numero Deck (1, 2, 3, 4) attaccato a destra della sidebar SOLO nella vista a 4 deck e 4 waveforms
             Rectangle {
                 id: azVerticalDeckNumBadge
+                visible: azWaveSidebar.isFourDeckWaveView
                 x: 136
                 y: 0
                 width: 26
@@ -207,7 +215,7 @@ Control {
             RotateableSlipWaveformLabeled {
                 id: horizontalWaveform
                 anchors.left: parent.left
-                anchors.leftMargin: 163
+                anchors.leftMargin: azVerticalDeckNumBadge.visible ? 163 : 138
                 anchors.right: parent.right
                 anchors.top: horizontalOverviewLoader.visible && parent.overviewAtTopSide
                     ? horizontalOverviewLoader.bottom

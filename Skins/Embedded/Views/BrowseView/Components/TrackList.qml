@@ -1635,13 +1635,14 @@ FocusScope {
             Behavior on riseProgress { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
             function grabArt(obj, d) {
-                if (!obj || d > 7) return ""
-                var props = ["albumArt", "source", "imageSource", "artwork", "coverUrl"]
+                if (!obj || d > 8) return ""
+                var props = ["albumArt", "source", "imageSource", "artwork", "coverUrl", "artUrl"]
                 for (var k = 0; k < props.length; k++) {
                     var v = obj[props[k]]
                     if (v) {
                         var s = String(v)
-                        if (s !== "" && s !== "undefined" && s !== "null" && s !== "image://streaming/" && s.indexOf("qrc:") !== 0 && s.indexOf("icon") < 0) return s
+                        if (s !== "" && s !== "undefined" && s !== "null" && s !== "image://streaming/" &&
+                            s.indexOf("qrc:") !== 0 && s.indexOf("icon") < 0 && s.indexOf("arrow") < 0) return s
                     }
                 }
                 var ch = obj.children
@@ -1653,21 +1654,43 @@ FocusScope {
             }
 
             readonly property string currentCoverUrl: {
-                var _t = artTick; var u = ""; var t = ""; var a = ""; var rowObj = null
+                var _t = artTick; var u = ""; var t = ""; var a = ""
+                var idx = (typeof trackListView !== "undefined" && trackListView) ? trackListView.currentRowIndex : -1
                 if (typeof trackListView !== "undefined" && trackListView) {
-                    if (trackListView.currentItem) rowObj = trackListView.currentItem
-                    if (!rowObj && trackListView.contentItem) {
+                    if (trackListView.currentItem) {
+                        u = grabArt(trackListView.currentItem, 0)
+                        t = String(trackListView.currentItem.song || "")
+                        a = String(trackListView.currentItem.artist || "")
+                    }
+                    if ((!u || t === "") && trackListView.contentItem) {
                         var kids = trackListView.contentItem.children
                         for (var i = 0; i < kids.length; i++) {
-                            if (kids[i] && kids[i].rowIndex === trackListView.currentRowIndex) { rowObj = kids[i]; break }
+                            var it = kids[i]
+                            if (!it) continue
+                            var rIdx = (typeof it.rowIndex !== "undefined") ? it.rowIndex : ((typeof it.index !== "undefined") ? it.index : -999)
+                            if (rIdx === idx) {
+                                if (!u) u = grabArt(it, 0)
+                                if (t === "" && it.song) t = String(it.song)
+                                if (a === "" && it.artist) a = String(it.artist)
+                                break
+                            }
+                        }
+                    }
+                    if ((!u || t === "") && trackListView.model && idx >= 0) {
+                        var m = trackListView.model
+                        if (typeof m.get === "function") {
+                            var row = m.get(idx)
+                            if (row) {
+                                if (!u && row.albumArt) u = String(row.albumArt)
+                                if (t === "" && row.song) t = String(row.song)
+                                if (a === "" && row.artist) a = String(row.artist)
+                            }
                         }
                     }
                 }
-                if (rowObj) {
-                    u = grabArt(rowObj, 0)
-                    if (rowObj.song) t = String(rowObj.song)
-                    if (rowObj.artist) a = String(rowObj.artist)
-                    if (t === "" && rowObj.itemData) { t = String(rowObj.itemData.song || ""); a = String(rowObj.itemData.artist || "") }
+                if (t === "" && typeof vinylCoverFlowPanel !== "undefined") {
+                    if (vinylCoverFlowPanel.currentSong) t = String(vinylCoverFlowPanel.currentSong)
+                    if (vinylCoverFlowPanel.currentArtist) a = String(vinylCoverFlowPanel.currentArtist)
                 }
                 if ((!u || u === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && t !== "")
                     u = String(root.scRowArt(root.scPlainTitle(t), a, root.scArtMissGen) || "")

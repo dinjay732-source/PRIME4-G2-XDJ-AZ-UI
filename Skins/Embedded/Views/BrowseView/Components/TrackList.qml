@@ -1604,142 +1604,118 @@ FocusScope {
         // Carosello 3D prospettico stile Pioneer CDJ-2000 Tag List (copertina + pila inclinabile su asse X)
         Item {
             id: cdjFrameWrapper
-            readonly property real boxSize: Math.min(parent.width - 48, Math.max(148, Math.round(parent.height * 0.52)))
+            readonly property real boxSize: Math.min(parent.width - 48, Math.max(146, Math.round(parent.height * 0.50)))
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -6
-            width: boxSize + 44
-            height: boxSize + 36
+            anchors.verticalCenterOffset: -10
+            width: boxSize + 56
+            height: boxSize + 44
 
-            PathView {
-                id: vinylPathView
-                anchors.fill: parent
-                model: trackListView.model
-                pathItemCount: 6
-                preferredHighlightBegin: 0.18
-                preferredHighlightEnd: 0.18
-                highlightRangeMode: PathView.StrictlyEnforceRange
-                highlightMoveDuration: 200
-                dragMargin: width
-                interactive: true
-                clip: true
+            property string activeArt: (typeof vinylCoverFlowPanel.cdjCoverUrl !== "undefined") ? vinylCoverFlowPanel.cdjCoverUrl : ""
+            property string previousArt: ""
+            property string _lastArt: ""
+            onActiveArtChanged: {
+                if (_lastArt !== "" && _lastArt !== activeArt) previousArt = _lastArt
+                _lastArt = activeArt
+            }
 
-                currentIndex: Math.max(0, Math.min(count - 1, trackListView.currentRowIndex))
-                onCurrentIndexChanged: {
-                    if (vinylCoverFlowPanel.visible && currentIndex >= 0 && currentIndex !== trackListView.currentRowIndex) {
-                        trackListView.currentRowIndex = currentIndex
-                        trackListView.positionViewAtIndex(currentIndex)
-                    }
-                }
+            property real animIndex: Math.max(0, trackListView.currentRowIndex)
+            Behavior on animIndex {
+                NumberAnimation { duration: 210; easing.type: Easing.OutCubic }
+            }
 
-                path: Path {
-                    startX: vinylPathView.width * 0.5
-                    startY: -vinylPathView.height * 0.35
-                    PathAttribute { name: "tiltX"; value: 65 }
-                    PathAttribute { name: "cardScale"; value: 0.90 }
-                    PathAttribute { name: "cardOpacity"; value: 0.0 }
-                    PathAttribute { name: "cardZ"; value: 1 }
-
-                    // Posizione frontale (0 gradi, piena risoluzione)
-                    PathLine {
-                        x: vinylPathView.width * 0.5
-                        y: cdjFrameWrapper.boxSize * 0.5 + 2
-                    }
-                    PathAttribute { name: "tiltX"; value: 0 }
-                    PathAttribute { name: "cardScale"; value: 1.0 }
-                    PathAttribute { name: "cardOpacity"; value: 1.0 }
-                    PathAttribute { name: "cardZ"; value: 20 }
-
-                    // Pila 3D inclinabile in basso (viste di taglio come linee prospettiche argento)
-                    PathLine {
-                        x: vinylPathView.width * 0.5
-                        y: cdjFrameWrapper.height - 6
-                    }
-                    PathAttribute { name: "tiltX"; value: -72 }
-                    PathAttribute { name: "cardScale"; value: 1.16 }
-                    PathAttribute { name: "cardOpacity"; value: 0.85 }
-                    PathAttribute { name: "cardZ"; value: 5 }
-                }
-
+            // 7 slot 3D (-1 uscente in alto, 0 frontale, +1..+5 pila inclinabile in basso)
+            Repeater {
+                model: 7
                 delegate: Item {
-                    id: vinylCard
+                    id: cardItem
+                    readonly property int slotOffset: index - 1
+                    readonly property real frac: cdjFrameWrapper.animIndex - Math.floor(cdjFrameWrapper.animIndex)
+                    // delta = 0.0 -> frontale; delta > 0 -> nella pila in basso; delta < 0 -> uscente in alto
+                    readonly property real delta: slotOffset - frac
+
                     width: cdjFrameWrapper.boxSize
                     height: cdjFrameWrapper.boxSize
-                    readonly property real tiltAngle: PathView.tiltX !== undefined ? PathView.tiltX : 0
-                    readonly property bool isFront: Math.abs(tiltAngle) < 18
-                    scale: PathView.cardScale !== undefined ? PathView.cardScale : 1.0
-                    opacity: PathView.cardOpacity !== undefined ? PathView.cardOpacity : 1.0
-                    z: PathView.cardZ !== undefined ? PathView.cardZ : 1
+                    x: (cdjFrameWrapper.width - width) * 0.5
+                    y: {
+                        if (delta < 0) return delta * (height * 0.42)
+                        if (delta <= 1.0) return delta * (height * 0.14 + 10)
+                        return (height * 0.14 + 10) + (delta - 1.0) * 8.5
+                    }
+
+                    readonly property real tiltAngle: {
+                        if (delta < 0) return Math.max(-78, delta * 78)
+                        if (delta <= 1.0) return delta * 74
+                        return Math.min(82, 74 + (delta - 1.0) * 1.8)
+                    }
+
+                    scale: {
+                        if (delta < 0) return Math.max(0.84, 1.0 + delta * 0.14)
+                        if (delta <= 1.0) return 1.0 + delta * 0.05
+                        return 1.05 + (delta - 1.0) * 0.045
+                    }
+
+                    opacity: {
+                        if (delta < -0.85) return 0.0
+                        if (delta < 0) return Math.max(0.0, 1.0 + delta * 1.15)
+                        if (delta > 4.6) return Math.max(0.0, 1.0 - (delta - 4.6) * 2.0)
+                        return 1.0
+                    }
+
+                    z: Math.round(100 - Math.abs(delta) * 15)
+                    visible: opacity > 0.01
 
                     transform: Rotation {
-                        origin.x: vinylCard.width * 0.5
-                        origin.y: vinylCard.height * 0.5
+                        origin.x: cardItem.width * 0.5
+                        origin.y: cardItem.height
                         axis { x: 1; y: 0; z: 0 }
-                        angle: vinylCard.tiltAngle
+                        angle: cardItem.tiltAngle
                     }
 
-                    readonly property string songTitle: (typeof song !== "undefined" && song) ? String(song) : ""
-                    readonly property string songArtist: (typeof artist !== "undefined" && artist) ? String(artist) : ""
-                    readonly property string rawArt: (typeof albumArt !== "undefined" && albumArt) ? String(albumArt) : ""
-                    readonly property string resolvedArt: {
-                        var u = rawArt
-                        if ((!u || u === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && songTitle !== "") {
-                            u = String(root.scRowArt(root.scPlainTitle(songTitle), songArtist, root.scArtMissGen) || "")
-                        }
-                        if (u.indexOf("100x100") >= 0) u = u.replace("100x100", "600x600")
-                        else if (u.indexOf("200x200") >= 0) u = u.replace("200x200", "600x600")
-                        else if (u.indexOf("300x300") >= 0) u = u.replace("300x300", "600x600")
-                        return u
-                    }
+                    readonly property bool isFrontFace: delta > -0.65 && delta < 0.72
+                    readonly property string cardArt: (delta < -0.15 && cdjFrameWrapper.previousArt !== "") ? cdjFrameWrapper.previousArt : cdjFrameWrapper.activeArt
 
                     Rectangle {
                         anchors.fill: parent
                         radius: 0
-                        border.color: vinylCard.isFront ? "#DCE3EE" : "#9AA6B8"
+                        border.color: cardItem.isFrontFace ? "#E8EEF8" : "#A6B2C4"
                         border.width: 2
                         clip: true
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: "#363D4A" }
-                            GradientStop { position: 0.45; color: "#141820" }
+                            GradientStop { position: 0.0; color: "#363E4D" }
+                            GradientStop { position: 0.48; color: "#141820" }
                             GradientStop { position: 1.0; color: "#050608" }
                         }
 
                         Image {
-                            id: hiResCover
+                            id: cardCoverImg
                             anchors.fill: parent
                             anchors.margins: 2
-                            source: vinylCard.resolvedArt
+                            source: cardItem.isFrontFace ? cardItem.cardArt : ""
                             fillMode: Image.PreserveAspectCrop
                             smooth: true
                             asynchronous: true
                             cache: true
-                            visible: vinylCard.isFront && status === Image.Ready && String(source) !== ""
+                            visible: cardItem.isFrontFace && status === Image.Ready && String(source) !== ""
                         }
 
                         Text {
                             anchors.centerIn: parent
-                            visible: vinylCard.isFront && !hiResCover.visible
+                            visible: cardItem.isFrontFace && !cardCoverImg.visible
                             text: "♪"
                             color: "#DCE2EC"
                             font.pixelSize: Math.round(parent.height * 0.46)
                             font.bold: true
                         }
 
-                        // Bordo superiore luminoso argento quando inclinato in 3D nella pila
+                        // Bordo superiore argento-ghiaccio visibile sulle custodie inclinate nella pila
                         Rectangle {
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
                             height: 3
-                            color: "#F0F4FA"
-                            visible: !vinylCard.isFront
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            if (vinylPathView.currentIndex !== index) vinylPathView.currentIndex = index
-                            else trackList.rowDoubleClicked(index)
+                            color: "#F2F6FC"
+                            opacity: Math.min(1.0, Math.max(0.0, (cardItem.tiltAngle - 18) / 35.0))
+                            visible: opacity > 0.02
                         }
                     }
                 }

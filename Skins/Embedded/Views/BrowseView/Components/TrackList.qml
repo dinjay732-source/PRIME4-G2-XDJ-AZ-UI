@@ -1543,19 +1543,63 @@ FocusScope {
         clip: true
 
         property bool isScrollingTracks: false
-        property int scrollPhase: 0
+        property real lastContentY: 0
+        property int lastRowIdx: -1
+        property real scrollShiftPx: 0
+        property int scrollDir: 1
+
+        function triggerStackMotion(dir) {
+            if (!visible) return
+            scrollDir = dir >= 0 ? 1 : -1
+            isScrollingTracks = true
+            cdjSettleTimer.restart()
+        }
+
         Timer {
             id: cdjSettleTimer
             interval: 260
             repeat: false
-            onTriggered: vinylCoverFlowPanel.isScrollingTracks = false
+            onTriggered: {
+                if (!trackListView.moving && !trackListView.dragging) {
+                    vinylCoverFlowPanel.isScrollingTracks = false
+                } else {
+                    cdjSettleTimer.restart()
+                }
+            }
         }
+
+        // 60 FPS continuous conveyor motion while scrolling
         Timer {
-            id: cdjWaveTick
-            interval: 55
+            id: cdjConveyorTimer
+            interval: 16
             repeat: true
-            running: vinylCoverFlowPanel.isScrollingTracks
-            onTriggered: vinylCoverFlowPanel.scrollPhase = (vinylCoverFlowPanel.scrollPhase + 1) % 12
+            running: vinylCoverFlowPanel.visible && vinylCoverFlowPanel.isScrollingTracks
+            onTriggered: {
+                vinylCoverFlowPanel.scrollShiftPx = (vinylCoverFlowPanel.scrollShiftPx + (vinylCoverFlowPanel.scrollDir * 3.2)) % 110
+                if (vinylCoverFlowPanel.scrollShiftPx < 0) vinylCoverFlowPanel.scrollShiftPx += 110
+            }
+        }
+
+        // Watch both touch contentY and encoder currentRowIndex reliably
+        Timer {
+            id: cdjScrollWatchTimer
+            interval: 50
+            repeat: true
+            running: vinylCoverFlowPanel.visible
+            onTriggered: {
+                const cy = trackListView.contentY
+                const ri = trackListView.currentRowIndex
+                if (Math.abs(cy - vinylCoverFlowPanel.lastContentY) > 0.5) {
+                    const d = cy - vinylCoverFlowPanel.lastContentY
+                    vinylCoverFlowPanel.lastContentY = cy
+                    vinylCoverFlowPanel.triggerStackMotion(-d)
+                }
+                if (ri !== vinylCoverFlowPanel.lastRowIdx) {
+                    const d2 = ri - vinylCoverFlowPanel.lastRowIdx
+                    vinylCoverFlowPanel.lastRowIdx = ri
+                    vinylCoverFlowPanel.triggerStackMotion(-d2)
+                }
+            }
         }
 
         // Fondo nero puro ad alta risoluzione che copre le linee delle righe vuote a destra

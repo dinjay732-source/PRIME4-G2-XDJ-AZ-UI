@@ -1738,17 +1738,23 @@ FocusScope {
                 }
             }
 
-            // ARTWORK CHE PARTE DALLE LINEE DELLA PILA DINAMICA IN BASSO E SALE VERSO L'ALTO (VERSO FUORI)
+            // ARTWORK ANCORATO ALLA PILA DI VINILI CHE FUORIESCE DIRETTAMENTE DALLA LINEA IN BASSO
             Item {
                 id: risingCard
                 width: cdjFrameWrapper.boxSize; height: cdjFrameWrapper.boxSize
                 x: (cdjFrameWrapper.width - width) * 0.5
-                // Parte esattamente dalle linee della pila dinamica (y = bottomStack3D.y + 6) e sale fino in alto (y = 2)
-                y: 2 + (1.0 - cdjFrameWrapper.riseProgress) * (bottomStack3D.y + 4)
-                scale: 0.78 + 0.22 * cdjFrameWrapper.riseProgress
-                opacity: cdjFrameWrapper.riseProgress > 0.03 ? Math.min(1.0, cdjFrameWrapper.riseProgress * 1.6) : 0.0
+                y: 8
+                opacity: cdjFrameWrapper.riseProgress > 0.03 ? Math.min(1.0, cdjFrameWrapper.riseProgress * 1.8) : 0.0
                 visible: opacity > 0.01
                 z: 22
+
+                // Perno sul bordo inferiore (origin.y = height): la base resta incollata alla pila e la copertina si sfila fuori
+                transform: Scale {
+                    origin.x: risingCard.width * 0.5
+                    origin.y: risingCard.height
+                    xScale: 0.94 + 0.06 * cdjFrameWrapper.riseProgress
+                    yScale: 0.04 + 0.96 * cdjFrameWrapper.riseProgress
+                }
 
                 Rectangle { anchors.fill: parent; anchors.margins: -3; color: "#88000000"; z: -1 }
                 Rectangle {

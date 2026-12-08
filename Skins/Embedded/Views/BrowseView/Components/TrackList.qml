@@ -1601,162 +1601,146 @@ FocusScope {
             font.bold: true
         }
 
-        // Cornice copertina stile Pioneer CDJ-2000 centrata esattamente al centro della finestra a destra
+        // Carosello 3D prospettico stile Pioneer CDJ-2000 Tag List (copertina + pila inclinabile su asse X)
         Item {
             id: cdjFrameWrapper
             readonly property real boxSize: Math.min(parent.width - 48, Math.max(148, Math.round(parent.height * 0.52)))
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -6
-            width: boxSize + 36
-            height: boxSize + 32
+            width: boxSize + 44
+            height: boxSize + 36
 
-            // Riquadro principale CDJ-2000
-            Rectangle {
-                id: cdjCoverFrame
-                anchors.top: parent.top
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: cdjFrameWrapper.boxSize
-                height: cdjFrameWrapper.boxSize
-                radius: 0
-                border.color: "#D0D6E0"
-                border.width: 2
+            PathView {
+                id: vinylPathView
+                anchors.fill: parent
+                model: trackListView.model
+                pathItemCount: 6
+                preferredHighlightBegin: 0.18
+                preferredHighlightEnd: 0.18
+                highlightRangeMode: PathView.StrictlyEnforceRange
+                highlightMoveDuration: 200
+                dragMargin: width
+                interactive: true
                 clip: true
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#363D4A" }
-                    GradientStop { position: 0.45; color: "#141820" }
-                    GradientStop { position: 1.0; color: "#050608" }
+
+                currentIndex: Math.max(0, Math.min(count - 1, trackListView.currentRowIndex))
+                onCurrentIndexChanged: {
+                    if (vinylCoverFlowPanel.visible && currentIndex >= 0 && currentIndex !== trackListView.currentRowIndex) {
+                        trackListView.currentRowIndex = currentIndex
+                        trackListView.positionViewAtIndex(currentIndex)
+                    }
                 }
 
-                // Scorrimento fluido delle copertine dentro la cornice CDJ-2000
-                PathView {
-                    id: vinylPathView
-                    anchors.fill: parent
-                    anchors.margins: 2
-                    opacity: vinylCoverFlowPanel.isScrollingTracks ? 0.0 : 1.0
-                    Behavior on opacity { NumberAnimation { duration: 160 } }
-                    model: trackListView.model
-                    pathItemCount: 3
-                    preferredHighlightBegin: 0.5
-                    preferredHighlightEnd: 0.5
-                    highlightRangeMode: PathView.StrictlyEnforceRange
-                    highlightMoveDuration: 220
-                    dragMargin: width
-                    interactive: true
-                    clip: true
+                path: Path {
+                    startX: vinylPathView.width * 0.5
+                    startY: -vinylPathView.height * 0.35
+                    PathAttribute { name: "tiltX"; value: 65 }
+                    PathAttribute { name: "cardScale"; value: 0.90 }
+                    PathAttribute { name: "cardOpacity"; value: 0.0 }
+                    PathAttribute { name: "cardZ"; value: 1 }
 
-                    currentIndex: Math.max(0, Math.min(count - 1, trackListView.currentRowIndex))
-                    onCurrentIndexChanged: {
-                        if (vinylCoverFlowPanel.visible && currentIndex >= 0) {
-                            vinylCoverFlowPanel.isScrollingTracks = true
-                            vinylCoverFlowPanel.scrollPhase = (vinylCoverFlowPanel.scrollPhase + 1) % 12
-                            cdjSettleTimer.restart()
-                            if (currentIndex !== trackListView.currentRowIndex) {
-                                trackListView.currentRowIndex = currentIndex
-                                trackListView.positionViewAtIndex(currentIndex)
-                            }
-                        }
+                    // Posizione frontale (0 gradi, piena risoluzione)
+                    PathLine {
+                        x: vinylPathView.width * 0.5
+                        y: cdjFrameWrapper.boxSize * 0.5 + 2
+                    }
+                    PathAttribute { name: "tiltX"; value: 0 }
+                    PathAttribute { name: "cardScale"; value: 1.0 }
+                    PathAttribute { name: "cardOpacity"; value: 1.0 }
+                    PathAttribute { name: "cardZ"; value: 20 }
+
+                    // Pila 3D inclinabile in basso (viste di taglio come linee prospettiche argento)
+                    PathLine {
+                        x: vinylPathView.width * 0.5
+                        y: cdjFrameWrapper.height - 6
+                    }
+                    PathAttribute { name: "tiltX"; value: -72 }
+                    PathAttribute { name: "cardScale"; value: 1.16 }
+                    PathAttribute { name: "cardOpacity"; value: 0.85 }
+                    PathAttribute { name: "cardZ"; value: 5 }
+                }
+
+                delegate: Item {
+                    id: vinylCard
+                    width: cdjFrameWrapper.boxSize
+                    height: cdjFrameWrapper.boxSize
+                    readonly property real tiltAngle: PathView.tiltX !== undefined ? PathView.tiltX : 0
+                    readonly property bool isFront: Math.abs(tiltAngle) < 18
+                    scale: PathView.cardScale !== undefined ? PathView.cardScale : 1.0
+                    opacity: PathView.cardOpacity !== undefined ? PathView.cardOpacity : 1.0
+                    z: PathView.cardZ !== undefined ? PathView.cardZ : 1
+
+                    transform: Rotation {
+                        origin.x: vinylCard.width * 0.5
+                        origin.y: vinylCard.height * 0.5
+                        axis { x: 1; y: 0; z: 0 }
+                        angle: vinylCard.tiltAngle
                     }
 
-                    path: Path {
-                        startX: vinylPathView.width * 0.5
-                        startY: -vinylPathView.height * 1.15
-                        PathAttribute { name: "itemOpacity"; value: 1.0 }
-
-                        PathLine {
-                            x: vinylPathView.width * 0.5
-                            y: vinylPathView.height * 0.5
+                    readonly property string songTitle: (typeof song !== "undefined" && song) ? String(song) : ""
+                    readonly property string songArtist: (typeof artist !== "undefined" && artist) ? String(artist) : ""
+                    readonly property string rawArt: (typeof albumArt !== "undefined" && albumArt) ? String(albumArt) : ""
+                    readonly property string resolvedArt: {
+                        var u = rawArt
+                        if ((!u || u === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && songTitle !== "") {
+                            u = String(root.scRowArt(root.scPlainTitle(songTitle), songArtist, root.scArtMissGen) || "")
                         }
-                        PathAttribute { name: "itemOpacity"; value: 1.0 }
-
-                        PathLine {
-                            x: vinylPathView.width * 0.5
-                            y: vinylPathView.height * 2.15
-                        }
-                        PathAttribute { name: "itemOpacity"; value: 1.0 }
+                        if (u.indexOf("100x100") >= 0) u = u.replace("100x100", "600x600")
+                        else if (u.indexOf("200x200") >= 0) u = u.replace("200x200", "600x600")
+                        else if (u.indexOf("300x300") >= 0) u = u.replace("300x300", "600x600")
+                        return u
                     }
 
-                    delegate: Item {
-                        id: vinylCard
-                        width: vinylPathView.width
-                        height: vinylPathView.height
-                        opacity: PathView.itemOpacity !== undefined ? PathView.itemOpacity : 1.0
-
-                        readonly property string songTitle: (typeof song !== "undefined" && song) ? String(song) : ""
-                        readonly property string songArtist: (typeof artist !== "undefined" && artist) ? String(artist) : ""
-                        readonly property string rawArt: (typeof albumArt !== "undefined" && albumArt) ? String(albumArt) : ""
-                        readonly property string resolvedArt: {
-                            var u = rawArt
-                            if ((!u || u === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && songTitle !== "") {
-                                u = String(root.scRowArt(root.scPlainTitle(songTitle), songArtist, root.scArtMissGen) || "")
-                            }
-                            if (u.indexOf("100x100") >= 0) u = u.replace("100x100", "600x600")
-                            else if (u.indexOf("200x200") >= 0) u = u.replace("200x200", "600x600")
-                            else if (u.indexOf("300x300") >= 0) u = u.replace("300x300", "600x600")
-                            return u
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 0
+                        border.color: vinylCard.isFront ? "#DCE3EE" : "#9AA6B8"
+                        border.width: 2
+                        clip: true
+                        gradient: Gradient {
+                            GradientStop { position: 0.0; color: "#363D4A" }
+                            GradientStop { position: 0.45; color: "#141820" }
+                            GradientStop { position: 1.0; color: "#050608" }
                         }
 
                         Image {
                             id: hiResCover
                             anchors.fill: parent
+                            anchors.margins: 2
                             source: vinylCard.resolvedArt
                             fillMode: Image.PreserveAspectCrop
                             smooth: true
                             asynchronous: true
                             cache: true
-                            visible: status === Image.Ready && String(source) !== ""
+                            visible: vinylCard.isFront && status === Image.Ready && String(source) !== ""
                         }
 
-                        // Simbolo nota musicale stile CDJ-2000 quando il brano non ha copertina
                         Text {
                             anchors.centerIn: parent
-                            visible: !hiResCover.visible
+                            visible: vinylCard.isFront && !hiResCover.visible
                             text: "♪"
                             color: "#DCE2EC"
                             font.pixelSize: Math.round(parent.height * 0.46)
                             font.bold: true
                         }
 
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: {
-                                if (vinylPathView.currentIndex !== index) {
-                                    vinylPathView.currentIndex = index
-                                } else {
-                                    trackList.rowDoubleClicked(index)
-                                }
-                            }
+                        // Bordo superiore luminoso argento quando inclinato in 3D nella pila
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            height: 3
+                            color: "#F0F4FA"
+                            visible: !vinylCard.isFront
                         }
                     }
-                }
-            }
 
-            // Pila dinamica stile Pioneer CDJ-2000 Tag List: cresce con Total Track e illumina in blu la posizione corrente
-            // Caricatore prospettico Pioneer CDJ-2000 Tag List sotto il riquadro copertina
-            Item {
-                id: cdjDynamicStack
-                anchors.top: cdjCoverFrame.bottom
-                anchors.topMargin: 3
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: cdjCoverFrame.width + 64
-                height: 36
-                clip: true
-
-                readonly property int lineCount: Math.max(2, Math.min(7, trackListView.rowCount + 1))
-
-                Repeater {
-                    model: 8
-                    Rectangle {
-                        visible: index < cdjDynamicStack.lineCount
-                        readonly property real normPos: (index + vinylCoverFlowPanel.feedPhase) / Math.max(1, cdjDynamicStack.lineCount - 1)
-                        readonly property real clampedPos: Math.max(0.0, Math.min(1.15, normPos))
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: Math.round(clampedPos * 28)
-                        // Prospettiva CDJ-2000: in alto largo quanto la copertina, verso il basso si allarga a trapezio
-                        width: Math.round((cdjCoverFrame.width - 6) + (clampedPos * 46))
-                        height: 2
-                        antialiasing: false
-                        opacity: clampedPos > 1.0 ? Math.max(0, 1.0 - (clampedPos - 1.0) * 6) : 1.0
-                        color: clampedPos < 0.2 ? "#F5F8FC" : (clampedPos < 0.5 ? "#CFD8E6" : (clampedPos < 0.8 ? "#99A6BA" : "#647287"))
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (vinylPathView.currentIndex !== index) vinylPathView.currentIndex = index
+                            else trackList.rowDoubleClicked(index)
+                        }
                     }
                 }
             }

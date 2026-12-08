@@ -1719,15 +1719,14 @@ FocusScope {
                 Repeater {
                     model: cdjDynamicStack.stackCount
                     Rectangle {
-                        readonly property bool isCurrentStep: index === cdjDynamicStack.activeStep
-                        readonly property bool isWavePulse: vinylCoverFlowPanel.isScrollingTracks && ((index + vinylCoverFlowPanel.scrollPhase) % Math.max(2, cdjDynamicStack.stackCount) === 0)
-                        readonly property real waveOffset: vinylCoverFlowPanel.isScrollingTracks ? (Math.sin((index * 1.1) + (vinylCoverFlowPanel.scrollPhase * 0.9)) * 2.5) : 0
+                        readonly property int waveOffset: vinylCoverFlowPanel.isScrollingTracks ? Math.round(Math.sin((index * 1.05) + (vinylCoverFlowPanel.scrollPhase * 0.85)) * 3) : 0
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: (index * 4) + waveOffset
-                        width: cdjCoverFrame.width + 8 + (index * 6) + (isWavePulse ? 6 : 0)
-                        height: (isCurrentStep || isWavePulse) ? 2.5 : 2
-                        color: (isCurrentStep || isWavePulse) ? "#2E90FF" : (index === 0 ? "#D0D6E0" : (index < 3 ? "#9AA6B8" : "#647285"))
-                        Behavior on y { NumberAnimation { duration: 75 } }
+                        width: Math.round(cdjCoverFrame.width + 10 + (index * 6))
+                        height: 2
+                        antialiasing: false
+                        color: index === 0 ? "#F2F5FA" : (index === 1 ? "#D4DCE8" : (index === 2 ? "#B2BDCC" : (index < 5 ? "#8793A6" : "#626E80")))
+                        Behavior on y { NumberAnimation { duration: 70 } }
                     }
                 }
             }

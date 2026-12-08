@@ -1542,6 +1542,22 @@ FocusScope {
         z: 15
         clip: true
 
+        property bool isScrollingTracks: false
+        property int scrollPhase: 0
+        Timer {
+            id: cdjSettleTimer
+            interval: 260
+            repeat: false
+            onTriggered: vinylCoverFlowPanel.isScrollingTracks = false
+        }
+        Timer {
+            id: cdjWaveTick
+            interval: 55
+            repeat: true
+            running: vinylCoverFlowPanel.isScrollingTracks
+            onTriggered: vinylCoverFlowPanel.scrollPhase = (vinylCoverFlowPanel.scrollPhase + 1) % 12
+        }
+
         // Fondo nero puro ad alta risoluzione che copre le linee delle righe vuote a destra
         Rectangle {
             anchors.fill: parent
@@ -1567,7 +1583,7 @@ FocusScope {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -6
             width: boxSize + 36
-            height: boxSize + 24
+            height: boxSize + 32
 
             // Riquadro principale CDJ-2000
             Rectangle {
@@ -1591,6 +1607,8 @@ FocusScope {
                     id: vinylPathView
                     anchors.fill: parent
                     anchors.margins: 2
+                    opacity: vinylCoverFlowPanel.isScrollingTracks ? 0.0 : 1.0
+                    Behavior on opacity { NumberAnimation { duration: 160 } }
                     model: trackListView.model
                     pathItemCount: 3
                     preferredHighlightBegin: 0.5
@@ -1603,9 +1621,14 @@ FocusScope {
 
                     currentIndex: Math.max(0, Math.min(count - 1, trackListView.currentRowIndex))
                     onCurrentIndexChanged: {
-                        if (vinylCoverFlowPanel.visible && currentIndex >= 0 && currentIndex !== trackListView.currentRowIndex) {
-                            trackListView.currentRowIndex = currentIndex
-                            trackListView.positionViewAtIndex(currentIndex)
+                        if (vinylCoverFlowPanel.visible && currentIndex >= 0) {
+                            vinylCoverFlowPanel.isScrollingTracks = true
+                            vinylCoverFlowPanel.scrollPhase = (vinylCoverFlowPanel.scrollPhase + 1) % 12
+                            cdjSettleTimer.restart()
+                            if (currentIndex !== trackListView.currentRowIndex) {
+                                trackListView.currentRowIndex = currentIndex
+                                trackListView.positionViewAtIndex(currentIndex)
+                            }
                         }
                     }
 
@@ -1682,30 +1705,31 @@ FocusScope {
                 }
             }
 
-            // Piedistallo a 3 gradini orizzontali stile Pioneer CDJ-2000 sotto il riquadro
-            Rectangle {
+            // Pila dinamica stile Pioneer CDJ-2000 Tag List: cresce con Total Track e illumina in blu la posizione corrente
+            Item {
+                id: cdjDynamicStack
+                readonly property int stackCount: Math.max(1, Math.min(7, trackListView.rowCount))
+                readonly property int activeStep: stackCount <= 1 ? 0 : Math.min(stackCount - 1, Math.max(0, Math.round((vinylPathView.currentIndex / Math.max(1, trackListView.rowCount - 1)) * (stackCount - 1))))
                 anchors.top: cdjCoverFrame.bottom
                 anchors.topMargin: 3
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: cdjCoverFrame.width + 12
-                height: 3
-                color: "#D0D6E0"
-            }
-            Rectangle {
-                anchors.top: cdjCoverFrame.bottom
-                anchors.topMargin: 8
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: cdjCoverFrame.width + 24
-                height: 3
-                color: "#B8C0CC"
-            }
-            Rectangle {
-                anchors.top: cdjCoverFrame.bottom
-                anchors.topMargin: 13
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: cdjCoverFrame.width + 36
-                height: 2
-                color: "#7E8794"
+                width: cdjCoverFrame.width + 44
+                height: 28
+
+                Repeater {
+                    model: cdjDynamicStack.stackCount
+                    Rectangle {
+                        readonly property bool isCurrentStep: index === cdjDynamicStack.activeStep
+                        readonly property bool isWavePulse: vinylCoverFlowPanel.isScrollingTracks && ((index + vinylCoverFlowPanel.scrollPhase) % Math.max(2, cdjDynamicStack.stackCount) === 0)
+                        readonly property real waveOffset: vinylCoverFlowPanel.isScrollingTracks ? (Math.sin((index * 1.1) + (vinylCoverFlowPanel.scrollPhase * 0.9)) * 2.5) : 0
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: (index * 4) + waveOffset
+                        width: cdjCoverFrame.width + 8 + (index * 6) + (isWavePulse ? 6 : 0)
+                        height: (isCurrentStep || isWavePulse) ? 2.5 : 2
+                        color: (isCurrentStep || isWavePulse) ? "#2E90FF" : (index === 0 ? "#D0D6E0" : (index < 3 ? "#9AA6B8" : "#647285"))
+                        Behavior on y { NumberAnimation { duration: 75 } }
+                    }
+                }
             }
         }
 

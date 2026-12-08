@@ -1604,40 +1604,18 @@ FocusScope {
         // Carosello 3D prospettico stile Pioneer CDJ-2000 Tag List (copertina + pila inclinabile su asse X)
         Item {
             id: cdjFrameWrapper
-            readonly property real boxSize: Math.min(parent.width - 48, Math.max(146, Math.round(parent.height * 0.50)))
+            readonly property real boxSize: Math.min(parent.width - 52, Math.max(144, Math.round(parent.height * 0.49)))
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -12
-            width: boxSize + 58
-            height: boxSize + 52
+            anchors.verticalCenterOffset: -14
+            width: boxSize + 68
+            height: boxSize + 58
 
-            property int artTick: 0
-            Timer {
-                interval: 250
-                running: vinylCoverFlowPanel.visible
-                repeat: true
-                onTriggered: cdjFrameWrapper.artTick++
-            }
-
-            function resolveRowArt(rowIdx, tick) {
+            property string currentCoverUrl: {
+                var ci = (typeof trackListView !== "undefined" && trackListView) ? trackListView.currentItem : null
                 var u = ""
-                var t = ""
-                var a = ""
-                if (typeof trackListView !== "undefined" && trackListView && trackListView.contentItem) {
-                    var kids = trackListView.contentItem.children
-                    for (var i = 0; i < kids.length; i++) {
-                        var it = kids[i]
-                        if (!it) continue
-                        var idx = (typeof it.rowIndex !== "undefined") ? it.rowIndex : ((typeof it.index !== "undefined") ? it.index : -999)
-                        if (idx === rowIdx) {
-                            if (typeof it.albumArt !== "undefined" && it.albumArt) u = String(it.albumArt)
-                            if (typeof it.song !== "undefined" && it.song) t = String(it.song)
-                            if (typeof it.artist !== "undefined" && it.artist) a = String(it.artist)
-                            break
-                        }
-                    }
-                }
-                if ((!u || u === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && t !== "") {
-                    u = String(root.scRowArt(root.scPlainTitle(t), a, root.scArtMissGen) || "")
+                if (ci) {
+                    if (typeof ci.albumArt !== "undefined" && ci.albumArt) u = String(ci.albumArt)
+                    else if (ci.itemData && ci.itemData.albumArt) u = String(ci.itemData.albumArt)
                 }
                 if (u.indexOf("100x100") >= 0) u = u.replace("100x100", "600x600")
                 else if (u.indexOf("200x200") >= 0) u = u.replace("200x200", "600x600")
@@ -1645,106 +1623,135 @@ FocusScope {
                 return u
             }
 
-            property real animIndex: Math.max(0, trackListView.currentRowIndex)
-            Behavior on animIndex {
-                NumberAnimation { duration: 195; easing.type: Easing.OutCubic }
+            property string prevCoverUrl: ""
+            property string _lastCoverUrl: ""
+            onCurrentCoverUrlChanged: {
+                if (_lastCoverUrl !== "" && _lastCoverUrl !== currentCoverUrl) prevCoverUrl = _lastCoverUrl
+                _lastCoverUrl = currentCoverUrl
             }
 
-            // 7 custodie 3D collegate: -1 uscente in alto, 0 frontale, +1..+5 pila inclinabile in basso
+            property int activeRow: (typeof trackListView !== "undefined" && trackListView) ? Math.max(0, trackListView.currentRowIndex) : 0
+            property real animProgress: 0.0
+            property int scrollDir: 1
+            property int _prevRow: 0
+
+            onActiveRowChanged: {
+                if (activeRow === _prevRow) return
+                scrollDir = (activeRow > _prevRow) ? 1 : -1
+                _prevRow = activeRow
+                flipAnim.stop()
+                animProgress = 0.0
+                flipAnim.start()
+            }
+
+            NumberAnimation {
+                id: flipAnim
+                target: cdjFrameWrapper
+                property: "animProgress"
+                from: 0.0
+                to: 1.0
+                duration: 240
+                easing.type: Easing.OutCubic
+            }
+
+            // 6 custodie 3D in prospettiva stile Pioneer CDJ-2000 Tag List
             Repeater {
-                model: 7
+                model: 6
                 delegate: Item {
-                    id: cardItem
-                    readonly property int baseRow: Math.floor(cdjFrameWrapper.animIndex)
-                    readonly property real frac: cdjFrameWrapper.animIndex - baseRow
-                    readonly property int slotOffset: index - 1
-                    readonly property int trackIdx: baseRow + slotOffset
-                    readonly property real delta: slotOffset - frac
+                    id: sleeveItem
+                    // index 0 = custodia frontale (0°), index 1..5 = pila 3D inclinabile sottostante
+                    readonly property real p: cdjFrameWrapper.animProgress
+                    readonly property real dir: cdjFrameWrapper.scrollDir
+                    // Spostamento continuo della pila: quando scorri avanti (dir=1), ogni custodia avanza di 1 posto verso l'alto
+                    readonly property real slotPos: index - (dir > 0 ? p : (1.0 - p))
 
                     width: cdjFrameWrapper.boxSize
                     height: cdjFrameWrapper.boxSize
                     x: (cdjFrameWrapper.width - width) * 0.5
                     y: {
-                        if (delta < 0) return delta * (height * 0.58)
-                        if (delta <= 1.0) return delta * 11.0
-                        return 11.0 + (delta - 1.0) * 9.0
+                        if (slotPos < 0) return slotPos * (height * 0.52)
+                        if (slotPos <= 1.0) return slotPos * 12.0
+                        return 12.0 + (slotPos - 1.0) * 9.5
                     }
 
-                    readonly property real tiltAngle: {
-                        if (delta < 0) return Math.max(-75, delta * 68)
-                        if (delta <= 1.0) return delta * 68
-                        return Math.min(78, 68 + (delta - 1.0) * 2.0)
+                    readonly property real tiltDeg: {
+                        if (slotPos < 0) return Math.max(-78, slotPos * 72)
+                        if (slotPos <= 1.0) return slotPos * 68
+                        return Math.min(78, 68 + (slotPos - 1.0) * 2.0)
                     }
 
+                    // Prospettiva 3D reale: più la custodia è in basso nella pila, più si allarga verso l'osservatore
                     scale: {
-                        if (delta < 0) return Math.max(0.82, 1.0 + delta * 0.16)
-                        if (delta <= 1.0) return 1.0 + delta * 0.045
-                        return 1.045 + (delta - 1.0) * 0.042
+                        if (slotPos < 0) return Math.max(0.82, 1.0 + slotPos * 0.16)
+                        if (slotPos <= 1.0) return 1.0 + slotPos * 0.065
+                        return 1.065 + (slotPos - 1.0) * 0.055
                     }
 
                     opacity: {
-                        if (trackIdx < 0) return 0.0
-                        if (typeof trackListView !== "undefined" && trackListView && trackIdx >= trackListView.count) return 0.0
-                        if (delta < -0.92) return 0.0
-                        if (delta < 0) return Math.max(0.0, 1.0 + delta * 1.08)
-                        if (delta > 4.6) return Math.max(0.0, 1.0 - (delta - 4.6) * 2.0)
+                        if (slotPos < -0.95) return 0.0
+                        if (slotPos < 0) return Math.max(0.0, 1.0 + slotPos * 1.05)
+                        if (slotPos > 4.6) return Math.max(0.0, 1.0 - (slotPos - 4.6) * 2.2)
                         return 1.0
                     }
 
-                    z: Math.round(100 - Math.abs(delta) * 14)
+                    z: Math.round(100 - Math.abs(slotPos) * 14)
                     visible: opacity > 0.01
 
                     transform: Rotation {
-                        origin.x: cardItem.width * 0.5
-                        origin.y: cardItem.height
+                        origin.x: sleeveItem.width * 0.5
+                        origin.y: sleeveItem.height
                         axis { x: 1; y: 0; z: 0 }
-                        angle: cardItem.tiltAngle
+                        angle: sleeveItem.tiltDeg
                     }
 
-                    readonly property bool showArt: delta > -0.95 && delta < 0.95
-                    readonly property string resolvedArt: showArt ? cdjFrameWrapper.resolveRowArt(trackIdx, cdjFrameWrapper.artTick) : ""
+                    readonly property bool isFrontCard: slotPos > -0.95 && slotPos < 0.85
+                    readonly property string sleeveArt: {
+                        if (slotPos < -0.05 && cdjFrameWrapper.dir > 0 && cdjFrameWrapper.prevCoverUrl !== "")
+                            return cdjFrameWrapper.prevCoverUrl
+                        return cdjFrameWrapper.currentCoverUrl
+                    }
 
                     Rectangle {
                         anchors.fill: parent
                         radius: 0
-                        border.color: delta < 0.45 ? "#E8EEF8" : "#A8B4C6"
+                        border.color: sleeveItem.tiltDeg < 25 ? "#EEF3FA" : "#AEB9CA"
                         border.width: 2
                         clip: true
                         gradient: Gradient {
-                            GradientStop { position: 0.0; color: "#363E4D" }
-                            GradientStop { position: 0.48; color: "#141820" }
+                            GradientStop { position: 0.0; color: "#3A4352" }
+                            GradientStop { position: 0.45; color: "#151A22" }
                             GradientStop { position: 1.0; color: "#050608" }
                         }
 
                         Image {
-                            id: cardCoverImg
+                            id: sleeveCoverImg
                             anchors.fill: parent
                             anchors.margins: 2
-                            source: cardItem.resolvedArt
+                            source: sleeveItem.isFrontCard ? sleeveItem.sleeveArt : ""
                             fillMode: Image.PreserveAspectCrop
                             smooth: true
                             asynchronous: true
                             cache: true
-                            visible: cardItem.showArt && status === Image.Ready && String(source) !== ""
+                            visible: sleeveItem.isFrontCard && status === Image.Ready && String(source) !== ""
                         }
 
                         Text {
                             anchors.centerIn: parent
-                            visible: cardItem.showArt && !cardCoverImg.visible
+                            visible: sleeveItem.isFrontCard && !sleeveCoverImg.visible
                             text: "♪"
                             color: "#DCE2EC"
                             font.pixelSize: Math.round(parent.height * 0.46)
                             font.bold: true
                         }
 
-                        // Bordo superiore argento-ghiaccio visibile sulle custodie inclinate nella pila
+                        // Bordo superiore luminoso argento-ghiaccio delle custodie inclinate nella pila 3D
                         Rectangle {
                             anchors.top: parent.top
                             anchors.left: parent.left
                             anchors.right: parent.right
                             height: 3
-                            color: "#F4F7FC"
-                            opacity: Math.min(1.0, Math.max(0.0, (cardItem.tiltAngle - 14) / 30.0))
+                            color: "#F5F8FD"
+                            opacity: Math.min(1.0, Math.max(0.0, (sleeveItem.tiltDeg - 12) / 28.0))
                             visible: opacity > 0.02
                         }
                     }

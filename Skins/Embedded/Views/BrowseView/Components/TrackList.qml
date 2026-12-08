@@ -1606,62 +1606,92 @@ FocusScope {
             id: cdjFrameWrapper
             readonly property real boxSize: Math.min(parent.width - 48, Math.max(146, Math.round(parent.height * 0.50)))
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -10
-            width: boxSize + 56
-            height: boxSize + 44
+            anchors.verticalCenterOffset: -12
+            width: boxSize + 58
+            height: boxSize + 52
 
-            property string activeArt: (typeof vinylCoverFlowPanel.cdjCoverUrl !== "undefined") ? vinylCoverFlowPanel.cdjCoverUrl : ""
-            property string previousArt: ""
-            property string _lastArt: ""
-            onActiveArtChanged: {
-                if (_lastArt !== "" && _lastArt !== activeArt) previousArt = _lastArt
-                _lastArt = activeArt
+            property int artTick: 0
+            Timer {
+                interval: 250
+                running: vinylCoverFlowPanel.visible
+                repeat: true
+                onTriggered: cdjFrameWrapper.artTick++
+            }
+
+            function resolveRowArt(rowIdx, tick) {
+                var u = ""
+                var t = ""
+                var a = ""
+                if (typeof trackListView !== "undefined" && trackListView && trackListView.contentItem) {
+                    var kids = trackListView.contentItem.children
+                    for (var i = 0; i < kids.length; i++) {
+                        var it = kids[i]
+                        if (!it) continue
+                        var idx = (typeof it.rowIndex !== "undefined") ? it.rowIndex : ((typeof it.index !== "undefined") ? it.index : -999)
+                        if (idx === rowIdx) {
+                            if (typeof it.albumArt !== "undefined" && it.albumArt) u = String(it.albumArt)
+                            if (typeof it.song !== "undefined" && it.song) t = String(it.song)
+                            if (typeof it.artist !== "undefined" && it.artist) a = String(it.artist)
+                            break
+                        }
+                    }
+                }
+                if ((!u || u === "image://streaming/") && typeof root !== "undefined" && root.scRowArt && root.scScope !== "tidal" && t !== "") {
+                    u = String(root.scRowArt(root.scPlainTitle(t), a, root.scArtMissGen) || "")
+                }
+                if (u.indexOf("100x100") >= 0) u = u.replace("100x100", "600x600")
+                else if (u.indexOf("200x200") >= 0) u = u.replace("200x200", "600x600")
+                else if (u.indexOf("300x300") >= 0) u = u.replace("300x300", "600x600")
+                return u
             }
 
             property real animIndex: Math.max(0, trackListView.currentRowIndex)
             Behavior on animIndex {
-                NumberAnimation { duration: 210; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: 195; easing.type: Easing.OutCubic }
             }
 
-            // 7 slot 3D (-1 uscente in alto, 0 frontale, +1..+5 pila inclinabile in basso)
+            // 7 custodie 3D collegate: -1 uscente in alto, 0 frontale, +1..+5 pila inclinabile in basso
             Repeater {
                 model: 7
                 delegate: Item {
                     id: cardItem
+                    readonly property int baseRow: Math.floor(cdjFrameWrapper.animIndex)
+                    readonly property real frac: cdjFrameWrapper.animIndex - baseRow
                     readonly property int slotOffset: index - 1
-                    readonly property real frac: cdjFrameWrapper.animIndex - Math.floor(cdjFrameWrapper.animIndex)
-                    // delta = 0.0 -> frontale; delta > 0 -> nella pila in basso; delta < 0 -> uscente in alto
+                    readonly property int trackIdx: baseRow + slotOffset
                     readonly property real delta: slotOffset - frac
 
                     width: cdjFrameWrapper.boxSize
                     height: cdjFrameWrapper.boxSize
                     x: (cdjFrameWrapper.width - width) * 0.5
                     y: {
-                        if (delta < 0) return delta * (height * 0.42)
-                        if (delta <= 1.0) return delta * (height * 0.14 + 10)
-                        return (height * 0.14 + 10) + (delta - 1.0) * 8.5
+                        if (delta < 0) return delta * (height * 0.58)
+                        if (delta <= 1.0) return delta * 11.0
+                        return 11.0 + (delta - 1.0) * 9.0
                     }
 
                     readonly property real tiltAngle: {
-                        if (delta < 0) return Math.max(-78, delta * 78)
-                        if (delta <= 1.0) return delta * 74
-                        return Math.min(82, 74 + (delta - 1.0) * 1.8)
+                        if (delta < 0) return Math.max(-75, delta * 68)
+                        if (delta <= 1.0) return delta * 68
+                        return Math.min(78, 68 + (delta - 1.0) * 2.0)
                     }
 
                     scale: {
-                        if (delta < 0) return Math.max(0.84, 1.0 + delta * 0.14)
-                        if (delta <= 1.0) return 1.0 + delta * 0.05
-                        return 1.05 + (delta - 1.0) * 0.045
+                        if (delta < 0) return Math.max(0.82, 1.0 + delta * 0.16)
+                        if (delta <= 1.0) return 1.0 + delta * 0.045
+                        return 1.045 + (delta - 1.0) * 0.042
                     }
 
                     opacity: {
-                        if (delta < -0.85) return 0.0
-                        if (delta < 0) return Math.max(0.0, 1.0 + delta * 1.15)
+                        if (trackIdx < 0) return 0.0
+                        if (typeof trackListView !== "undefined" && trackListView && trackIdx >= trackListView.count) return 0.0
+                        if (delta < -0.92) return 0.0
+                        if (delta < 0) return Math.max(0.0, 1.0 + delta * 1.08)
                         if (delta > 4.6) return Math.max(0.0, 1.0 - (delta - 4.6) * 2.0)
                         return 1.0
                     }
 
-                    z: Math.round(100 - Math.abs(delta) * 15)
+                    z: Math.round(100 - Math.abs(delta) * 14)
                     visible: opacity > 0.01
 
                     transform: Rotation {
@@ -1671,13 +1701,13 @@ FocusScope {
                         angle: cardItem.tiltAngle
                     }
 
-                    readonly property bool isFrontFace: delta > -0.65 && delta < 0.72
-                    readonly property string cardArt: (delta < -0.15 && cdjFrameWrapper.previousArt !== "") ? cdjFrameWrapper.previousArt : cdjFrameWrapper.activeArt
+                    readonly property bool showArt: delta > -0.95 && delta < 0.95
+                    readonly property string resolvedArt: showArt ? cdjFrameWrapper.resolveRowArt(trackIdx, cdjFrameWrapper.artTick) : ""
 
                     Rectangle {
                         anchors.fill: parent
                         radius: 0
-                        border.color: cardItem.isFrontFace ? "#E8EEF8" : "#A6B2C4"
+                        border.color: delta < 0.45 ? "#E8EEF8" : "#A8B4C6"
                         border.width: 2
                         clip: true
                         gradient: Gradient {
@@ -1690,17 +1720,17 @@ FocusScope {
                             id: cardCoverImg
                             anchors.fill: parent
                             anchors.margins: 2
-                            source: cardItem.isFrontFace ? cardItem.cardArt : ""
+                            source: cardItem.resolvedArt
                             fillMode: Image.PreserveAspectCrop
                             smooth: true
                             asynchronous: true
                             cache: true
-                            visible: cardItem.isFrontFace && status === Image.Ready && String(source) !== ""
+                            visible: cardItem.showArt && status === Image.Ready && String(source) !== ""
                         }
 
                         Text {
                             anchors.centerIn: parent
-                            visible: cardItem.isFrontFace && !cardCoverImg.visible
+                            visible: cardItem.showArt && !cardCoverImg.visible
                             text: "♪"
                             color: "#DCE2EC"
                             font.pixelSize: Math.round(parent.height * 0.46)
@@ -1713,8 +1743,8 @@ FocusScope {
                             anchors.left: parent.left
                             anchors.right: parent.right
                             height: 3
-                            color: "#F2F6FC"
-                            opacity: Math.min(1.0, Math.max(0.0, (cardItem.tiltAngle - 18) / 35.0))
+                            color: "#F4F7FC"
+                            opacity: Math.min(1.0, Math.max(0.0, (cardItem.tiltAngle - 14) / 30.0))
                             visible: opacity > 0.02
                         }
                     }

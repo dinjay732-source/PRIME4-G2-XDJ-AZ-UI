@@ -1738,23 +1738,16 @@ FocusScope {
                 }
             }
 
-            // ARTWORK CHE FUORIESCE FISICAMENTE DA DENTRO LA PILA DINAMICA VERSO L'ALTO IN 3D
+            // ARTWORK CHE SI SFILA DA FERMO VERSO L'ESTERNO (Z-POP IN AVANTI) QUANDO TI FERMI SUL BRANO
             Item {
                 id: risingCard
                 width: cdjFrameWrapper.boxSize; height: cdjFrameWrapper.boxSize
                 x: (cdjFrameWrapper.width - width) * 0.5
-                // Parte completamente nascosta DENTRO la pila (y = boxSize + 6) e si sfila fino in alto (y = 2)
-                y: 2 + (1.0 - cdjFrameWrapper.riseProgress) * (cdjFrameWrapper.boxSize + 4)
-                scale: 0.94 + 0.06 * cdjFrameWrapper.riseProgress
-                opacity: cdjFrameWrapper.riseProgress > 0.03 ? Math.min(1.0, cdjFrameWrapper.riseProgress * 2.2) : 0.0
+                y: 2
+                scale: 0.68 + 0.32 * cdjFrameWrapper.riseProgress
+                opacity: cdjFrameWrapper.riseProgress > 0.04 ? Math.min(1.0, cdjFrameWrapper.riseProgress * 1.4) : 0.0
                 visible: opacity > 0.01
-                z: 18
-                transform: Rotation {
-                    origin.x: risingCard.width * 0.5
-                    origin.y: risingCard.height
-                    axis { x: 1; y: 0; z: 0 }
-                    angle: (1.0 - cdjFrameWrapper.riseProgress) * 74.0
-                }
+                z: 35
 
                 Rectangle { anchors.fill: parent; anchors.margins: -3; color: "#88000000"; z: -1 }
                 Rectangle {

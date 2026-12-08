@@ -1588,6 +1588,7 @@ FocusScope {
             // Riquadro principale CDJ-2000
             Rectangle {
                 id: cdjCoverFrame
+                visible: !vinylCoverFlowPanel.isScrollingTracks
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: cdjFrameWrapper.boxSize
@@ -1708,25 +1709,26 @@ FocusScope {
             // Pila dinamica stile Pioneer CDJ-2000 Tag List: cresce con Total Track e illumina in blu la posizione corrente
             Item {
                 id: cdjDynamicStack
-                readonly property int stackCount: Math.max(1, Math.min(7, trackListView.rowCount))
-                readonly property int activeStep: stackCount <= 1 ? 0 : Math.min(stackCount - 1, Math.max(0, Math.round((vinylPathView.currentIndex / Math.max(1, trackListView.rowCount - 1)) * (stackCount - 1))))
-                anchors.top: cdjCoverFrame.bottom
-                anchors.topMargin: 3
+                readonly property bool fullScrollMode: vinylCoverFlowPanel.isScrollingTracks
+                readonly property int stackCount: fullScrollMode ? 18 : Math.max(1, Math.min(7, trackListView.rowCount))
+                readonly property int stepSpacing: fullScrollMode ? 9 : 6
+                anchors.top: fullScrollMode ? parent.top : cdjCoverFrame.bottom
+                anchors.topMargin: fullScrollMode ? 4 : 3
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: cdjCoverFrame.width + 44
-                height: 28
-
+                width: cdjCoverFrame.width + 52
+                height: fullScrollMode ? (parent.height - 6) : 36
+                clip: true
                 Repeater {
-                    model: cdjDynamicStack.stackCount
+                    model: 20
                     Rectangle {
-                        readonly property int waveOffset: vinylCoverFlowPanel.isScrollingTracks ? Math.round(Math.sin((index * 1.05) + (vinylCoverFlowPanel.scrollPhase * 0.85)) * 3) : 0
+                        readonly property real rawY: (index * cdjDynamicStack.stepSpacing) + Math.round(vinylCoverFlowPanel.scrollShiftPx * (cdjDynamicStack.fullScrollMode ? 1.5 : 1.0)) - (cdjDynamicStack.fullScrollMode ? cdjDynamicStack.stepSpacing : 0)
+                        visible: index <= cdjDynamicStack.stackCount && rawY >= 0 && rawY <= cdjDynamicStack.height
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: (index * 4) + waveOffset
-                        width: Math.round(cdjCoverFrame.width + 10 + (index * 6))
+                        y: Math.round(rawY)
+                        width: Math.round(cdjDynamicStack.fullScrollMode ? (cdjCoverFrame.width * 0.62 + (rawY * 0.42)) : (cdjCoverFrame.width + 8 + (rawY * 1.15)))
                         height: 2
                         antialiasing: false
-                        color: index === 0 ? "#F2F5FA" : (index === 1 ? "#D4DCE8" : (index === 2 ? "#B2BDCC" : (index < 5 ? "#8793A6" : "#626E80")))
-                        Behavior on y { NumberAnimation { duration: 70 } }
+                        color: rawY < 16 ? "#F5F8FC" : (rawY < 45 ? "#D4DCE8" : (rawY < 95 ? "#A8B4C6" : "#6C798C"))
                     }
                 }
             }

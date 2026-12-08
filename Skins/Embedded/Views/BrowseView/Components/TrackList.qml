@@ -1697,31 +1697,29 @@ FocusScope {
                 return u.replace("100x100", "600x600").replace("200x200", "600x600").replace("300x300", "600x600")
             }
 
+            // PILA DINAMICA 3D IN BASSO (si apre leggermente quando la copertina fuoriesce)
             Item {
                 id: bottomStack3D
-                width: cdjFrameWrapper.width; height: 56; y: cdjFrameWrapper.boxSize + 2; z: 10
+                width: cdjFrameWrapper.width; height: 58; y: cdjFrameWrapper.boxSize + 2; z: 25
                 Repeater {
                     model: 5
                     delegate: Item {
                         id: slot
                         readonly property real pos: index + cdjFrameWrapper.stackPhase
                         readonly property real cp: Math.max(0.0, pos)
+                        // La prima linea (index === 0) si sposta leggermente in avanti quando la copertina esce
+                        readonly property real slotGap: (index === 0) ? (cdjFrameWrapper.riseProgress * 3.5) : (cdjFrameWrapper.riseProgress * 1.5)
                         width: cdjFrameWrapper.boxSize + 10 + cp * 13.0; height: 24
-                        x: (bottomStack3D.width - width) * 0.5; y: cp * 9.5
+                        x: (bottomStack3D.width - width) * 0.5; y: cp * 9.5 + slotGap
+                        z: 20 - index
                         opacity: pos < 0 ? Math.max(0, 1 + pos * 2) : (pos > 3.5 ? Math.max(0, 1 - (pos - 3.5) * 2.0) : 1)
                         visible: opacity > 0.02
                         transform: Rotation { origin.x: slot.width * 0.5; origin.y: slot.height; axis { x: 1; y: 0; z: 0 } angle: 68 + cp * 2.2 }
 
-                        // Ombra 3D di separazione tra una custodia e la successiva
                         Rectangle {
                             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: -3; height: 6
-                            gradient: Gradient {
-                                GradientStop { position: 0.0; color: "#D9000000" }
-                                GradientStop { position: 1.0; color: "#00000000" }
-                            }
+                            gradient: Gradient { GradientStop { position: 0.0; color: "#E6000000" } GradientStop { position: 1.0; color: "#00000000" } }
                         }
-
-                        // Corpo 3D della custodia inclinata con sfumatura metallica Pioneer
                         Rectangle {
                             anchors.fill: parent; border.color: "#525E73"; border.width: 1
                             gradient: Gradient {
@@ -1731,46 +1729,34 @@ FocusScope {
                                 GradientStop { position: 0.68; color: "#1B212C" }
                                 GradientStop { position: 1.00; color: "#040508" }
                             }
-                            // Riflesso superiore 3D smussato (bordo luce argento-ghiaccio)
                             Rectangle {
                                 anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: 4
-                                gradient: Gradient {
-                                    GradientStop { position: 0.0; color: "#FFFFFF" }
-                                    GradientStop { position: 0.5; color: "#DCE8FA" }
-                                    GradientStop { position: 1.0; color: "#6E809E" }
-                                }
-                            }
-                            // Sfumatura laterale 3D (ombreggiatura sui bordi sinistro e destro)
-                            Rectangle {
-                                anchors.fill: parent
-                                gradient: Gradient {
-                                    GradientStop { position: 0.00; color: "#66000000" }
-                                    GradientStop { position: 0.25; color: "#00000000" }
-                                    GradientStop { position: 0.75; color: "#00000000" }
-                                    GradientStop { position: 1.00; color: "#66000000" }
-                                }
+                                gradient: Gradient { GradientStop { position: 0.0; color: "#FFFFFF" } GradientStop { position: 0.5; color: "#DCE8FA" } GradientStop { position: 1.0; color: "#6E809E" } }
                             }
                         }
                     }
                 }
             }
 
+            // ARTWORK CHE FUORIESCE FISICAMENTE DA DENTRO LA PILA DINAMICA VERSO L'ALTO IN 3D
             Item {
                 id: risingCard
                 width: cdjFrameWrapper.boxSize; height: cdjFrameWrapper.boxSize
                 x: (cdjFrameWrapper.width - width) * 0.5
-                y: 4 + (1.0 - cdjFrameWrapper.riseProgress) * (height * 0.44)
-                scale: 0.88 + 0.12 * cdjFrameWrapper.riseProgress
-                opacity: Math.min(1.0, cdjFrameWrapper.riseProgress * 1.35)
-                visible: opacity > 0.02; z: 30
-                transform: Rotation { origin.x: risingCard.width * 0.5; origin.y: risingCard.height; axis { x: 1; y: 0; z: 0 } angle: (1.0 - cdjFrameWrapper.riseProgress) * 68.0 }
-
-                // Ombra portata 3D dietro la copertina
-                Rectangle {
-                    anchors.fill: parent; anchors.margins: -3; color: "#88000000"; z: -1
+                // Parte completamente nascosta DENTRO la pila (y = boxSize + 6) e si sfila fino in alto (y = 2)
+                y: 2 + (1.0 - cdjFrameWrapper.riseProgress) * (cdjFrameWrapper.boxSize + 4)
+                scale: 0.94 + 0.06 * cdjFrameWrapper.riseProgress
+                opacity: cdjFrameWrapper.riseProgress > 0.03 ? Math.min(1.0, cdjFrameWrapper.riseProgress * 2.2) : 0.0
+                visible: opacity > 0.01
+                z: 18
+                transform: Rotation {
+                    origin.x: risingCard.width * 0.5
+                    origin.y: risingCard.height
+                    axis { x: 1; y: 0; z: 0 }
+                    angle: (1.0 - cdjFrameWrapper.riseProgress) * 74.0
                 }
 
-                // Cornice esterna 3D smussata stile Pioneer CDJ-2000
+                Rectangle { anchors.fill: parent; anchors.margins: -3; color: "#88000000"; z: -1 }
                 Rectangle {
                     anchors.fill: parent; border.color: "#8FA2C0"; border.width: 1; clip: true
                     gradient: Gradient {
@@ -1782,32 +1768,14 @@ FocusScope {
                         GradientStop { position: 0.97; color: "#8C9CB8" }
                         GradientStop { position: 1.00; color: "#080A0F" }
                     }
-
-                    // Filo luce superiore interno
-                    Rectangle {
-                        anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 2
-                        color: "#F4F8FF"
-                    }
-
-                    // Incasso interno scuro 3D attorno all'artwork
+                    Rectangle { anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 1; height: 2; color: "#F4F8FF" }
                     Rectangle {
                         anchors.fill: parent; anchors.margins: 4; color: "#090B10"; border.color: "#161C26"; border.width: 1
-                        Image {
-                            id: cov; anchors.fill: parent; anchors.margins: 1
-                            source: cdjFrameWrapper.currentCoverUrl; fillMode: Image.PreserveAspectCrop; asynchronous: true
-                            visible: status === Image.Ready && String(source) !== ""
-                        }
-                        Text {
-                            anchors.centerIn: parent; visible: !cov.visible; text: "♪"
-                            color: "#DCE2EC"; font.pixelSize: Math.round(parent.height * 0.46); font.bold: true
-                        }
-                        // Riflesso vetro sottile sull'angolo superiore dell'artwork
+                        Image { id: cov; anchors.fill: parent; anchors.margins: 1; source: cdjFrameWrapper.currentCoverUrl; fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: status === Image.Ready && String(source) !== "" }
+                        Text { anchors.centerIn: parent; visible: !cov.visible; text: "♪"; color: "#DCE2EC"; font.pixelSize: Math.round(parent.height * 0.46); font.bold: true }
                         Rectangle {
                             anchors.top: parent.top; anchors.left: parent.left; anchors.right: parent.right; height: parent.height * 0.22
-                            gradient: Gradient {
-                                GradientStop { position: 0.0; color: "#1CFFFFFF" }
-                                GradientStop { position: 1.0; color: "#00FFFFFF" }
-                            }
+                            gradient: Gradient { GradientStop { position: 0.0; color: "#1CFFFFFF" } GradientStop { position: 1.0; color: "#00FFFFFF" } }
                         }
                     }
                 }

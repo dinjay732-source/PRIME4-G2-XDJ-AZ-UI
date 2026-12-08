@@ -1534,7 +1534,16 @@ FocusScope {
 
     Item {
         id: vinylCoverFlowPanel
-        visible: trackList.isPrepareBrowserView && trackListView.rowCount > 0
+        visible: (trackList.isPrepareBrowserView && trackListView.rowCount > 0) && (function() {
+            var p = trackList.parent
+            while (p) {
+                var oname = String(p.objectName || "")
+                var pstr = String(p)
+                if (pstr.indexOf("Performance") >= 0 || oname.indexOf("Performance") >= 0 || pstr.indexOf("MainView") >= 0 || oname.indexOf("MainView") >= 0) return false
+                p = p.parent
+            }
+            return trackList.height > 340
+        })()
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: parent.right

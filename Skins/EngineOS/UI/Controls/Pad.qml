@@ -46,8 +46,8 @@ Control {
     })
 
     background: Rectangle {
-        color: Style.surface02Color
-        radius: 4
+        color: "#0A0E16"
+        radius: 2
     }
     contentItem: ListView {
         id: layout
@@ -62,18 +62,18 @@ Control {
             width: layout.itemWidth
             height: parent ? parent.height : 0
             color: "transparent"
-            border.width: 2
-            border.color: model.colorizeBorder ? Style.alpha(model.color, 0.6) : Style.surface02Color
-            radius: 4
+            border.width: 1
+            border.color: model.empty ? "#252E3E" : (model.backgroundActive ? "#FFFFFF" : model.color)
+            radius: 2
 
             Rectangle {
                 id: activeBackgroundLayer
                 objectName: "Deck_Pad_Color_Identifier"
                 anchors.fill: parent
-                color: model.empty ? Style.surface02Color : model.color
-                visible: model.backgroundActive || shouldFlash || flashAnimation.running
-                opacity: model.empty ? 1 : 0.3
-                radius: 4
+                color: model.empty ? "#0D131E" : model.color
+                visible: model.backgroundActive || shouldFlash || flashAnimation.running || !model.empty
+                opacity: model.empty ? 1 : (model.backgroundActive ? 0.42 : 0.16)
+                radius: 2
 
                 readonly property bool scPadVisible: pad.visible
                 onScPadVisibleChanged: if (!scPadVisible && flashAnimation.running) { flashAnimation.stop(); opacity = Qt.binding(function() { return model.empty ? 1 : 0.3 }) }
@@ -125,6 +125,36 @@ Control {
                 antialiasing: true
                 visible: index > 0
                 color: Style.surface03Color
+            }
+
+            // Barra colorata superiore netta + etichetta letterale (A, B, C, D...) in alto a sinistra stile XDJ-AZ
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: 3
+                radius: 1
+                color: model.empty ? "transparent" : model.color
+                visible: !model.empty
+            }
+
+            Rectangle {
+                id: azLetterBadge
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.margins: 2
+                width: 14
+                height: 13
+                radius: 1
+                color: model.empty ? "#161E2C" : model.color
+                visible: pad.scRealSlot >= 1 && pad.scRealSlot <= 8 && index === 0
+                Text {
+                    anchors.centerIn: parent
+                    text: pad.scRealSlot >= 1 && pad.scRealSlot <= 8 ? String.fromCharCode(64 + pad.scRealSlot) : ""
+                    color: model.empty ? "#6E7E98" : "#080B10"
+                    font.pixelSize: 10
+                    font.bold: true
+                }
             }
 
             Text {

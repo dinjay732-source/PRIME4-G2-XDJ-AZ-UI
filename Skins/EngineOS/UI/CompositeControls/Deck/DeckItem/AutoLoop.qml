@@ -32,7 +32,7 @@ RowLayout {
         implicitWidth: 48
         implicitHeight: 25
 
-        color: autoLoop.loopEnabled ? Style.active01Color : Style.icon01Color
+        color: autoLoop.loopEnabled ? "#FF7A00" : "#2E9BFF"
         Behavior on color {
             ColorAnimation {
                 duration: Style.colorAnimationDuration
@@ -65,6 +65,19 @@ RowLayout {
             }
         }
 
-        text: parent.showText && autoLoop.view ? (parent.scHead && parent.scHead.loopLabel ? parent.scHead.loopLabel : autoLoop.view.autoLoopLabel) : "--"
+        color: autoLoop.loopEnabled ? "#FF7A00" : "#D6E2F5"
+        font.bold: true
+        text: {
+            if (!parent.showText || !autoLoop.view) return "--"
+            var raw = String(parent.scHead && parent.scHead.loopLabel ? parent.scHead.loopLabel : autoLoop.view.autoLoopLabel)
+            var n = parseFloat(raw)
+            if (!isNaN(n)) {
+                if (n === 1) return "1 BEAT"
+                if (n === 2) return "2 BEATS"
+                if (n >= 4 && n % 4 === 0) return (n / 4) + (n === 4 ? " BAR" : " BARS")
+                return raw + " B"
+            }
+            return raw
+        }
     }
 }

@@ -58,14 +58,12 @@ RowLayout {
         textFormat: Text.StyledText
 
         font: Style.fontH0
-        color: autoLoop.loopEnabled ? Style.active01Color : Style.font01Color
+        color: autoLoop.loopEnabled ? "#FF7A00" : "#D6E2F5"
         Behavior on color {
             ColorAnimation {
                 duration: Style.colorAnimationDuration
             }
         }
-
-        color: autoLoop.loopEnabled ? "#FF7A00" : "#D6E2F5"
         font.bold: true
         text: {
             if (!parent.showText || !autoLoop.view) return "--"

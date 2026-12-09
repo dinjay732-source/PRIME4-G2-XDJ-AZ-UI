@@ -60,7 +60,10 @@ Control {
             id: xdjWaveformTopBar
             Layout.fillWidth: true
             Layout.preferredHeight: 34
-            visible: planckQuickView.isMainScreen
+            Layout.minimumHeight: 34
+            Layout.maximumHeight: 34
+            visible: !responsiveWaveform.isArtDeck
+            z: 50
             color: "#090E18"
             border.color: "#1B2536"
             border.width: 1

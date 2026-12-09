@@ -60,7 +60,7 @@ Control {
             id: xdjWaveformTopBar
             Layout.fillWidth: true
             Layout.preferredHeight: 34
-            visible: planckQuickView.isMainScreen
+            visible: (typeof planckQuickView !== "undefined" && planckQuickView) ? planckQuickView.isMainScreen : true
             color: "#090E18"
             border.color: "#1B2536"
             border.width: 1
@@ -68,10 +68,10 @@ Control {
             readonly property int activeView: (typeof root !== "undefined" && typeof root.scViewActive !== "undefined") ? root.scViewActive : 1
             readonly property QObjProperty pAutoPlay: Planck.getProperty("/Client/Preferences/Profile/Application/AutoPlay")
             readonly property bool isContinue: pAutoPlay && pAutoPlay.translator ? Boolean(pAutoPlay.translator.state) : false
-            readonly property PreferencesViewInterface prefsView: PlanckGUI.views.preferencesView
+            readonly property var prefsView: (typeof PlanckGUI !== "undefined" && PlanckGUI && PlanckGUI.views) ? PlanckGUI.views.preferencesView : null
             readonly property bool isSmartCue: prefsView ? Boolean(prefsView.smartHeadphoneCue) : false
             readonly property QObjProperty pQuantGrid: Planck.getProperty("/Client/Preferences/Profile/Application/QuantizeToGrid")
-            readonly property bool isAutoHotCue: pQuantGrid && pQuantGrid.translator ? (pQuantGrid.translator.index > 0 || Boolean(pQuantGrid.translator.state)) : false
+            readonly property bool isAutoHotCue: pQuantGrid && pQuantGrid.translator ? (Number(pQuantGrid.translator.index) > 0 || Boolean(pQuantGrid.translator.state)) : false
             readonly property QObjProperty pQuantMaster: Planck.getProperty("/Engine/Master/QuantizeEnabled")
             readonly property bool isAutoCue: pQuantMaster && pQuantMaster.translator ? Boolean(pQuantMaster.translator.state) : false
 
@@ -168,7 +168,7 @@ Control {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: if (xdjWaveformTopBar.prefsView) xdjWaveformTopBar.prefsView.smartHeadphoneCueClicked()
+                        onClicked: if (xdjWaveformTopBar.prefsView && xdjWaveformTopBar.prefsView.smartHeadphoneCueClicked) xdjWaveformTopBar.prefsView.smartHeadphoneCueClicked()
                     }
                 }
 

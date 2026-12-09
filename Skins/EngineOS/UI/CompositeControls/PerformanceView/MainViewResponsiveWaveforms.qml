@@ -79,12 +79,13 @@ Control {
 
             function selectView(slot) {
                 activeViewSlot = slot
+                var pSel = Planck.getProperty("/GUI/Scripted/EngineXSelectView")
+                if (pSel && pSel.translator) {
+                    pSel.translator.unnormalized = slot
+                }
                 var obj = xdjWaveformTopBar.parent
                 while (obj) {
-                    if (obj.scViewSelect) {
-                        obj.scViewSelect(slot)
-                        return
-                    }
+                    if (obj.scViewSelect) { obj.scViewSelect(slot); break }
                     obj = obj.parent
                 }
             }

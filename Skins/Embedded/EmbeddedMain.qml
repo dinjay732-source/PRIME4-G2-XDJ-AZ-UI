@@ -724,6 +724,18 @@ AIRMainWindow {
 		prop: root.scViewCycleProperty || null
 		onChanged: root.scViewSelect(root.scViewActive % 5 + 1)
 	}
+	readonly property var scViewDirectRef: Planck.createProperty("EngineXSelectView", 0, 3)
+	readonly property var scViewDirectProp: scViewDirectRef && Planck.getProperty("/GUI/Scripted/EngineXSelectView")
+	Connections {
+		target: root.scViewDirectProp && root.scViewDirectProp.translator ? root.scViewDirectProp.translator : null
+		function onUnnormalizedChanged() {
+			var v = Number(root.scViewDirectProp.translator.unnormalized)
+			if (v >= 1 && v <= 5) {
+				root.scViewSelect(v)
+				root.scViewDirectProp.translator.unnormalized = 0
+			}
+		}
+	}
 	function scViewControls() {
 		const c = PlanckGUI.views.performanceViewController
 		if (!c || !c.deckController || !c.waveformController) return null

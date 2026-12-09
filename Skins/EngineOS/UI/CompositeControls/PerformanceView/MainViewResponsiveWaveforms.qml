@@ -65,19 +65,17 @@ Control {
             border.color: "#1B2536"
             border.width: 1
 
-            readonly property var vCtrl: PlanckGUI.views.performanceViewController.viewStateController
-            property int localViewSlot: 1
-            readonly property QObjProperty pAutoPlay: Planck.getProperty("/Client/Preferences/Profile/Application/AutoPlay")
-            readonly property bool isContinue: pAutoPlay && pAutoPlay.translator ? Boolean(pAutoPlay.translator.state) : false
-            readonly property var prefsView: PlanckGUI.views.preferencesView
-            readonly property bool isSmartCue: prefsView ? Boolean(prefsView.smartHeadphoneCue) : false
-            readonly property QObjProperty pQuantGrid: Planck.getProperty("/Client/Preferences/Profile/Application/QuantizeToGrid")
-            readonly property bool isAutoHotCue: pQuantGrid && pQuantGrid.translator ? (Number(pQuantGrid.translator.index) > 0 || Boolean(pQuantGrid.translator.state)) : false
-            readonly property QObjProperty pQuantMaster: Planck.getProperty("/Engine/Master/QuantizeEnabled")
-            readonly property bool isAutoCue: pQuantMaster && pQuantMaster.translator ? Boolean(pQuantMaster.translator.state) : false
+            property int activeViewSlot: 1
+            property var pAutoPlay: Planck.getProperty("/Client/Preferences/Profile/Application/AutoPlay")
+            property bool isContinue: pAutoPlay && pAutoPlay.translator ? Boolean(pAutoPlay.translator.state) : false
+            property var pQuantGrid: Planck.getProperty("/Client/Preferences/Profile/Application/QuantizeToGrid")
+            property bool isAutoHotCue: pQuantGrid && pQuantGrid.translator ? (Number(pQuantGrid.translator.index) > 0) : false
+            property var pQuantMaster: Planck.getProperty("/Engine/Master/QuantizeEnabled")
+            property bool isAutoCue: pQuantMaster && pQuantMaster.translator ? Boolean(pQuantMaster.translator.state) : false
+            property bool isSmartCue: false
 
             function selectView(slot) {
-                localViewSlot = slot
+                activeViewSlot = slot
                 var obj = xdjWaveformTopBar.parent
                 while (obj) {
                     if (obj.scViewSelect) {
@@ -115,21 +113,21 @@ Control {
                         spacing: 7
                         Text {
                             text: "2 DECK"
-                            color: xdjWaveformTopBar.localViewSlot === 1 ? "#2E9BFF" : "#D4DCE8"
+                            color: xdjWaveformTopBar.activeViewSlot === 1 ? "#2E9BFF" : "#D4DCE8"
                             font.pixelSize: 11; font.bold: true
                             MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: xdjWaveformTopBar.selectView(1) }
                         }
                         Text { text: "|"; color: "#5C6A82"; font.pixelSize: 11 }
                         Text {
                             text: "2/4 DECK"
-                            color: xdjWaveformTopBar.localViewSlot === 3 ? "#2E9BFF" : "#D4DCE8"
+                            color: xdjWaveformTopBar.activeViewSlot === 3 ? "#2E9BFF" : "#D4DCE8"
                             font.pixelSize: 11; font.bold: true
                             MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: xdjWaveformTopBar.selectView(3) }
                         }
                         Text { text: "|"; color: "#5C6A82"; font.pixelSize: 11 }
                         Text {
                             text: "4 DECK"
-                            color: xdjWaveformTopBar.localViewSlot === 4 ? "#2E9BFF" : "#D4DCE8"
+                            color: xdjWaveformTopBar.activeViewSlot === 4 ? "#2E9BFF" : "#D4DCE8"
                             font.pixelSize: 11; font.bold: true
                             MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: xdjWaveformTopBar.selectView(4) }
                         }
@@ -181,7 +179,12 @@ Control {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: if (xdjWaveformTopBar.prefsView) xdjWaveformTopBar.prefsView.smartHeadphoneCueClicked()
+                        onClicked: {
+                            xdjWaveformTopBar.isSmartCue = !xdjWaveformTopBar.isSmartCue
+                            if (typeof PlanckGUI !== "undefined" && PlanckGUI && PlanckGUI.views && PlanckGUI.views.preferencesView) {
+                                PlanckGUI.views.preferencesView.smartHeadphoneCueClicked()
+                            }
+                        }
                     }
                 }
 

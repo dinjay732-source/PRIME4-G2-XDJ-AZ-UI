@@ -55,6 +55,174 @@ Control {
     contentItem: ColumnLayout {
         spacing: responsiveWaveform.flushSections ? 0 : 2
 
+        // Barra superiore touch stile AlphaTheta XDJ-AZ (sempre visibile in Performance View)
+        Rectangle {
+            id: xdjWaveformTopBar
+            Layout.fillWidth: true
+            Layout.preferredHeight: 34
+            visible: planckQuickView.isMainScreen
+            color: "#090E18"
+            border.color: "#1B2536"
+            border.width: 1
+
+            readonly property int activeView: (typeof root !== "undefined" && typeof root.scViewActive !== "undefined") ? root.scViewActive : 1
+            readonly property QObjProperty pAutoPlay: Planck.getProperty("/Client/Preferences/Profile/Application/AutoPlay")
+            readonly property bool isContinue: pAutoPlay && pAutoPlay.translator ? Boolean(pAutoPlay.translator.state) : false
+            readonly property PreferencesViewInterface prefsView: PlanckGUI.views.preferencesView
+            readonly property bool isSmartCue: prefsView ? Boolean(prefsView.smartHeadphoneCue) : false
+            readonly property QObjProperty pQuantGrid: Planck.getProperty("/Client/Preferences/Profile/Application/QuantizeToGrid")
+            readonly property bool isAutoHotCue: pQuantGrid && pQuantGrid.translator ? (pQuantGrid.translator.index > 0 || Boolean(pQuantGrid.translator.state)) : false
+            readonly property QObjProperty pQuantMaster: Planck.getProperty("/Engine/Master/QuantizeEnabled")
+            readonly property bool isAutoCue: pQuantMaster && pQuantMaster.translator ? Boolean(pQuantMaster.translator.state) : false
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
+                spacing: 8
+
+                Text {
+                    text: "WAVEFORM"
+                    color: "#F2F6FC"
+                    font.pixelSize: 15
+                    font.bold: true
+                    Layout.rightMargin: 6
+                }
+
+                // Gruppo 1: 2 DECK | 2/4 DECK | 4 DECK (View 1 | View 3 | View 4)
+                Rectangle {
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: deckRow.implicitWidth + 18
+                    color: "#0C1220"
+                    border.color: "#3A465C"
+                    border.width: 1
+                    Row {
+                        id: deckRow
+                        anchors.centerIn: parent
+                        spacing: 7
+                        Text {
+                            text: "2 DECK"
+                            color: xdjWaveformTopBar.activeView === 1 ? "#2E9BFF" : "#D4DCE8"
+                            font.pixelSize: 11; font.bold: true
+                            MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: if (typeof root !== "undefined" && root.scViewSelect) root.scViewSelect(1) }
+                        }
+                        Text { text: "|"; color: "#5C6A82"; font.pixelSize: 11 }
+                        Text {
+                            text: "2/4 DECK"
+                            color: xdjWaveformTopBar.activeView === 3 ? "#2E9BFF" : "#D4DCE8"
+                            font.pixelSize: 11; font.bold: true
+                            MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: if (typeof root !== "undefined" && root.scViewSelect) root.scViewSelect(3) }
+                        }
+                        Text { text: "|"; color: "#5C6A82"; font.pixelSize: 11 }
+                        Text {
+                            text: "4 DECK"
+                            color: xdjWaveformTopBar.activeView === 4 ? "#2E9BFF" : "#D4DCE8"
+                            font.pixelSize: 11; font.bold: true
+                            MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: if (typeof root !== "undefined" && root.scViewSelect) root.scViewSelect(4) }
+                        }
+                    }
+                }
+
+                Text { text: "|"; color: "#49566E"; font.pixelSize: 13 }
+
+                // Gruppo 2: SINGLE | CONTINUE
+                Rectangle {
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: contRow.implicitWidth + 18
+                    color: "#0C1220"
+                    border.color: "#3A465C"
+                    border.width: 1
+                    Row {
+                        id: contRow
+                        anchors.centerIn: parent
+                        spacing: 7
+                        Text {
+                            text: "SINGLE"
+                            color: !xdjWaveformTopBar.isContinue ? "#2E9BFF" : "#D4DCE8"
+                            font.pixelSize: 11; font.bold: true
+                            MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: if (xdjWaveformTopBar.pAutoPlay && xdjWaveformTopBar.pAutoPlay.translator) xdjWaveformTopBar.pAutoPlay.translator.state = false }
+                        }
+                        Text { text: "|"; color: "#5C6A82"; font.pixelSize: 11 }
+                        Text {
+                            text: "CONTINUE"
+                            color: xdjWaveformTopBar.isContinue ? "#2E9BFF" : "#D4DCE8"
+                            font.pixelSize: 11; font.bold: true
+                            MouseArea { anchors.fill: parent; anchors.margins: -4; onClicked: if (xdjWaveformTopBar.pAutoPlay && xdjWaveformTopBar.pAutoPlay.translator) xdjWaveformTopBar.pAutoPlay.translator.state = true }
+                        }
+                    }
+                }
+
+                // Gruppo 3: SMART CUE
+                Rectangle {
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: smartCueTxt.implicitWidth + 18
+                    color: "#0C1220"
+                    border.color: "#3A465C"
+                    border.width: 1
+                    Text {
+                        id: smartCueTxt
+                        anchors.centerIn: parent
+                        text: "SMART CUE"
+                        color: xdjWaveformTopBar.isSmartCue ? "#2E9BFF" : "#D4DCE8"
+                        font.pixelSize: 11; font.bold: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: if (xdjWaveformTopBar.prefsView) xdjWaveformTopBar.prefsView.smartHeadphoneCueClicked()
+                    }
+                }
+
+                // Gruppo 4: A. HOT CUE
+                Rectangle {
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: aHotCueTxt.implicitWidth + 18
+                    color: "#0C1220"
+                    border.color: "#3A465C"
+                    border.width: 1
+                    Text {
+                        id: aHotCueTxt
+                        anchors.centerIn: parent
+                        text: "A. HOT CUE"
+                        color: xdjWaveformTopBar.isAutoHotCue ? "#2E9BFF" : "#D4DCE8"
+                        font.pixelSize: 11; font.bold: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            if (xdjWaveformTopBar.pQuantGrid && xdjWaveformTopBar.pQuantGrid.translator) {
+                                if (typeof xdjWaveformTopBar.pQuantGrid.translator.index !== "undefined")
+                                    xdjWaveformTopBar.pQuantGrid.translator.index = xdjWaveformTopBar.isAutoHotCue ? 0 : 1
+                                else
+                                    xdjWaveformTopBar.pQuantGrid.translator.state = !xdjWaveformTopBar.isAutoHotCue
+                            }
+                        }
+                    }
+                }
+
+                // Gruppo 5: A. CUE
+                Rectangle {
+                    Layout.preferredHeight: 24
+                    Layout.preferredWidth: aCueTxt.implicitWidth + 18
+                    color: "#0C1220"
+                    border.color: "#3A465C"
+                    border.width: 1
+                    Text {
+                        id: aCueTxt
+                        anchors.centerIn: parent
+                        text: "A. CUE"
+                        color: xdjWaveformTopBar.isAutoCue ? "#2E9BFF" : "#D4DCE8"
+                        font.pixelSize: 11; font.bold: true
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: if (xdjWaveformTopBar.pQuantMaster && xdjWaveformTopBar.pQuantMaster.translator) xdjWaveformTopBar.pQuantMaster.translator.state = !xdjWaveformTopBar.isAutoCue
+                    }
+                }
+
+                Item { Layout.fillWidth: true }
+            }
+        }
+
         Item {
             Layout.preferredHeight: responsiveWaveform.isWaveDualDeck ? 36 : responsiveWaveform.isArtDeck ? 0 : 90
             visible: responsiveWaveform.deckControl.deckStyle !== PerformanceViewDeckInterface.Classic &&

@@ -14,7 +14,7 @@ MouseArea {
     property StackView stackView
 
     width: 100
-    height: 80
+    height: 54
 
     property string title
     property alias iconUrl: iconImage.source
@@ -217,7 +217,7 @@ MouseArea {
 
                 AIRFont {
                     id: headerFont
-                    pointSizeF: 26
+                    pointSizeF: 20
                     family: root.robotoRegularFontLoader.name
                 }
             }

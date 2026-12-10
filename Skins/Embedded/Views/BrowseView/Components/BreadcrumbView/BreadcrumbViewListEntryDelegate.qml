@@ -10,12 +10,8 @@ AIRTouchListDelegate {
     id: delegate
     onClicked: mouse => {
         forceActiveFocus()
-        if (arrow.visible) {
-            // Not using a MouseArea to not mess with AIRTouchList's touch handling.
-            var arrowPos = arrow.mapFromItem(delegate, mouse.x, mouse.y)
-            if (arrow.contains(arrowPos)) {
-                push()
-            }
+        if (delegate.hasChildren) {
+            push()
         }
     }
 
@@ -171,6 +167,39 @@ AIRTouchListDelegate {
             }
         }
 
+        // Barra laterale sinistra ciano Rekordbox sulla voce attiva
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 3
+            color: "#38BDF8"
+            visible: delegate.isCurrentRow || isCurrentTrackCollection
+        }
+
+        // Badge visivo Rekordbox per Cartella (oro #F59E0B) o Playlist (ciano #38BDF8) quando non c'è icona custom
+        Rectangle {
+            id: rkDefaultBadge
+            visible: delegate.bankTag <= 0 && !delegate.iconImage && !(delegate.specialFlags && (delegate.specialFlags & SpecialCategoryFlags.Fetching))
+            anchors.left: parent.left
+            anchors.leftMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: 24
+            height: 20
+            radius: 3
+            color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#22FFFFFF" : (delegate.hasChildren ? "#26F59E0B" : "#1F38BDF8")
+            border.width: 1
+            border.color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#FFFFFF" : (delegate.hasChildren ? "#F59E0B" : "#38BDF8")
+
+            Text {
+                anchors.centerIn: parent
+                text: delegate.hasChildren ? "📁" : "☰"
+                color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#FFFFFF" : (delegate.hasChildren ? "#F59E0B" : "#38BDF8")
+                font.pixelSize: delegate.hasChildren ? 11 : 12
+                font.bold: true
+            }
+        }
+
         BankTag {
             id: breadcrumbTag
             index: delegate.bankTag
@@ -205,9 +234,9 @@ AIRTouchListDelegate {
             property alias textContentWidth: titleScrollableText.contentWidth
 
             anchors {
-                left: delegate.bankTag > 0 || delegate.iconImage ? breadcrumbTag.right : parent.left
+                left: (delegate.bankTag > 0 || delegate.iconImage) ? breadcrumbTag.right : rkDefaultBadge.right
                 right: arrow.visible ? arrow.left : parent.right
-                margins: delegate.bankTag > 0 || delegate.iconImage ? 12 : 24
+                margins: 10
                 verticalCenter: parent.verticalCenter
                 verticalCenterOffset: subTextScrollableText.text ? Math.abs(spacing) / 2 : 0
             }

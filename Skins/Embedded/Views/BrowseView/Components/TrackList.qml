@@ -1901,9 +1901,9 @@ FocusScope {
                     trackList.pCurrentIndex.translator.unnormalized = targetIndex
                 }
             }
-            var pLoad = Planck.getProperty("/Engine/Deck" + deckNum + "/Load")
-            if (pLoad && pLoad.translator) {
-                pLoad.translator.state = true
+            var pLibLoad = Planck.getProperty("/Client/Librarian/LoadToDeck" + deckNum)
+            if (pLibLoad && pLibLoad.translator) {
+                pLibLoad.translator.state = true
             }
             visible = false
         }
@@ -1972,7 +1972,8 @@ FocusScope {
                         model: (typeof root !== "undefined" && root && root.scFourDeckRole) ? [1, 2, 3, 4] : [1, 2]
                         delegate: Rectangle {
                             required property int modelData
-                            width: (parent.width - (parent.children.length - 2) * 12) / ((typeof root !== "undefined" && root && root.scFourDeckRole) ? 4 : 2)
+                            readonly property int deckCnt: (typeof root !== "undefined" && root && root.scFourDeckRole) ? 4 : 2
+                            width: (parent.width - (deckCnt - 1) * 12) / deckCnt
                             height: 64
                             radius: 6
                             color: deckBtnMa.pressed ? "#007ACC" : "#26292E"

@@ -93,8 +93,8 @@ RowLayout {
             Text { text: "TIME"; color: !azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
         }
         Item {
-            width: Math.max(76, azLeadTimeText.implicitWidth)
-            height: 24
+            width: Math.max(92, azLeadTimeText.implicitWidth)
+            height: 30
             Text {
                 id: azLeadTimeText
                 anchors.left: parent.left
@@ -102,7 +102,7 @@ RowLayout {
                 text: (azLeadTime.timeInfo && azLeadTime.timeInfo.time) ? azLeadTime.timeInfo.time : "--:--"
                 color: "#FFFFFF"
                 font.family: Style.fontH3.family
-                font.pixelSize: 25
+                font.pixelSize: 32
                 font.weight: Font.Light
                 lineHeight: 0.85
             }
@@ -262,24 +262,68 @@ RowLayout {
         visible: speedInfo.visible
     }
 
-    SpeedInfo {
+    Item {
         id: speedInfo
-
         Layout.fillHeight: true
-        speedState: deckPerformanceDataContent.deckData.speedState
-        speedRange: deckPerformanceDataContent.deckData.speedRange
+        Layout.preferredWidth: 152
+        Layout.minimumWidth: 152
+        Layout.rightMargin: 10
+        visible: deckPerformanceDataContent.deckData.songLoaded
 
-        speedRangeTextFont: Style.fontH1
-        speedRangeTextWidth: 0
-        speedRangeTextHorizontalAlignment: Text.AlignRight
+        readonly property var pQuant: Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/Quantize")
+        readonly property bool qOn: pQuant && pQuant.translator && !!pQuant.translator.state
+        readonly property var pRange: Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/SpeedRange")
+        readonly property string rangeTxt: (pRange && pRange.translator && pRange.translator.string) ? String(pRange.translator.string) : "±8%"
+        readonly property bool isWide: rangeTxt.toUpperCase().indexOf("WIDE") >= 0 || rangeTxt.indexOf("100") >= 0
+        readonly property var pSpeed: Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/CurrentSpeed")
+        readonly property real speedPct: (pSpeed && pSpeed.translator) ? ((pSpeed.translator.unnormalized - 1.0) * 100.0) : 0.0
 
-        speedStateTextFont: Style.fontH1
-        speedStateTextWidth: 0
-        speedStateTextHorizontalAlignment: Text.AlignRight
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 6
+            anchors.rightMargin: 4
+            spacing: 8
 
-        textLayoutAlignment: Qt.AlignCenter
-        columnSpacing: 8
-        flat: true
+            Item {
+                Layout.preferredWidth: 24
+                Layout.fillHeight: true
+                Text {
+                    anchors.centerIn: parent
+                    text: "Q"
+                    color: speedInfo.qOn ? "#ff3b30" : "#6e737b"
+                    font.family: Style.fontH3.family
+                    font.pixelSize: 15
+                    font.weight: Font.Bold
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        var pq = Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/Quantize")
+                        if (pq && pq.translator) pq.translator.state = !pq.translator.state
+                    }
+                }
+            }
+
+            Text {
+                Layout.alignment: Qt.AlignVCenter
+                text: speedInfo.isWide ? "WIDE" : ("±" + speedInfo.rangeTxt.replace("%", "").replace("±", "").replace("+/-", "").trim())
+                color: speedInfo.isWide ? "#ff3b30" : "#34c759"
+                font.family: Style.fontH3.family
+                font.pixelSize: 15
+                font.weight: Font.Bold
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Text {
+                Layout.alignment: Qt.AlignVCenter
+                text: (speedInfo.speedPct >= 0 ? "+" : "") + speedInfo.speedPct.toFixed(2) + "%"
+                color: "#34c759"
+                font.family: Style.fontH3.family
+                font.pixelSize: 15
+                font.weight: Font.Bold
+            }
+        }
     }
 
     states: [

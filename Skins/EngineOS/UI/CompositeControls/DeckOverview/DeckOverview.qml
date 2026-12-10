@@ -133,15 +133,28 @@ Control {
                 Item {
                     width: parent.width
                     height: 17
-                    Text {
+                    Item {
                         anchors.left: parent.left
-                        anchors.leftMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Q"
-                        color: parent.parent.qOn ? "#ff3b30" : "#6e737b"
-                        font.family: Style.fontH3.family
-                        font.pixelSize: 13
-                        font.weight: Font.Bold
+                        width: 34
+                        height: 26
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "Q"
+                            color: parent.parent.parent.qOn ? "#ff3b30" : "#6e737b"
+                            font.family: Style.fontH3.family
+                            font.pixelSize: 13
+                            font.weight: Font.Bold
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                var pq = Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/Quantize")
+                                if (pq && pq.translator) pq.translator.state = !pq.translator.state
+                            }
+                        }
                     }
                     Text {
                         anchors.right: parent.right

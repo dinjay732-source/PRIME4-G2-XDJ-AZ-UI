@@ -30,29 +30,29 @@ Control {
     contentItem: RowLayout {
         spacing: control.isConsoleMini ? 8 : 32
 
-        // XDJ-AZ 4-deck: REMAIN / TIME grande tutto a sinistra della overview
+        // XDJ-AZ 4-deck: REMAIN / TIME grande e più alto a sinistra della overview
         Column {
             visible: control.isConsoleMini && control.deckData.songLoaded
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 4
-            Layout.preferredWidth: 88
-            spacing: -2
+            Layout.preferredWidth: 96
+            spacing: 1
             Row {
                 spacing: 3
-                Text { text: "REMAIN"; color: azOvTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Bold }
-                Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Bold }
-                Text { text: "TIME"; color: !azOvTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Bold }
+                Text { text: "REMAIN"; color: azOvTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 11; font.weight: Font.Bold }
+                Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 11; font.weight: Font.Bold }
+                Text { text: "TIME"; color: !azOvTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 11; font.weight: Font.Bold }
             }
             Item {
-                width: 88
-                height: 30
+                width: 96
+                height: 32
                 Text {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     text: (control.deckData.songLoaded && azOvTime.timeInfo && azOvTime.timeInfo.time) ? azOvTime.timeInfo.time : "--:--"
                     color: "#FFFFFF"
                     font.family: Style.fontH3.family
-                    font.pixelSize: 34
+                    font.pixelSize: 35
                     font.weight: Font.Light
                     lineHeight: 0.85
                 }
@@ -107,59 +107,67 @@ Control {
             }
         }
 
-        // XDJ-AZ 4-deck: Q rosso + range/percentuale pitch verde sotto i riquadri bianchi BPM
-        Column {
-            visible: control.isConsoleMini && control.deckData.songLoaded
-            Layout.alignment: Qt.AlignVCenter
-            Layout.rightMargin: 14
-            Layout.preferredWidth: 146
-            spacing: 2
+        // XDJ-AZ 4-deck: riquadro grigio (#26292E) sotto i BPM con Q rosso e range/percentuale pitch verde
+        Rectangle {
+            visible: control.isConsoleMini
+            Layout.fillHeight: true
+            Layout.preferredWidth: 162
+            color: "#26292E"
 
-            readonly property var pQuant: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/Quantize")
-            readonly property bool qOn: pQuant && pQuant.translator && !!pQuant.translator.state
-            readonly property var pRange: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/SpeedRange")
-            readonly property string rangeTxt: (pRange && pRange.translator && pRange.translator.string) ? String(pRange.translator.string) : "±8%"
-            readonly property bool isWide: rangeTxt.toUpperCase().indexOf("WIDE") >= 0 || rangeTxt.indexOf("100") >= 0
-            readonly property var pSpeed: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/CurrentSpeed")
-            readonly property real speedPct: (pSpeed && pSpeed.translator) ? ((pSpeed.translator.unnormalized - 1.0) * 100.0) : 0.0
+            Column {
+                visible: control.deckData.songLoaded
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.rightMargin: 14
+                spacing: 2
 
-            Item {
-                width: parent.width
-                height: 16
-                Text {
-                    anchors.left: parent.left
-                    anchors.leftMargin: 4
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Q"
-                    color: parent.parent.qOn ? "#ff3b30" : "#6e737b"
-                    font.family: Style.fontH3.family
-                    font.pixelSize: 13
-                    font.weight: Font.Bold
+                readonly property var pQuant: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/Quantize")
+                readonly property bool qOn: pQuant && pQuant.translator && !!pQuant.translator.state
+                readonly property var pRange: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/SpeedRange")
+                readonly property string rangeTxt: (pRange && pRange.translator && pRange.translator.string) ? String(pRange.translator.string) : "±8%"
+                readonly property bool isWide: rangeTxt.toUpperCase().indexOf("WIDE") >= 0 || rangeTxt.indexOf("100") >= 0
+                readonly property var pSpeed: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/CurrentSpeed")
+                readonly property real speedPct: (pSpeed && pSpeed.translator) ? ((pSpeed.translator.unnormalized - 1.0) * 100.0) : 0.0
+
+                Item {
+                    width: parent.width
+                    height: 17
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Q"
+                        color: parent.parent.qOn ? "#ff3b30" : "#6e737b"
+                        font.family: Style.fontH3.family
+                        font.pixelSize: 13
+                        font.weight: Font.Bold
+                    }
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: parent.parent.isWide ? "WIDE" : ("±" + parent.parent.rangeTxt.replace("%", "").replace("±", "").replace("+/-", "").trim())
+                        color: parent.parent.isWide ? "#ff3b30" : "#34c759"
+                        font.family: Style.fontH3.family
+                        font.pixelSize: 13
+                        font.weight: Font.Bold
+                    }
                 }
-                Text {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 4
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: parent.parent.isWide ? "WIDE" : ("±" + parent.parent.rangeTxt.replace("%", "").replace("±", "").replace("+/-", "").trim())
-                    color: parent.parent.isWide ? "#ff3b30" : "#34c759"
-                    font.family: Style.fontH3.family
-                    font.pixelSize: 13
-                    font.weight: Font.Bold
-                }
-            }
 
-            Item {
-                width: parent.width
-                height: 16
-                Text {
-                    anchors.right: parent.right
-                    anchors.rightMargin: 4
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: (parent.parent.speedPct >= 0 ? "+" : "") + parent.parent.speedPct.toFixed(2) + "%"
-                    color: "#34c759"
-                    font.family: Style.fontH3.family
-                    font.pixelSize: 13
-                    font.weight: Font.Bold
+                Item {
+                    width: parent.width
+                    height: 17
+                    Text {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: (parent.parent.speedPct >= 0 ? "+" : "") + parent.parent.speedPct.toFixed(2) + "%"
+                        color: "#34c759"
+                        font.family: Style.fontH3.family
+                        font.pixelSize: 13
+                        font.weight: Font.Bold
+                    }
                 }
             }
         }
@@ -237,8 +245,8 @@ Control {
 
             PropertyChanges {
                 target: control
-                Layout.minimumHeight: 46
-                Layout.maximumHeight: 46
+                Layout.minimumHeight: 50
+                Layout.maximumHeight: 50
             }
             PropertyChanges {
                 target: waveformOverview

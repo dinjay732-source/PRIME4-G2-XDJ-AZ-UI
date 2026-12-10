@@ -39,42 +39,38 @@ Control {
             enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
         }
 
-        ColumnLayout {
+        Item {
             id: bpmCol
             anchors.right: parent.right
-            anchors.rightMargin: 18
+            anchors.rightMargin: 14
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: 104
-            spacing: 2
+            width: 146
 
             readonly property var pLead: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/IsSyncLead")
             readonly property bool isMasterDeck: deckTrackDataContent.songLoaded && pLead && pLead.translator && !!pLead.translator.state
             readonly property color bpmAccent: isMasterDeck ? "#ff6b35" : "#FFFFFF"
 
             Rectangle {
-                Layout.preferredWidth: 100
-                Layout.minimumWidth: 100
-                Layout.maximumWidth: 100
-                Layout.preferredHeight: 38
-                Layout.minimumHeight: 38
-                Layout.maximumHeight: 38
+                anchors.centerIn: parent
+                width: 144
+                height: Math.min(parent.height - 4, 58)
                 color: "#000000"
                 border.color: parent.bpmAccent
-                border.width: 2
+                border.width: 1.5
 
-                Text { x: 5; y: 2; text: "BPM"; color: parent.parent.bpmAccent; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Normal }
+                Text { x: 6; y: 3; text: "BPM"; color: parent.parent.bpmAccent; font.family: Style.fontH3.family; font.pixelSize: 12; font.weight: Font.Normal }
 
                 Rectangle {
-                    anchors.right: parent.right; anchors.top: parent.top; width: 42; height: 11; color: "#ff6b35"; visible: parent.parent.isMasterDeck
-                    Text { anchors.centerIn: parent; text: "MASTER"; color: "#000000"; font.family: Style.fontH3.family; font.pixelSize: 7; font.weight: Font.Bold }
+                    anchors.right: parent.right; anchors.top: parent.top; width: 46; height: 12; color: "#ff6b35"; visible: parent.parent.isMasterDeck
+                    Text { anchors.centerIn: parent; text: "MASTER"; color: "#000000"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
                 }
 
                 BpmInfo { id: nativeBpmRef; objectName: "PerformanceView_Deck_BpmInfo"; visible: false; deckIndex: deckTrackDataContent.deckIndex }
 
                 Row {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.horizontalCenterOffset: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 7
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 3
                     spacing: 1
@@ -82,23 +78,9 @@ Control {
                     readonly property real val: (pCur && pCur.translator) ? pCur.translator.unnormalized : 0
                     readonly property string fullStr: !deckTrackDataContent.songLoaded ? "---.0" : (val > 0 ? val.toFixed(1) : ((nativeBpmRef.bpmInfoView && nativeBpmRef.bpmInfoView.bpmText) ? (nativeBpmRef.bpmInfoView.bpmText + ".0") : "---.0"))
                     readonly property var parts: fullStr.split(".")
-                    Text { id: bpmMainInt; text: parent.parts[0]; color: parent.parent.parent.bpmAccent; font.family: Style.fontH3.family; font.pixelSize: 24; font.weight: Font.Light; lineHeight: 0.85 }
-                    Text { anchors.baseline: bpmMainInt.baseline; text: "." + (parent.parts[1] || "0"); color: parent.parent.parent.bpmAccent; font.family: Style.fontH3.family; font.pixelSize: 12; font.weight: Font.Normal; lineHeight: 0.85 }
+                    Text { id: bpmMainInt; text: parent.parts[0]; color: parent.parent.parent.bpmAccent; font.family: Style.fontH3.family; font.pixelSize: 42; font.weight: Font.Light; lineHeight: 0.85 }
+                    Text { anchors.baseline: bpmMainInt.baseline; text: "." + (parent.parts[1] || "0"); color: parent.parent.parent.bpmAccent; font.family: Style.fontH3.family; font.pixelSize: 20; font.weight: Font.Normal; lineHeight: 0.85 }
                 }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 2
-                visible: deckTrackDataContent.songLoaded
-
-                readonly property var pQuant: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/Quantize")
-                readonly property bool qOn: pQuant && pQuant.translator && !!pQuant.translator.state
-
-                Text { text: "Q"; color: parent.qOn ? "#ff3b30" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold; Layout.alignment: Qt.AlignVCenter }
-                SoftTakeoverIndicators { iconWidth: 10; iconHeight: 8; flow: Flow.LeftToRight; spacing: -4; speedOffsetIsUp: deckTrackDataContent.deckView.speedOffsetIsUp; speedOffsetIsDown: deckTrackDataContent.deckView.speedOffsetIsDown }
-                SpeedInfo { Layout.fillWidth: true; Layout.fillHeight: true; speedState: deckTrackDataContent.deckData.speedState; speedRange: deckTrackDataContent.deckData.speedRange; speedRangeTextFont: Style.fontH3; speedRangeTextWidth: 0; speedRangeTextHorizontalAlignment: Text.AlignRight; speedStateTextFont: Style.fontH3; speedStateTextWidth: 0; speedStateTextHorizontalAlignment: Text.AlignRight; textLayoutAlignment: Qt.AlignRight | Qt.AlignVCenter; columnSpacing: 2; flat: true }
             }
         }
 
@@ -115,7 +97,8 @@ Control {
             ArtistSong {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                Layout.preferredHeight: 28
+                Layout.preferredHeight: 38
+                Layout.minimumHeight: 38
                 deckIndex: deckTrackDataContent.deckIndex
                 view: deckTrackDataContent.deckView.artistSongView
                 scroll: deckTrackDataContent.activeDeck
@@ -129,6 +112,13 @@ Control {
                 Layout.minimumWidth: 0
                 spacing: 4
                 visible: deckTrackDataContent.songLoaded
+
+                readonly property var pQuant: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/Quantize")
+                readonly property bool qOn: pQuant && pQuant.translator && !!pQuant.translator.state
+
+                Text { text: "Q"; color: parent.qOn ? "#ff3b30" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 11; font.weight: Font.Bold; Layout.alignment: Qt.AlignVCenter }
+                SoftTakeoverIndicators { iconWidth: 10; iconHeight: 8; flow: Flow.LeftToRight; spacing: -4; speedOffsetIsUp: deckTrackDataContent.deckView.speedOffsetIsUp; speedOffsetIsDown: deckTrackDataContent.deckView.speedOffsetIsDown }
+                SpeedInfo { Layout.preferredWidth: 46; Layout.fillHeight: true; speedState: deckTrackDataContent.deckData.speedState; speedRange: deckTrackDataContent.deckData.speedRange; speedRangeTextFont: Style.fontH3; speedRangeTextWidth: 0; speedRangeTextHorizontalAlignment: Text.AlignLeft; speedStateTextFont: Style.fontH3; speedStateTextWidth: 0; speedStateTextHorizontalAlignment: Text.AlignLeft; textLayoutAlignment: Qt.AlignLeft | Qt.AlignVCenter; columnSpacing: 2; flat: true }
 
                 Column {
                     Layout.alignment: Qt.AlignVCenter
@@ -149,7 +139,7 @@ Control {
                             text: (azMiniTime.timeInfo && azMiniTime.timeInfo.time) ? azMiniTime.timeInfo.time : "--:--"
                             color: "#FFFFFF"
                             font.family: Style.fontH3.family
-                            font.pixelSize: 27
+                            font.pixelSize: 22
                             font.weight: Font.Light
                             lineHeight: 0.85
                         }

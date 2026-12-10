@@ -24,6 +24,7 @@ MouseArea {
     property int verticalSpacing: 8
 
     onClicked: {
+        if (typeof sourceScreen !== "undefined" && sourceScreen) sourceScreen.startupHold = false
         Planck.librarianController.browserSourceControllerPtr().select(modelIndex)
     }
 

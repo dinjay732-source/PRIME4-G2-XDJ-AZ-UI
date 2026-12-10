@@ -25,9 +25,10 @@ FocusScope {
 	Keys.onDownPressed: controller.navigation().incrementIndex()
 	Keys.onReturnPressed: scSourceEnter()
 	Keys.onEnterPressed: scSourceEnter()
-	Keys.onEscapePressed: controller.close()
+	Keys.onEscapePressed: { sourceScreen.startupHold = false; controller.close() }
 
     function scSourceEnter() {
+        sourceScreen.startupHold = false
         const nav = controller.navigation()
         const sources = Planck.librarianController.browserSourceControllerPtr()
         const available = nav.availableSourceIndex >= 0
@@ -42,7 +43,15 @@ FocusScope {
         nav.enter()
     }
 
-    visible: planckQuickView.isMainScreen && controller.visible
+    property bool startupHold: true
+    Timer {
+        interval: 6500
+        running: true
+        repeat: false
+        onTriggered: sourceScreen.startupHold = false
+    }
+
+    visible: planckQuickView.isMainScreen && (controller.visible || startupHold)
 
     onVisibleChanged: {
         if (visible) {
@@ -52,6 +61,7 @@ FocusScope {
     }
 
     function closeSourceScreen() {
+        if (startupHold) return
         if (visible) {
             controller.close()
         }
@@ -100,7 +110,7 @@ FocusScope {
 
     MouseArea {
         anchors.fill: parent
-        onClicked: sourceScreen.closeSourceScreen()
+        onClicked: { sourceScreen.startupHold = false; sourceScreen.closeSourceScreen() }
         enabled: !controller.expanded
     }
 

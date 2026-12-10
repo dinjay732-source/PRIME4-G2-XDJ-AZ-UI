@@ -204,43 +204,24 @@ Item {
     }
 
     // Slip Mode Red Jog LED Ring (Pioneer CDJ-3000 / XDJ-AZ behavior)
-    property var slipSavedColors: ({})
-    function updateSlipJogLed(deckNum, isSlip) {
-        var tagMap = {1: "1A", 2: "2A", 3: "1B", 4: "2B"}
-        var tag = tagMap[deckNum]
-        if (!tag || typeof Planck === "undefined") return
-        var prefProp = Planck.getProperty("/Client/Preferences/Profile/Application/PlayerColor" + tag)
-        var deckProp = Planck.getProperty("/Engine/Deck" + deckNum + "/Color")
-        var pref4Prop = Planck.getProperty("/Client/Preferences/Profile/Application/PlayerColor" + deckNum)
+    readonly property var slipProp: deckIndex > 0 ? Planck.getProperty("/Engine/Deck" + deckIndex + "/Track/SlipModeActive") : null
+    readonly property bool isSlipActive: !!(slipProp && slipProp.translator && slipProp.translator.state)
+    property string savedDeckColor: ""
+
+    onIsSlipActiveChanged: {
+        if (deckIndex <= 0) return
+        var prefProp = Planck.getProperty("/Client/Preferences/Profile/Application/PlayerColor" + deckIndex)
+        var deckProp = Planck.getProperty("/Engine/Deck" + deckIndex + "/Color")
         if (!prefProp || !prefProp.translator) return
         var cur = String(prefProp.translator.color)
-        if (isSlip) {
-            if (!slipSavedColors[tag] && cur.toLowerCase() !== "#ff0000") {
-                var next = Object.assign({}, slipSavedColors)
-                next[tag] = cur
-                slipSavedColors = next
-            }
-            if (cur.toLowerCase() !== "#ff0000") prefProp.translator.color = "#ff0000"
-            if (deckProp && deckProp.translator && String(deckProp.translator.color).toLowerCase() !== "#ff0000") deckProp.translator.color = "#ff0000"
-            if (pref4Prop && pref4Prop.translator && String(pref4Prop.translator.color).toLowerCase() !== "#ff0000") pref4Prop.translator.color = "#ff0000"
-        } else if (slipSavedColors[tag]) {
-            var orig = slipSavedColors[tag]
-            var next2 = Object.assign({}, slipSavedColors)
-            delete next2[tag]
-            slipSavedColors = next2
-            prefProp.translator.color = orig
-            if (deckProp && deckProp.translator) deckProp.translator.color = orig
-            if (pref4Prop && pref4Prop.translator) pref4Prop.translator.color = orig
-        }
-    }
-    Repeater {
-        model: 4
-        Item {
-            readonly property int dNum: index + 1
-            readonly property var slipProp: (typeof Planck !== "undefined") ? Planck.getProperty("/Engine/Deck" + dNum + "/Track/SlipModeActive") : null
-            readonly property bool slipOn: !!(slipProp && slipProp.translator && slipProp.translator.state)
-            onSlipOnChanged: control.updateSlipJogLed(dNum, slipOn)
-            Component.onCompleted: if (slipOn) control.updateSlipJogLed(dNum, true)
+        if (isSlipActive) {
+            if (savedDeckColor === "" && cur.toLowerCase() !== "#ff0000") savedDeckColor = cur
+            prefProp.translator.color = "#ff0000"
+            if (deckProp && deckProp.translator) deckProp.translator.color = "#ff0000"
+        } else if (savedDeckColor !== "") {
+            prefProp.translator.color = savedDeckColor
+            if (deckProp && deckProp.translator) deckProp.translator.color = savedDeckColor
+            savedDeckColor = ""
         }
     }
 }

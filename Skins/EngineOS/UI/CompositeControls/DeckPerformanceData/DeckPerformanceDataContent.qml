@@ -54,44 +54,44 @@ RowLayout {
         visible: deckPerformanceDataContent.deckData.songLoaded
     }
 
-    // REMAIN / TIME centrato e leggermente rialzato sopra al contatore 48px
-    Column {
+    // REMAIN / TIME ancorato in alto e centrato sopra al contatore 48px
+    Item {
         visible: deckPerformanceDataContent.deckData.songLoaded
-        Layout.alignment: Qt.AlignVCenter
-        Layout.topMargin: -2
+        Layout.fillHeight: true
+        Layout.preferredWidth: Math.max(138, azLeadTimeText.implicitWidth)
         Layout.leftMargin: 10
         Layout.rightMargin: 8
-        spacing: -5
+
         Row {
+            anchors.top: parent.top
+            anchors.topMargin: 0
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 3
             Text { text: "REMAIN"; color: azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
             Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
             Text { text: "TIME"; color: !azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
         }
-        Item {
-            width: Math.max(138, azLeadTimeText.implicitWidth)
-            height: 36
-            Text {
-                id: azLeadTimeText
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: 2
-                text: (azLeadTime.timeInfo && azLeadTime.timeInfo.time) ? azLeadTime.timeInfo.time : "--:--"
-                color: "#FFFFFF"
-                font.family: Style.fontH3.family
-                font.pixelSize: 48
-                font.weight: Font.Normal
-                lineHeight: 0.76
-            }
-            DeckInfoTimeInfo {
-                id: azLeadTime
-                anchors.fill: parent
-                opacity: 0.01
-                showMilliseconds: false
-                extraTouchHeight: 16
-                deckIndex: deckPerformanceDataContent.deckData.deckIndex
-            }
+
+        Text {
+            id: azLeadTimeText
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: -4
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: (azLeadTime.timeInfo && azLeadTime.timeInfo.time) ? azLeadTime.timeInfo.time : "--:--"
+            color: "#FFFFFF"
+            font.family: Style.fontH3.family
+            font.pixelSize: 48
+            font.weight: Font.Normal
+            lineHeight: 0.74
+        }
+
+        DeckInfoTimeInfo {
+            id: azLeadTime
+            anchors.fill: parent
+            opacity: 0.01
+            showMilliseconds: false
+            extraTouchHeight: 16
+            deckIndex: deckPerformanceDataContent.deckData.deckIndex
         }
     }
 

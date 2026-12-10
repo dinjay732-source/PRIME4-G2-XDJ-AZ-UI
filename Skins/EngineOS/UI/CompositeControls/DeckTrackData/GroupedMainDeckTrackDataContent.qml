@@ -18,37 +18,36 @@ RowLayout {
     readonly property PerformanceViewDeckDataInterface deckData: deckView.deckData
     readonly property int deckIndex: deckData.deckIndex
     readonly property var slipProp: deckIndex > 0 ? Planck.getProperty("/Engine/Deck" + deckIndex + "/Track/SlipModeActive") : null
-    readonly property bool isSlipActive: !!(slipProp && slipProp.translator && slipProp.translator.state)
     property string savedPrefColor: ""
-    property string savedLayerColor: ""
     property string savedEngineColor: ""
 
-    onIsSlipActiveChanged: {
-        if (deckIndex <= 0) return
-        var tagMap = {1: "1A", 2: "2A", 3: "1B", 4: "2B"}
-        var tag = tagMap[deckIndex] || ""
+    function syncSlipJogColor() {
+        if (deckIndex <= 0 || !slipProp || !slipProp.translator) return
+        var active = !!slipProp.translator.state
         var pPref = Planck.getProperty("/Client/Preferences/Profile/Application/PlayerColor" + deckIndex)
-        var pLayer = tag !== "" ? Planck.getProperty("/Client/Preferences/Profile/Application/PlayerColor" + tag) : null
         var pEng = Planck.getProperty("/Engine/Deck" + deckIndex + "/Color")
-        if (isSlipActive) {
+        if (active) {
             if (pPref && pPref.translator) {
-                if (savedPrefColor === "" && String(pPref.translator.color).toLowerCase() !== "#ff0000") savedPrefColor = String(pPref.translator.color)
+                if (savedPrefColor === "" && String(pPref.translator.color).toLowerCase() !== "#ff0000")
+                    savedPrefColor = String(pPref.translator.color)
                 pPref.translator.color = "#ff0000"
             }
-            if (pLayer && pLayer.translator) {
-                if (savedLayerColor === "" && String(pLayer.translator.color).toLowerCase() !== "#ff0000") savedLayerColor = String(pLayer.translator.color)
-                pLayer.translator.color = "#ff0000"
-            }
             if (pEng && pEng.translator) {
-                if (savedEngineColor === "" && String(pEng.translator.color).toLowerCase() !== "#ff0000") savedEngineColor = String(pEng.translator.color)
+                if (savedEngineColor === "" && String(pEng.translator.color).toLowerCase() !== "#ff0000")
+                    savedEngineColor = String(pEng.translator.color)
                 pEng.translator.color = "#ff0000"
             }
         } else {
             if (pPref && pPref.translator && savedPrefColor !== "") { pPref.translator.color = savedPrefColor; savedPrefColor = "" }
-            if (pLayer && pLayer.translator && savedLayerColor !== "") { pLayer.translator.color = savedLayerColor; savedLayerColor = "" }
             if (pEng && pEng.translator && savedEngineColor !== "") { pEng.translator.color = savedEngineColor; savedEngineColor = "" }
         }
     }
+
+    Connections {
+        target: deckTrackDataContent.slipProp ? deckTrackDataContent.slipProp.translator : null
+        function onStateChanged() { deckTrackDataContent.syncSlipJogColor() }
+    }
+
     readonly property string deckLabel: deckData.deckLabel
     readonly property bool activeDeck: deckData.activeDeck
     readonly property bool songLoaded: deckData.songLoaded

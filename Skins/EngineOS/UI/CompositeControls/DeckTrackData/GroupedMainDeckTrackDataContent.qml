@@ -9,7 +9,9 @@ import UIKit.Elements 1.0
 
 import Planck 1.0
 
-RowLayout {
+Rectangle {
+    color: "#26292E"
+    Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: "#121417"; z: 10 }
     Connections { id: azBlueWaveGuard; target: root; function onScWaveChanged() { if (Math.azBlueWaveLocked && root.scWave !== "blue") root.scWave = "blue" } }
     id: deckTrackDataContent
 
@@ -56,7 +58,9 @@ RowLayout {
     ]
     readonly property bool canOpenTrackInfo: songLoaded && !isRemoteDeck
 
-    spacing: 8
+    RowLayout {
+        anchors.fill: parent
+        spacing: 8
 
     AlbumArt {
         Layout.fillHeight: true
@@ -188,6 +192,8 @@ RowLayout {
                 }
             }
         }
+    }
+
     }
 
     Rectangle {

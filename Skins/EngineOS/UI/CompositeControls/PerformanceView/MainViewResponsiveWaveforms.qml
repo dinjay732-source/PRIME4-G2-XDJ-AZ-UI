@@ -68,7 +68,7 @@ Control {
             border.color: "#1B2536"
             border.width: 1
 
-            property int activeViewSlot: 1
+            property int activeViewSlot: (typeof root !== "undefined" && root && root.scViewActive) ? root.scViewActive : 1
             property var pAutoPlay: Planck.getProperty("/Client/Preferences/Profile/Application/AutoPlay")
             property bool isContinue: pAutoPlay && pAutoPlay.translator ? Boolean(pAutoPlay.translator.state) : false
             property var pQuantGrid: Planck.getProperty("/Client/Preferences/Profile/Application/QuantizeToGrid")
@@ -92,49 +92,19 @@ Control {
             }
 
             function selectView(slot) {
+                if (typeof root !== "undefined" && root) {
+                    if (root.scViewActive === slot) {
+                        if (root.scViewSave) root.scViewSave()
+                        return
+                    }
+                    if (root.scViewSave) root.scViewSave()
+                    activeViewSlot = slot
+                    if (root.scViewSelect) {
+                        root.scViewSelect(slot)
+                        return
+                    }
+                }
                 activeViewSlot = slot
-                var c = responsiveWaveform.control
-                if (!c) return
-                var vsc = c.viewStateController
-                if (vsc && slot >= 1 && slot <= 3) {
-                    vsc.currentView = slot - 1
-                }
-                var xhr = new XMLHttpRequest()
-                xhr.open("GET", "http://127.0.0.1:8080/v1/enginex/views")
-                xhr.onreadystatechange = function() {
-                    if (xhr.readyState !== 4 || xhr.status !== 200) return
-                    try {
-                        var data = JSON.parse(xhr.responseText)
-                        var views = (data && data.views) ? data.views : {}
-                        var s = views[String(slot)]
-                        if (!s) {
-                            if (slot === 1) s = { deckCount: "2 Decks", deckStyle: "Wave", waveformCount: "2", waveformOrientation: "Horizontal" }
-                            else if (slot === 3) s = { deckCount: "4 Decks", deckStyle: "Mini", waveformCount: "4", waveformOrientation: "Horizontal" }
-                            else if (slot === 4) s = { deckCount: "4 Decks", deckStyle: "Wave", waveformCount: "4", waveformOrientation: "Horizontal" }
-                        }
-                        var m = {
-                            deckStyle: c.deckController ? c.deckController.deckStyleSetting : null,
-                            deckLayout: c.layoutController ? c.layoutController.layoutSetting : null,
-                            deckCount: c.deckController ? c.deckController.deckCountSetting : null,
-                            waveformCount: c.waveformController ? c.waveformController.waveformCountSetting : null,
-                            waveformOrientation: c.waveformController ? c.waveformController.waveformOrientationSetting : null
-                        }
-                        for (var k in m) {
-                            var set = m[k]
-                            var idx = (set && set.settingNames && typeof s[k] === "string") ? set.settingNames.indexOf(s[k]) : -1
-                            if (idx >= 0 && set.currentName !== s[k]) set.setCurrentIndex(idx)
-                        }
-                        var pPads = Planck.getProperty("/GUI/PadsViewEnabled")
-                        if (typeof s.pads === "boolean" && pPads && pPads.translator && Boolean(pPads.translator.state) !== s.pads) pPads.translator.state = s.pads
-                        var pFx = Planck.getProperty("/GUI/FxViewEnabled")
-                        if (typeof s.fx === "boolean" && pFx && pFx.translator && Boolean(pFx.translator.state) !== s.fx) pFx.translator.state = s.fx
-                        if (typeof s.library === "boolean" && c.libraryView && Boolean(c.libraryView.visibleSettingValue) !== s.library) c.libraryView.performanceLibraryEnableClicked()
-                        var post = new XMLHttpRequest()
-                        post.open("POST", "http://127.0.0.1:8080/v1/enginex/views")
-                        post.send(JSON.stringify({ active: slot, views: views }))
-                    } catch (e) {}
-                }
-                xhr.send()
             }
 
             RowLayout {

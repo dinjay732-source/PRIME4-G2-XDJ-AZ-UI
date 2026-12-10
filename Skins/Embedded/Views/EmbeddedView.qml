@@ -80,13 +80,6 @@ EmbeddedBase {
         : false
 
     property bool startupSourceHold: true
-    Timer {
-        id: startupSourceHoldTimer
-        interval: 6000
-        running: true
-        repeat: false
-        onTriggered: startupSourceHold = false
-    }
 
     onCurrentDeviceChanged: {
         if (currentCollectionCategory === CollectionCategoryPlanck ||

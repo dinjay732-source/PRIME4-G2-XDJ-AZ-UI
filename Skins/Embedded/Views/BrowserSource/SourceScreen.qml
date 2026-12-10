@@ -44,12 +44,6 @@ FocusScope {
     }
 
     property bool startupHold: true
-    Timer {
-        interval: 6500
-        running: true
-        repeat: false
-        onTriggered: sourceScreen.startupHold = false
-    }
 
     visible: planckQuickView.isMainScreen && (controller.visible || startupHold)
 

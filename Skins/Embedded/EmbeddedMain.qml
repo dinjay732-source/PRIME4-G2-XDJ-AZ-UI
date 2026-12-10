@@ -3904,47 +3904,6 @@ AIRMainWindow {
 		}
 		return true
 	}
-	// Slip Mode Red Jog LED Ring (Pioneer CDJ-3000 / XDJ-AZ behavior)
-	property var slipSavedColors: ({})
-	function updateSlipJogLed(deckNum, isSlip) {
-		const tagMap = {1: "1A", 2: "2A", 3: "1B", 4: "2B"}
-		const tag = tagMap[deckNum]
-		if (!tag) return
-		const prefProp = Planck.getProperty("/Client/Preferences/Profile/Application/PlayerColor" + tag)
-		const deckProp = Planck.getProperty("/Engine/Deck" + deckNum + "/Color")
-		const pref4Prop = Planck.getProperty("/Client/Preferences/Profile/Application/PlayerColor" + deckNum)
-		if (!prefProp || !prefProp.translator) return
-		const cur = String(prefProp.translator.color)
-		if (isSlip) {
-			if (!slipSavedColors[tag] && cur.toLowerCase() !== "#ff0000") {
-				let next = Object.assign({}, slipSavedColors)
-				next[tag] = cur
-				slipSavedColors = next
-			}
-			if (cur.toLowerCase() !== "#ff0000") prefProp.translator.color = "#ff0000"
-			if (deckProp && deckProp.translator && String(deckProp.translator.color).toLowerCase() !== "#ff0000") deckProp.translator.color = "#ff0000"
-			if (pref4Prop && pref4Prop.translator && String(pref4Prop.translator.color).toLowerCase() !== "#ff0000") pref4Prop.translator.color = "#ff0000"
-		} else if (slipSavedColors[tag]) {
-			const orig = slipSavedColors[tag]
-			let next = Object.assign({}, slipSavedColors)
-			delete next[tag]
-			slipSavedColors = next
-			prefProp.translator.color = orig
-			if (deckProp && deckProp.translator) deckProp.translator.color = orig
-			if (pref4Prop && pref4Prop.translator) pref4Prop.translator.color = orig
-		}
-	}
-	Repeater {
-		model: 4
-		Item {
-			readonly property int dNum: index + 1
-			readonly property var slipProp: Planck.getProperty("/Engine/Deck" + dNum + "/Track/SlipModeActive")
-			readonly property bool slipOn: !!(slipProp && slipProp.translator && slipProp.translator.state)
-			onSlipOnChanged: root.updateSlipJogLed(dNum, slipOn)
-			Component.onCompleted: if (slipOn) root.updateSlipJogLed(dNum, true)
-		}
-	}
-
 	property var scSources: []
 	property var scLoggedIn: []
 	property bool scTidalLoggedIn: false

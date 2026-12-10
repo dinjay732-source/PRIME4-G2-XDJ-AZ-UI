@@ -79,14 +79,26 @@ EmbeddedBase {
         ? librarySearchViewModel.isOpen && !PlanckGUI.views.isPortrait
         : false
 
+    property bool startupSourceHold: true
+    Timer {
+        id: startupSourceHoldTimer
+        interval: 6000
+        running: true
+        repeat: false
+        onTriggered: startupSourceHold = false
+    }
+
     onCurrentDeviceChanged: {
         if (currentCollectionCategory === CollectionCategoryPlanck ||
             currentCollectionCategory === CollectionCategoryOfflineLibrary) {
+            if (startupSourceHold) {
+                pShowBrowseView.translator.state = false
+                pSelectDatabaseSource.translator.state = true
+                return
+            }
             if (currentDevice.length > 0) {
                 pShowBrowseView.translator.state = true
             } else {
-                // Keep Sources screen open on startup until user manually selects a source
-                if (currentDevice.length > 0) { pShowBrowseView.translator.state = true; return }
                 if (!failToLoginEaasSource && !(() => { for (let i = 1; i <= 4; i++) { const p = Planck.getProperty("/Engine/Deck" + i + "/PlayState"); if (p && p.translator && p.translator.state) return true } return false })()) {
                     pShowBrowseView.translator.state = false
                     pSelectDatabaseSource.translator.state = true

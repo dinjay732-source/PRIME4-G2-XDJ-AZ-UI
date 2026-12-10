@@ -246,7 +246,7 @@ RowLayout {
         Layout.fillHeight: true
         Layout.preferredWidth: 156
         Layout.minimumWidth: 156
-        Layout.rightMargin: 8
+        Layout.rightMargin: 6
         visible: deckPerformanceDataContent.deckData.songLoaded
 
         readonly property var pQuant: Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/Quantize")
@@ -261,20 +261,20 @@ RowLayout {
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
             anchors.right: parent.right
-            spacing: 0
+            anchors.leftMargin: 6
+            anchors.rightMargin: 4
+            spacing: 1
 
-            // Riga 1: Q interattivo a sinistra + pitch range (±8 verde / WIDE rosso) a destra
             Item {
                 width: parent.width
                 height: 16
                 Item {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 34
+                    width: 24
                     height: 22
                     Text {
                         anchors.left: parent.left
-                        anchors.leftMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
                         text: "Q"
                         color: speedInfo.qOn ? "#ff3b30" : "#6e737b"
@@ -292,7 +292,6 @@ RowLayout {
                 }
                 Text {
                     anchors.right: parent.right
-                    anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     text: speedInfo.isWide ? "WIDE" : ("±" + speedInfo.rangeTxt.replace("%", "").replace("±", "").replace("+/-", "").trim())
                     color: speedInfo.isWide ? "#ff3b30" : "#34c759"
@@ -302,13 +301,24 @@ RowLayout {
                 }
             }
 
-            // Riga 2: percentuale pitch (+0.00%) allineata sotto al pitch range
             Item {
                 width: parent.width
                 height: 16
+                Row {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+                    SoftTakeoverIndicators {
+                        iconWidth: 11
+                        iconHeight: 9
+                        flow: Flow.LeftToRight
+                        spacing: -3
+                        speedOffsetIsUp: deckPerformanceDataContent.deckView.speedOffsetIsUp
+                        speedOffsetIsDown: deckPerformanceDataContent.deckView.speedOffsetIsDown
+                    }
+                }
                 Text {
                     anchors.right: parent.right
-                    anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     text: (speedInfo.speedPct >= 0 ? "+" : "") + speedInfo.speedPct.toFixed(2) + "%"
                     color: "#34c759"

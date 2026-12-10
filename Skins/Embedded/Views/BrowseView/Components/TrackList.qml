@@ -608,6 +608,10 @@ FocusScope {
                     }
 
                     if (trackListView.currentRowIndex !== trackList.pCurrentIndex.translator.unnormalized) {
+                        if (!trackListView.activeFocus && !root.dialogOpen && !root.messageBoxOpen) {
+                            trackListView.forceActiveFocus()
+                            trackListView.makeActiveFocusArea()
+                        }
                         trackListView.currentRowIndex = trackList.pCurrentIndex.translator.unnormalized
                         positionViewAtIndex(trackListView.currentRowIndex)
                         if (trackList.previewController) {

@@ -265,9 +265,9 @@ RowLayout {
     Item {
         id: speedInfo
         Layout.fillHeight: true
-        Layout.preferredWidth: 152
-        Layout.minimumWidth: 152
-        Layout.rightMargin: 10
+        Layout.preferredWidth: 156
+        Layout.minimumWidth: 156
+        Layout.rightMargin: 12
         visible: deckPerformanceDataContent.deckData.songLoaded
 
         readonly property var pQuant: Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/Quantize")
@@ -278,50 +278,65 @@ RowLayout {
         readonly property var pSpeed: Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/CurrentSpeed")
         readonly property real speedPct: (pSpeed && pSpeed.translator) ? ((pSpeed.translator.unnormalized - 1.0) * 100.0) : 0.0
 
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 6
-            anchors.rightMargin: 4
-            spacing: 8
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.left: parent.left
+            anchors.right: parent.right
+            spacing: 2
 
+            // Riga 1: Q interattivo a sinistra + pitch range (±8 verde / WIDE rosso) a destra
             Item {
-                Layout.preferredWidth: 24
-                Layout.fillHeight: true
-                Text {
-                    anchors.centerIn: parent
-                    text: "Q"
-                    color: speedInfo.qOn ? "#ff3b30" : "#6e737b"
-                    font.family: Style.fontH3.family
-                    font.pixelSize: 15
-                    font.weight: Font.Bold
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        var pq = Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/Quantize")
-                        if (pq && pq.translator) pq.translator.state = !pq.translator.state
+                width: parent.width
+                height: 18
+                Item {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 34
+                    height: 24
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Q"
+                        color: speedInfo.qOn ? "#ff3b30" : "#6e737b"
+                        font.family: Style.fontH3.family
+                        font.pixelSize: 14
+                        font.weight: Font.Bold
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            var pq = Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/Quantize")
+                            if (pq && pq.translator) pq.translator.state = !pq.translator.state
+                        }
                     }
                 }
+                Text {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: speedInfo.isWide ? "WIDE" : ("±" + speedInfo.rangeTxt.replace("%", "").replace("±", "").replace("+/-", "").trim())
+                    color: speedInfo.isWide ? "#ff3b30" : "#34c759"
+                    font.family: Style.fontH3.family
+                    font.pixelSize: 14
+                    font.weight: Font.Bold
+                }
             }
 
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                text: speedInfo.isWide ? "WIDE" : ("±" + speedInfo.rangeTxt.replace("%", "").replace("±", "").replace("+/-", "").trim())
-                color: speedInfo.isWide ? "#ff3b30" : "#34c759"
-                font.family: Style.fontH3.family
-                font.pixelSize: 15
-                font.weight: Font.Bold
-            }
-
-            Item { Layout.fillWidth: true }
-
-            Text {
-                Layout.alignment: Qt.AlignVCenter
-                text: (speedInfo.speedPct >= 0 ? "+" : "") + speedInfo.speedPct.toFixed(2) + "%"
-                color: "#34c759"
-                font.family: Style.fontH3.family
-                font.pixelSize: 15
-                font.weight: Font.Bold
+            // Riga 2: percentuale pitch (+0.00%) subito sotto al pitch range
+            Item {
+                width: parent.width
+                height: 18
+                Text {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (speedInfo.speedPct >= 0 ? "+" : "") + speedInfo.speedPct.toFixed(2) + "%"
+                    color: "#34c759"
+                    font.family: Style.fontH3.family
+                    font.pixelSize: 14
+                    font.weight: Font.Bold
+                }
             }
         }
     }

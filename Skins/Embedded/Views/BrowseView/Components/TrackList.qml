@@ -608,10 +608,6 @@ FocusScope {
                     }
 
                     if (trackListView.currentRowIndex !== trackList.pCurrentIndex.translator.unnormalized) {
-                        if (!trackListView.activeFocus && !root.dialogOpen && !root.messageBoxOpen) {
-                            trackListView.forceActiveFocus()
-                            trackListView.makeActiveFocusArea()
-                        }
                         trackListView.currentRowIndex = trackList.pCurrentIndex.translator.unnormalized
                         positionViewAtIndex(trackListView.currentRowIndex)
                         if (trackList.previewController) {
@@ -862,7 +858,18 @@ FocusScope {
                     }
                     if (pSongEditMode.translator.state) {
                         songEditCheck.toggle()
-                    } else if (previewItem.visible && !overviewItem.visible) {
+                        return
+                    }
+                    if (!isLabel && !isButton && trackLoadPossible && trackLoadPermitted &&
+                        !(streamingFlags & StreamingTrackFlags.LoginRequired) &&
+                        !(row.modelData.specialFlags & SpecialTrackFlags.Fetching)) {
+                        trackListView.currentRowIndex = index
+                        if (trackList.pCurrentIndex && trackList.pCurrentIndex.translator) {
+                            trackList.pCurrentIndex.translator.unnormalized = index
+                        }
+                        azQuickLoadPopup.openFor(index, row.modelData.song || "", row.modelData.artist || "")
+                    }
+                    if (previewItem.visible && !overviewItem.visible) {
                         const point = mapToItem(albumArtImageItem, mouse.x, mouse.y)
                         const inAlbumArt = albumArtImageItem.contains(Qt.point(point.x, point.y))
 
@@ -1864,6 +1871,141 @@ FocusScope {
                 font.pixelSize: 13
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignHCenter
+            }
+        }
+    }
+
+    // XDJ-AZ Quick-Load Popup al tocco di una traccia nel Browser (LOAD 1 / LOAD 2)
+    Rectangle {
+        id: azQuickLoadPopup
+        anchors.fill: parent
+        z: 999
+        visible: false
+        color: "#AA000000"
+
+        property int targetIndex: -1
+        property string trackTitle: ""
+        property string trackArtist: ""
+
+        function openFor(idx, title, artist) {
+            targetIndex = idx
+            trackTitle = title
+            trackArtist = artist
+            visible = true
+        }
+
+        function loadToDeck(deckNum) {
+            if (targetIndex >= 0) {
+                trackListView.currentRowIndex = targetIndex
+                if (trackList.pCurrentIndex && trackList.pCurrentIndex.translator) {
+                    trackList.pCurrentIndex.translator.unnormalized = targetIndex
+                }
+            }
+            var pLoad = Planck.getProperty("/Engine/Deck" + deckNum + "/Load")
+            if (pLoad && pLoad.translator) {
+                pLoad.translator.state = true
+            }
+            visible = false
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: azQuickLoadPopup.visible = false
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 48, 440)
+            height: 164
+            radius: 8
+            color: "#181B20"
+            border.color: "#4A5260"
+            border.width: 1.5
+
+            MouseArea { anchors.fill: parent }
+
+            Column {
+                anchors.fill: parent
+                anchors.margins: 16
+                spacing: 12
+
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    Column {
+                        width: parent.width - 34
+                        spacing: 2
+                        Text {
+                            width: parent.width
+                            text: azQuickLoadPopup.trackTitle
+                            color: "#FFFFFF"
+                            font.pixelSize: 16
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: azQuickLoadPopup.trackArtist
+                            color: "#9AA4B5"
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                        }
+                    }
+                    Rectangle {
+                        width: 28
+                        height: 28
+                        radius: 6
+                        color: closeMa.pressed ? "#3A404B" : "#26292E"
+                        border.color: "#555D6B"
+                        border.width: 1
+                        Text { anchors.centerIn: parent; text: "✕"; color: "#FFFFFF"; font.pixelSize: 13; font.bold: true }
+                        MouseArea { id: closeMa; anchors.fill: parent; onClicked: azQuickLoadPopup.visible = false }
+                    }
+                }
+
+                Row {
+                    width: parent.width
+                    height: 64
+                    spacing: 12
+
+                    Repeater {
+                        model: (typeof root !== "undefined" && root && root.scFourDeckRole) ? [1, 2, 3, 4] : [1, 2]
+                        delegate: Rectangle {
+                            required property int modelData
+                            width: (parent.width - (parent.children.length - 2) * 12) / ((typeof root !== "undefined" && root && root.scFourDeckRole) ? 4 : 2)
+                            height: 64
+                            radius: 6
+                            color: deckBtnMa.pressed ? "#007ACC" : "#26292E"
+                            border.color: deckBtnMa.pressed ? "#FFFFFF" : "#00A3FF"
+                            border.width: 1.5
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 2
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "LOAD " + modelData
+                                    color: "#FFFFFF"
+                                    font.pixelSize: 17
+                                    font.bold: true
+                                }
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "DECK " + modelData
+                                    color: "#9AA4B5"
+                                    font.pixelSize: 10
+                                    font.bold: true
+                                }
+                            }
+
+                            MouseArea {
+                                id: deckBtnMa
+                                anchors.fill: parent
+                                onClicked: azQuickLoadPopup.loadToDeck(modelData)
+                            }
+                        }
+                    }
+                }
             }
         }
     }

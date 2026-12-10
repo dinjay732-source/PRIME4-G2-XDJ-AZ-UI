@@ -76,6 +76,48 @@ RowLayout {
     }
 
     Separator {
+        visible: deckPerformanceDataContent.deckData.songLoaded
+    }
+
+    // REMAIN / TIME spostato subito a destra di LEAD
+    Column {
+        visible: deckPerformanceDataContent.deckData.songLoaded
+        Layout.alignment: Qt.AlignVCenter
+        Layout.leftMargin: 8
+        Layout.rightMargin: 6
+        spacing: -2
+        Row {
+            spacing: 2
+            Text { text: "REMAIN"; color: azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
+            Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
+            Text { text: "TIME"; color: !azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
+        }
+        Item {
+            width: Math.max(76, azLeadTimeText.implicitWidth)
+            height: 24
+            Text {
+                id: azLeadTimeText
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                text: (azLeadTime.timeInfo && azLeadTime.timeInfo.time) ? azLeadTime.timeInfo.time : "--:--"
+                color: "#FFFFFF"
+                font.family: Style.fontH3.family
+                font.pixelSize: 25
+                font.weight: Font.Light
+                lineHeight: 0.85
+            }
+            DeckInfoTimeInfo {
+                id: azLeadTime
+                anchors.fill: parent
+                opacity: 0.01
+                showMilliseconds: false
+                extraTouchHeight: 16
+                deckIndex: deckPerformanceDataContent.deckData.deckIndex
+            }
+        }
+    }
+
+    Separator {
         visible: !spacer1.visible && softTakeoverIndicators.visible
     }
     Item {

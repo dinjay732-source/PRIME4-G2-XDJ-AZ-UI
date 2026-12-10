@@ -10,8 +10,7 @@ import UIKit.Elements 1.0
 import Planck 1.0
 
 Rectangle {
-    color: "#26292E"
-    Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: "#121417"; z: 10 }
+    color: "#000000"
     Connections { id: azBlueWaveGuard; target: root; function onScWaveChanged() { if (Math.azBlueWaveLocked && root.scWave !== "blue") root.scWave = "blue" } }
     id: deckTrackDataContent
 
@@ -19,37 +18,6 @@ Rectangle {
 
     readonly property PerformanceViewDeckDataInterface deckData: deckView.deckData
     readonly property int deckIndex: deckData.deckIndex
-    readonly property var slipProp: deckIndex > 0 ? Planck.getProperty("/Engine/Deck" + deckIndex + "/Track/SlipModeActive") : null
-    property string savedPrefColor: ""
-    property string savedEngineColor: ""
-
-    function syncSlipJogColor() {
-        if (deckIndex <= 0 || !slipProp || !slipProp.translator) return
-        var active = !!slipProp.translator.state
-        var pPref = Planck.getProperty("/Client/Preferences/Profile/Application/PlayerColor" + deckIndex)
-        var pEng = Planck.getProperty("/Engine/Deck" + deckIndex + "/Color")
-        if (active) {
-            if (pPref && pPref.translator) {
-                if (savedPrefColor === "" && String(pPref.translator.color).toLowerCase() !== "#ff0000")
-                    savedPrefColor = String(pPref.translator.color)
-                pPref.translator.color = "#ff0000"
-            }
-            if (pEng && pEng.translator) {
-                if (savedEngineColor === "" && String(pEng.translator.color).toLowerCase() !== "#ff0000")
-                    savedEngineColor = String(pEng.translator.color)
-                pEng.translator.color = "#ff0000"
-            }
-        } else {
-            if (pPref && pPref.translator && savedPrefColor !== "") { pPref.translator.color = savedPrefColor; savedPrefColor = "" }
-            if (pEng && pEng.translator && savedEngineColor !== "") { pEng.translator.color = savedEngineColor; savedEngineColor = "" }
-        }
-    }
-
-    Connections {
-        target: deckTrackDataContent.slipProp ? deckTrackDataContent.slipProp.translator : null
-        function onStateChanged() { deckTrackDataContent.syncSlipJogColor() }
-    }
-
     readonly property string deckLabel: deckData.deckLabel
     readonly property bool activeDeck: deckData.activeDeck
     readonly property bool songLoaded: deckData.songLoaded
@@ -60,90 +28,52 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        spacing: 8
+        spacing: 10
 
-    AlbumArt {
-        Layout.fillHeight: true
-        Layout.minimumWidth: height
-        Layout.maximumWidth: height
-        deckIndex: deckTrackDataContent.deckIndex
-        enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
-    }
-
-    ArtistSong {
-        Layout.fillHeight: true
-        Layout.fillWidth: true
-        Layout.rightMargin: 8
-        Layout.leftMargin: 4
-
-        deckIndex: deckTrackDataContent.deckIndex
-        view: deckTrackDataContent.deckView.artistSongView
-        scroll: deckTrackDataContent.activeDeck
-
-        songTextFont: Style.fontH1
-        artistTextFont: Style.fontH3
-        enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
-    }
-
-    RowLayout {
-        visible: deckTrackDataContent.songLoaded
-
-        Layout.fillHeight: true
-        spacing: 0
-
-        Column {
-            Layout.alignment: Qt.AlignVCenter
-            Layout.rightMargin: 14
-            spacing: -2
-            Row {
-                spacing: 3
-                Text { text: "REMAIN"; color: azMainTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Bold }
-                Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Bold }
-                Text { text: "TIME"; color: !azMainTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Bold }
-            }
-            Item {
-                width: Math.max(106, azMainTimeText.implicitWidth)
-                height: 36
-                Text {
-                    id: azMainTimeText
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: (azMainTime.timeInfo && azMainTime.timeInfo.time) ? azMainTime.timeInfo.time : "--:--"
-                    color: "#FFFFFF"
-                    font.family: Style.fontH3.family
-                    font.pixelSize: 40
-                    font.weight: Font.Light
-                    lineHeight: 0.85
-                }
-                DeckInfoTimeInfo {
-                    id: azMainTime
-                    anchors.fill: parent
-                    opacity: 0.01
-                    showMilliseconds: false
-                    extraTouchHeight: 24
-                    deckIndex: deckTrackDataContent.deckIndex
-                }
-            }
-        }
-
-        Separator {
-            height: 32
-        }
-
-        KeyInfo {
-            Layout.fillHeight: true
-            font: Style.fontH0
-            offsetFont: Style.fontH3
-            deckIndex: deckTrackDataContent.deckIndex
-            displayOffset: true
-            keyEditorController: deckView && deckView.keyEditor
-        }
-
-        Separator {
-            height: 32
-        }
-
+        // Riquadro grigio (#26292E) ben proporzionato SOLO dietro copertina e titolo/artista
         Rectangle {
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            Layout.topMargin: 2
+            Layout.bottomMargin: 2
+            color: "#26292E"
+            radius: 4
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 4
+                anchors.rightMargin: 8
+                anchors.topMargin: 3
+                anchors.bottomMargin: 3
+                spacing: 8
+
+                AlbumArt {
+                    Layout.fillHeight: true
+                    Layout.minimumWidth: height
+                    Layout.maximumWidth: height
+                    deckIndex: deckTrackDataContent.deckIndex
+                    enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
+                }
+
+                ArtistSong {
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 2
+
+                    deckIndex: deckTrackDataContent.deckIndex
+                    view: deckTrackDataContent.deckView.artistSongView
+                    scroll: deckTrackDataContent.activeDeck
+
+                    songTextFont: Style.fontH1
+                    artistTextFont: Style.fontH3
+                    enableTrackInfo: deckTrackDataContent.canOpenTrackInfo
+                }
+            }
+        }
+
+        // Riquadro bianco BPM a destra su fondo nero
+        Rectangle {
+            visible: deckTrackDataContent.songLoaded
             Layout.preferredHeight: 62
             Layout.minimumHeight: 62
             Layout.maximumHeight: 62
@@ -192,8 +122,6 @@ Rectangle {
                 }
             }
         }
-    }
-
     }
 
     Rectangle {

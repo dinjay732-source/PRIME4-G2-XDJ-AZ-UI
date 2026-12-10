@@ -112,7 +112,7 @@ Control {
             visible: control.isConsoleMini
             Layout.fillHeight: true
             Layout.preferredWidth: 162
-            color: "#26292E"
+            color: "#000000"
 
             Column {
                 visible: control.deckData.songLoaded

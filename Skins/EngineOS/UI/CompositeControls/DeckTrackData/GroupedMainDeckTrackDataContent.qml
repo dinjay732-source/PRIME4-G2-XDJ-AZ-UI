@@ -36,7 +36,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.topMargin: 2
             Layout.bottomMargin: 2
-            color: "#26292E"
+            color: "#000000"
             radius: 4
 
             RowLayout {

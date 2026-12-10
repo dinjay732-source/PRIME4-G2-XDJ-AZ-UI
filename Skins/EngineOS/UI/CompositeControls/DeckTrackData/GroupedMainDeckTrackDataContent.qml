@@ -28,7 +28,7 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        spacing: 10
+        spacing: 4
 
         // Riquadro grigio (#26292E) ben proporzionato SOLO dietro copertina e titolo/artista
         Rectangle {
@@ -42,7 +42,7 @@ Rectangle {
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 4
-                anchors.rightMargin: 8
+                anchors.rightMargin: 4
                 anchors.topMargin: 3
                 anchors.bottomMargin: 3
                 spacing: 8
@@ -79,7 +79,7 @@ Rectangle {
             Layout.maximumHeight: 62
             Layout.preferredWidth: 156
             Layout.minimumWidth: 156
-            Layout.rightMargin: 8
+            Layout.rightMargin: 4
             Layout.alignment: Qt.AlignVCenter
             clip: true
             color: "#000000"

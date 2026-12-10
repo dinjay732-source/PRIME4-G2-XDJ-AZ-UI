@@ -51,50 +51,25 @@ RowLayout {
     }
 
     Separator {
-        visible: !spacer1.visible && syncIndicator.visible
-    }
-    Item {
-        id: spacer1
-        Layout.fillWidth: true
-        visible: deckPerformanceDataContent.isRemoteDeck
-    }
-
-    JP07SyncIndicator {
-        id: syncIndicator
-
-        Layout.fillWidth: false
-        Layout.preferredHeight: 24
-        Layout.minimumWidth: 164
-        Layout.preferredWidth: 164
-        Layout.maximumWidth: 164
-        Layout.leftMargin: 6
-        Layout.rightMargin: 6
-        Layout.alignment: Qt.AlignCenter
-
-        visible: !deckPerformanceDataContent.isRemoteDeck
-        deckIndex: deckPerformanceDataContent.deckData.deckIndex
-    }
-
-    Separator {
         visible: deckPerformanceDataContent.deckData.songLoaded
     }
 
-    // REMAIN / TIME spostato subito a destra di LEAD
+    // REMAIN / TIME ingrandito (36px) e spostato a sinistra al posto di LEAD
     Column {
         visible: deckPerformanceDataContent.deckData.songLoaded
         Layout.alignment: Qt.AlignVCenter
-        Layout.leftMargin: 8
-        Layout.rightMargin: 6
+        Layout.leftMargin: 10
+        Layout.rightMargin: 8
         spacing: -2
         Row {
-            spacing: 2
-            Text { text: "REMAIN"; color: azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
-            Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
-            Text { text: "TIME"; color: !azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
+            spacing: 3
+            Text { text: "REMAIN"; color: azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
+            Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
+            Text { text: "TIME"; color: !azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
         }
         Item {
-            width: Math.max(92, azLeadTimeText.implicitWidth)
-            height: 30
+            width: Math.max(102, azLeadTimeText.implicitWidth)
+            height: 32
             Text {
                 id: azLeadTimeText
                 anchors.left: parent.left
@@ -102,7 +77,7 @@ RowLayout {
                 text: (azLeadTime.timeInfo && azLeadTime.timeInfo.time) ? azLeadTime.timeInfo.time : "--:--"
                 color: "#FFFFFF"
                 font.family: Style.fontH3.family
-                font.pixelSize: 32
+                font.pixelSize: 36
                 font.weight: Font.Light
                 lineHeight: 0.85
             }
@@ -118,7 +93,7 @@ RowLayout {
     }
 
     Separator {
-        visible: !spacer1.visible && softTakeoverIndicators.visible
+        visible: softTakeoverIndicators.visible
     }
     Item {
         // Reserve the Cue slot even without a cue: LEAD never changes width.
@@ -267,7 +242,7 @@ RowLayout {
         Layout.fillHeight: true
         Layout.preferredWidth: 156
         Layout.minimumWidth: 156
-        Layout.rightMargin: 12
+        Layout.rightMargin: 8
         visible: deckPerformanceDataContent.deckData.songLoaded
 
         readonly property var pQuant: Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/Quantize")
@@ -282,17 +257,17 @@ RowLayout {
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: parent.left
             anchors.right: parent.right
-            spacing: 2
+            spacing: 0
 
             // Riga 1: Q interattivo a sinistra + pitch range (±8 verde / WIDE rosso) a destra
             Item {
                 width: parent.width
-                height: 18
+                height: 16
                 Item {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     width: 34
-                    height: 24
+                    height: 22
                     Text {
                         anchors.left: parent.left
                         anchors.leftMargin: 4
@@ -300,7 +275,7 @@ RowLayout {
                         text: "Q"
                         color: speedInfo.qOn ? "#ff3b30" : "#6e737b"
                         font.family: Style.fontH3.family
-                        font.pixelSize: 14
+                        font.pixelSize: 13
                         font.weight: Font.Bold
                     }
                     MouseArea {
@@ -318,15 +293,15 @@ RowLayout {
                     text: speedInfo.isWide ? "WIDE" : ("±" + speedInfo.rangeTxt.replace("%", "").replace("±", "").replace("+/-", "").trim())
                     color: speedInfo.isWide ? "#ff3b30" : "#34c759"
                     font.family: Style.fontH3.family
-                    font.pixelSize: 14
+                    font.pixelSize: 13
                     font.weight: Font.Bold
                 }
             }
 
-            // Riga 2: percentuale pitch (+0.00%) subito sotto al pitch range
+            // Riga 2: percentuale pitch (+0.00%) allineata sotto al pitch range
             Item {
                 width: parent.width
-                height: 18
+                height: 16
                 Text {
                     anchors.right: parent.right
                     anchors.rightMargin: 4
@@ -334,7 +309,7 @@ RowLayout {
                     text: (speedInfo.speedPct >= 0 ? "+" : "") + speedInfo.speedPct.toFixed(2) + "%"
                     color: "#34c759"
                     font.family: Style.fontH3.family
-                    font.pixelSize: 14
+                    font.pixelSize: 13
                     font.weight: Font.Bold
                 }
             }

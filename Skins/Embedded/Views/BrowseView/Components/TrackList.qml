@@ -1031,6 +1031,7 @@ FocusScope {
                     PreviewProgress {
                         id: previewProgress
                         objectName: "previewProgress"
+                        visible: !overviewItem.visible
                     }
                     Preview {
                         id: previewItem

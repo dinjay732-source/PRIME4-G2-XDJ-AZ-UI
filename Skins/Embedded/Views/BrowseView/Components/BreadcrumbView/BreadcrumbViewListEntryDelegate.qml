@@ -129,23 +129,21 @@ AIRTouchListDelegate {
                 topMargin: 0
                 fill: parent
             }
-            border.color: delegate.isInFocus ? Style.focus02Color : Style.focus01Color
+            border.color: delegate.isInFocus ? "#38BDF8" : "#007ACC"
             Behavior on border.color {
                 enabled: delegate.animateBackground
                 ColorAnimation {
                     duration: Style.animationDuration
                 }
             }
-            border.width: delegate.isCurrentRow ? 2 : 0
+            border.width: delegate.isCurrentRow ? 1.5 : 0
             color: {
-                if (isCurrentTrackCollection) {
-                    if (delegate.isInFocus) {
-                        Style.focus02Color
-                    } else {
-                        Style.focus01Color
-                    }
+                if (delegate.isCurrentRow && delegate.isInFocus) {
+                    "#007ACC"
+                } else if (isCurrentTrackCollection || delegate.isCurrentRow) {
+                    "#0C2E4E"
                 } else {
-                    Style.surface01Color
+                    delegate.index % 2 === 0 ? "#000000" : "#14171D"
                 }
             }
             Behavior on color {
@@ -153,6 +151,23 @@ AIRTouchListDelegate {
                 ColorAnimation {
                     duration: Style.animationDuration
                 }
+            }
+
+            // Sottile linea divisoria orizzontale e bordo verticale destro tra albero cartelle e lista tracce
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: "#222630"
+                visible: !delegate.isCurrentRow
+            }
+            Rectangle {
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                anchors.right: parent.right
+                width: 1
+                color: "#2A2F3A"
             }
         }
 
@@ -181,7 +196,7 @@ AIRTouchListDelegate {
             height: 22
             source: delegate.iconImage
             visible: delegate.iconImage
-            color: delegate.isCurrentRow ? Style.icon02Color : Style.font01Color
+            color: delegate.isCurrentRow ? "#FFFFFF" : (delegate.hasChildren ? "#F59E0B" : "#38BDF8")
             useOriginal: !delegate.iconAdjustsForDayMode
         }
 
@@ -208,7 +223,7 @@ AIRTouchListDelegate {
                 }
                 height: delegate.height / 2 + 2
 
-                color: delegate.isCurrentRow ? Style.font02Color : Style.font01Color
+                color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#FFFFFF" : "#E2E8F0"
                 scroll: delegate.isCurrentRow && delegate.isInFocus
             }
 

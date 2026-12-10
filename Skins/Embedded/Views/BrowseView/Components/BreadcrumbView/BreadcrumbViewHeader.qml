@@ -116,10 +116,8 @@ MouseArea {
         id: background
         anchors.fill: parent
         color: breadcrumbViewHeader.isSelected
-            ? breadcrumbViewHeader.isInFocus
-                ? Style.focus02Color
-                : Style.focus01Color
-            : Style.surface01Color
+            ? (breadcrumbViewHeader.isInFocus ? "#007ACC" : "#0C2E4E")
+            : "#181B20"
         property alias isAnimating: headerColorAnimation.running
 
         border {
@@ -140,7 +138,7 @@ MouseArea {
             x: 24
             anchors.verticalCenter: parent.verticalCenter
             source: Qt.resolvedUrl("img/arrow.png")
-            color: breadcrumbViewHeader.isSelected ? Style.icon02Color : Style.icon01Color
+            color: breadcrumbViewHeader.isSelected ? "#FFFFFF" : "#38BDF8"
             Behavior on color {
                 ColorAnimation {
                     duration: 150
@@ -223,6 +221,21 @@ MouseArea {
                     family: root.robotoRegularFontLoader.name
                 }
             }
+        }
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: "#2D333F"
+        }
+        Rectangle {
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            width: 1
+            color: "#2A2F3A"
         }
 
         Spinner {

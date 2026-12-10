@@ -25,7 +25,16 @@ MouseArea {
 
     onClicked: {
         if (typeof sourceScreen !== "undefined" && sourceScreen) sourceScreen.startupHold = false
+        var ev = parent
+        while (ev) {
+            if (typeof ev.startupSourceHold !== "undefined") { ev.startupSourceHold = false; break }
+            ev = ev.parent
+        }
         Planck.librarianController.browserSourceControllerPtr().select(modelIndex)
+        var pSel = Planck.getProperty("/GUI/SelectDatabaseSource")
+        if (pSel && pSel.translator) pSel.translator.state = false
+        var pShow = Planck.getProperty("/GUI/ShowBrowseView")
+        if (pShow && pShow.translator) pShow.translator.state = true
     }
 
     Rectangle {

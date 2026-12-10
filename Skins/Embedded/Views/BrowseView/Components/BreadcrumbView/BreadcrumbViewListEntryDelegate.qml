@@ -191,12 +191,36 @@ AIRTouchListDelegate {
             border.width: 1
             border.color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#FFFFFF" : (delegate.hasChildren ? "#F59E0B" : "#38BDF8")
 
-            Text {
+            // Icona vettoriale Playlist (3 linee orizzontali Rekordbox)
+            Column {
+                visible: !delegate.hasChildren
                 anchors.centerIn: parent
-                text: delegate.hasChildren ? "📁" : "☰"
-                color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#FFFFFF" : (delegate.hasChildren ? "#F59E0B" : "#38BDF8")
-                font.pixelSize: delegate.hasChildren ? 11 : 12
-                font.bold: true
+                spacing: 2.5
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        width: 12
+                        height: 1.8
+                        radius: 0.5
+                        color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#FFFFFF" : "#38BDF8"
+                    }
+                }
+            }
+
+            // Icona vettoriale Cartella (linguetta + corpo oro Rekordbox)
+            Item {
+                visible: delegate.hasChildren
+                anchors.centerIn: parent
+                width: 14
+                height: 11
+                Rectangle {
+                    x: 0; y: 0; width: 6; height: 2.5; radius: 0.5
+                    color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#FFFFFF" : "#F59E0B"
+                }
+                Rectangle {
+                    x: 0; y: 2; width: 14; height: 9; radius: 1
+                    color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#FFFFFF" : "#F59E0B"
+                }
             }
         }
 

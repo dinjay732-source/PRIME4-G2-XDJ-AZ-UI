@@ -81,7 +81,7 @@ Control {
                 needleDropEnabled: true
                 timeBarOnlyOnActiveDeck: false
                 darkenInactiveDeck: true
-                backgroundColor: Style.surface01Color
+                backgroundColor: control.isConsoleMini ? "#000000" : Style.surface01Color
                 invisibleActiveAreaWidthAtBeginning: 10
                 invisibleActiveAreaWidthAtEnd: 0
             }
@@ -225,7 +225,7 @@ Control {
     }
 
     background: Rectangle {
-        color: Style.surface01Color
+        color: control.isConsoleMini ? "#000000" : Style.surface01Color
     }
 
     states: [

@@ -26,6 +26,11 @@ Control {
     ]
     readonly property bool canOpenTrackInfo: songLoaded && !isRemoteDeck
 
+    background: Rectangle {
+        color: "#26292E"
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: "#121417" }
+    }
+
     contentItem: Item {
         clip: true
 

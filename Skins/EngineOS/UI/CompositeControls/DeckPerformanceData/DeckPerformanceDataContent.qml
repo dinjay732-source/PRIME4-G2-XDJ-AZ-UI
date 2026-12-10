@@ -54,17 +54,18 @@ RowLayout {
         visible: deckPerformanceDataContent.deckData.songLoaded
     }
 
-    // REMAIN / TIME ancorato in alto e centrato sopra al contatore 48px
+    // REMAIN / TIME ben separato sopra ai numeri senza sovrapposizione
     Item {
         visible: deckPerformanceDataContent.deckData.songLoaded
         Layout.fillHeight: true
-        Layout.preferredWidth: Math.max(138, azLeadTimeText.implicitWidth)
+        Layout.preferredWidth: Math.max(132, azLeadTimeText.implicitWidth)
         Layout.leftMargin: 10
         Layout.rightMargin: 8
 
         Row {
+            z: 5
             anchors.top: parent.top
-            anchors.topMargin: 0
+            anchors.topMargin: -9
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 3
             Text { text: "REMAIN"; color: azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
@@ -74,15 +75,15 @@ RowLayout {
 
         Text {
             id: azLeadTimeText
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: -4
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 5
             anchors.horizontalCenter: parent.horizontalCenter
             text: (azLeadTime.timeInfo && azLeadTime.timeInfo.time) ? azLeadTime.timeInfo.time : "--:--"
             color: "#FFFFFF"
             font.family: Style.fontH3.family
-            font.pixelSize: 48
+            font.pixelSize: 44
             font.weight: Font.Normal
-            lineHeight: 0.74
+            lineHeight: 0.76
         }
 
         DeckInfoTimeInfo {

@@ -1119,6 +1119,64 @@ FocusScope {
                         id: lengthTextItem
                         objectName: "lengthTextItem"
                     }
+
+                    // Pioneer XDJ-RX3 style inline LOAD 1 / LOAD 2 (/ 3 / 4) buttons on selected track row
+                    Row {
+                        id: rx3InlineLoadRow
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        z: 20
+                        spacing: 5
+                        visible: isCurrentRow &&
+                            !row.isButton &&
+                            !row.isLabel &&
+                            !row.isPlaylist &&
+                            !(pSongEditMode && pSongEditMode.translator && pSongEditMode.translator.state) &&
+                            trackLoadPossible
+
+                        readonly property bool isFourDeck: {
+                            var dv = PlanckGUI.views.performanceViewController && PlanckGUI.views.performanceViewController.deckController
+                                ? PlanckGUI.views.performanceViewController.deckController.deckViews : null
+                            return !!(dv && dv.length >= 4 && dv[2] && dv[2].deckData && dv[2].deckData.activeDeck)
+                        }
+
+                        Repeater {
+                            model: rx3InlineLoadRow.isFourDeck ? [1, 2, 3, 4] : [1, 2]
+
+                            Rectangle {
+                                required property int modelData
+                                width: rx3InlineLoadRow.isFourDeck ? (modelData === 1 ? 66 : 34) : 74
+                                height: 28
+                                radius: 4
+                                color: rx3LoadMa.pressed ? "#00A8FF" : "#151920"
+                                border.width: 1.5
+                                border.color: rx3LoadMa.pressed ? "#FFFFFF" : "#38BDF8"
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: (!rx3InlineLoadRow.isFourDeck || modelData === 1) ? ("LOAD " + modelData) : String(modelData)
+                                    color: rx3LoadMa.pressed ? "#000000" : "#FFFFFF"
+                                    font.family: Style.fontH3.family
+                                    font.pixelSize: 12
+                                    font.weight: Font.Bold
+                                }
+
+                                MouseArea {
+                                    id: rx3LoadMa
+                                    anchors.fill: parent
+                                    preventStealing: true
+                                    onClicked: mouse => {
+                                        mouse.accepted = true
+                                        var pLoad = Planck.getProperty("/Client/Librarian/LoadToDeck" + modelData)
+                                        if (pLoad && pLoad.translator) {
+                                            pLoad.translator.state = true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     PreviewWarning {
                         id: previewWarningItem
                     }

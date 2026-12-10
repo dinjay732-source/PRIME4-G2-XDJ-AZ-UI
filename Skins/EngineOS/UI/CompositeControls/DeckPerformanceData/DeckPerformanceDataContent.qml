@@ -68,8 +68,8 @@ RowLayout {
             Text { text: "TIME"; color: !azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
         }
         Item {
-            width: Math.max(102, azLeadTimeText.implicitWidth)
-            height: 32
+            width: Math.max(138, azLeadTimeText.implicitWidth)
+            height: 36
             Text {
                 id: azLeadTimeText
                 anchors.left: parent.left
@@ -77,9 +77,9 @@ RowLayout {
                 text: (azLeadTime.timeInfo && azLeadTime.timeInfo.time) ? azLeadTime.timeInfo.time : "--:--"
                 color: "#FFFFFF"
                 font.family: Style.fontH3.family
-                font.pixelSize: 36
-                font.weight: Font.Light
-                lineHeight: 0.85
+                font.pixelSize: 48
+                font.weight: Font.Normal
+                lineHeight: 0.76
             }
             DeckInfoTimeInfo {
                 id: azLeadTime

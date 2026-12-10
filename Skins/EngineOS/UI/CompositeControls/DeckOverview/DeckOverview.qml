@@ -32,7 +32,7 @@ Control {
 
         // XDJ-AZ 4-deck: REMAIN / TIME grande tutto a sinistra della overview
         Column {
-            visible: control.isConsoleMini
+            visible: control.isConsoleMini && control.deckData.songLoaded
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 4
             Layout.preferredWidth: 88
@@ -52,7 +52,7 @@ Control {
                     text: (control.deckData.songLoaded && azOvTime.timeInfo && azOvTime.timeInfo.time) ? azOvTime.timeInfo.time : "--:--"
                     color: "#FFFFFF"
                     font.family: Style.fontH3.family
-                    font.pixelSize: 30
+                    font.pixelSize: 34
                     font.weight: Font.Light
                     lineHeight: 0.85
                 }
@@ -112,7 +112,7 @@ Control {
             visible: control.isConsoleMini && control.deckData.songLoaded
             Layout.alignment: Qt.AlignVCenter
             Layout.rightMargin: 14
-            Layout.preferredWidth: 144
+            Layout.preferredWidth: 146
             spacing: 2
 
             readonly property var pQuant: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/Quantize")
@@ -140,7 +140,7 @@ Control {
                     anchors.right: parent.right
                     anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
-                    text: parent.parent.isWide ? "WIDE" : parent.parent.rangeTxt.replace("%", "")
+                    text: parent.parent.isWide ? "WIDE" : ("±" + parent.parent.rangeTxt.replace("%", "").replace("±", "").replace("+/-", "").trim())
                     color: parent.parent.isWide ? "#ff3b30" : "#34c759"
                     font.family: Style.fontH3.family
                     font.pixelSize: 13

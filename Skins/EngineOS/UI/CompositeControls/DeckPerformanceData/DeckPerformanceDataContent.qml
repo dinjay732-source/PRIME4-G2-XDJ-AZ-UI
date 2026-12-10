@@ -54,14 +54,16 @@ RowLayout {
         visible: deckPerformanceDataContent.deckData.songLoaded
     }
 
-    // REMAIN / TIME ingrandito (36px) e spostato a sinistra al posto di LEAD
+    // REMAIN / TIME centrato e leggermente rialzato sopra al contatore 48px
     Column {
         visible: deckPerformanceDataContent.deckData.songLoaded
         Layout.alignment: Qt.AlignVCenter
+        Layout.topMargin: -2
         Layout.leftMargin: 10
         Layout.rightMargin: 8
-        spacing: -2
+        spacing: -5
         Row {
+            anchors.horizontalCenter: parent.horizontalCenter
             spacing: 3
             Text { text: "REMAIN"; color: azLeadTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
             Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 10; font.weight: Font.Bold }
@@ -72,8 +74,9 @@ RowLayout {
             height: 36
             Text {
                 id: azLeadTimeText
-                anchors.left: parent.left
+                anchors.horizontalCenter: parent.horizontalCenter
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: 2
                 text: (azLeadTime.timeInfo && azLeadTime.timeInfo.time) ? azLeadTime.timeInfo.time : "--:--"
                 color: "#FFFFFF"
                 font.family: Style.fontH3.family

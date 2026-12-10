@@ -25,9 +25,47 @@ Control {
     readonly property PerformanceViewDeckDataInterface deckData: deckView.deckData
 
     property alias needleLockMouseAreaPressed: waveformOverview.needleLockMouseAreaPressed
+    readonly property bool isConsoleMini: control.deckView.deckGroupMode === PerformanceViewDeckControllerInterface.Grouped && control.deckView.deckSizeMode === PerformanceViewDeckInterface.Mini
 
     contentItem: RowLayout {
-        spacing: 32
+        spacing: control.isConsoleMini ? 8 : 32
+
+        // XDJ-AZ 4-deck: REMAIN / TIME grande tutto a sinistra della overview
+        Column {
+            visible: control.isConsoleMini
+            Layout.alignment: Qt.AlignVCenter
+            Layout.leftMargin: 4
+            Layout.preferredWidth: 88
+            spacing: -2
+            Row {
+                spacing: 3
+                Text { text: "REMAIN"; color: azOvTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Bold }
+                Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Bold }
+                Text { text: "TIME"; color: !azOvTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 9; font.weight: Font.Bold }
+            }
+            Item {
+                width: 88
+                height: 30
+                Text {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (control.deckData.songLoaded && azOvTime.timeInfo && azOvTime.timeInfo.time) ? azOvTime.timeInfo.time : "--:--"
+                    color: "#FFFFFF"
+                    font.family: Style.fontH3.family
+                    font.pixelSize: 30
+                    font.weight: Font.Light
+                    lineHeight: 0.85
+                }
+                DeckInfoTimeInfo {
+                    id: azOvTime
+                    anchors.fill: parent
+                    opacity: 0.01
+                    showMilliseconds: false
+                    extraTouchHeight: 16
+                    deckIndex: control.deckData.deckIndex
+                }
+            }
+        }
 
         Item {
             Layout.fillHeight: true
@@ -66,6 +104,63 @@ Control {
 
                 deckIndex: control.deckData.deckIndex
                 deckLoaded: control.deckData.songLoaded
+            }
+        }
+
+        // XDJ-AZ 4-deck: Q rosso + range/percentuale pitch verde sotto i riquadri bianchi BPM
+        Column {
+            visible: control.isConsoleMini && control.deckData.songLoaded
+            Layout.alignment: Qt.AlignVCenter
+            Layout.rightMargin: 14
+            Layout.preferredWidth: 144
+            spacing: 2
+
+            readonly property var pQuant: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/Quantize")
+            readonly property bool qOn: pQuant && pQuant.translator && !!pQuant.translator.state
+            readonly property var pRange: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/SpeedRange")
+            readonly property string rangeTxt: (pRange && pRange.translator && pRange.translator.string) ? String(pRange.translator.string) : "±8%"
+            readonly property bool isWide: rangeTxt.toUpperCase().indexOf("WIDE") >= 0 || rangeTxt.indexOf("100") >= 0
+            readonly property var pSpeed: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/CurrentSpeed")
+            readonly property real speedPct: (pSpeed && pSpeed.translator) ? ((pSpeed.translator.unnormalized - 1.0) * 100.0) : 0.0
+
+            Item {
+                width: parent.width
+                height: 16
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Q"
+                    color: parent.parent.qOn ? "#ff3b30" : "#6e737b"
+                    font.family: Style.fontH3.family
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                }
+                Text {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: parent.parent.isWide ? "WIDE" : parent.parent.rangeTxt.replace("%", "")
+                    color: parent.parent.isWide ? "#ff3b30" : "#34c759"
+                    font.family: Style.fontH3.family
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                }
+            }
+
+            Item {
+                width: parent.width
+                height: 16
+                Text {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: (parent.parent.speedPct >= 0 ? "+" : "") + parent.parent.speedPct.toFixed(2) + "%"
+                    color: "#34c759"
+                    font.family: Style.fontH3.family
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                }
             }
         }
 
@@ -142,8 +237,8 @@ Control {
 
             PropertyChanges {
                 target: control
-                Layout.minimumHeight: 32
-                Layout.maximumHeight: 32
+                Layout.minimumHeight: 46
+                Layout.maximumHeight: 46
             }
             PropertyChanges {
                 target: waveformOverview

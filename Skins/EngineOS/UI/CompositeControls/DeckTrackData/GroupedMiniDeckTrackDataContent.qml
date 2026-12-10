@@ -111,77 +111,16 @@ Control {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumWidth: 0
-                spacing: 5
+                spacing: 6
                 visible: deckTrackDataContent.songLoaded
 
-                Column {
-                    Layout.alignment: Qt.AlignVCenter
-                    Layout.preferredWidth: Math.max(92, azMiniTimeText.implicitWidth)
-                    Layout.rightMargin: 6
-                    spacing: -2
-                    Row {
-                        spacing: 2
-                        Text { text: "REMAIN"; color: azMiniTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
-                        Text { text: "/"; color: "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
-                        Text { text: "TIME"; color: !azMiniTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
-                    }
-                    Item {
-                        width: Math.max(92, azMiniTimeText.implicitWidth)
-                        height: 28
-                        Text {
-                            id: azMiniTimeText
-                            anchors.left: parent.left
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.verticalCenterOffset: -2
-                            text: (azMiniTime.timeInfo && azMiniTime.timeInfo.time) ? azMiniTime.timeInfo.time : "--:--"
-                            color: "#FFFFFF"
-                            font.family: Style.fontH3.family
-                            font.pixelSize: 25
-                            font.weight: Font.Light
-                            lineHeight: 0.85
-                        }
-                        DeckInfoTimeInfo {
-                            id: azMiniTime
-                            anchors.fill: parent
-                            opacity: 0.01
-                            showMilliseconds: false
-                            extraTouchHeight: 16
-                            deckIndex: deckTrackDataContent.deckIndex
-                        }
-                    }
-                }
+                KeyInfo { Layout.fillHeight: true; offsetFont: Style.fontH3; extraTouchHeight: 16; displayOffset: true; deckIndex: deckTrackDataContent.deckIndex; keyEditorController: deckView && deckView.keyEditor }
 
-                Separator { height: 20 }
+                Separator { height: 16 }
 
-                AutoLoop { id: autoLoop; Layout.fillWidth: false; Layout.alignment: Qt.AlignVCenter; Layout.preferredWidth: 40; deckIndex: deckTrackDataContent.deckView.deckData.deckIndex; view: deckTrackDataContent.deckView.autoLoopView; spacing: 2; iconWidth: 13; iconHeight: 9; textFont: Style.fontH3 }
+                AutoLoop { id: autoLoop; Layout.fillWidth: false; Layout.alignment: Qt.AlignVCenter; Layout.preferredWidth: 42; deckIndex: deckTrackDataContent.deckView.deckData.deckIndex; view: deckTrackDataContent.deckView.autoLoopView; spacing: 2; iconWidth: 13; iconHeight: 9; textFont: Style.fontH3 }
 
-                BeatJump { id: beatJump; view: deckTrackDataContent.deckView.beatJumpView; deckIndex: deckTrackDataContent.deckView.deckData.deckIndex; spacing: 2; iconWidth: 13; iconHeight: 9; Layout.fillWidth: false; textFont: Style.fontH3; Layout.preferredWidth: 44; Layout.alignment: Qt.AlignVCenter; visible: Config.audio.deck.hasBeatJump }
-
-                Separator { height: 18 }
-
-                readonly property var pQuant: Planck.getProperty("/Engine/Deck" + deckTrackDataContent.deckIndex + "/Quantize")
-                readonly property bool qOn: pQuant && pQuant.translator && !!pQuant.translator.state
-
-                Text { text: "Q"; color: parent.qOn ? "#ff3b30" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 11; font.weight: Font.Bold; Layout.alignment: Qt.AlignVCenter }
-                SoftTakeoverIndicators { iconWidth: 10; iconHeight: 8; flow: Flow.LeftToRight; spacing: -4; speedOffsetIsUp: deckTrackDataContent.deckView.speedOffsetIsUp; speedOffsetIsDown: deckTrackDataContent.deckView.speedOffsetIsDown }
-                SpeedInfo {
-                    id: miniSpeedInfo
-                    clip: true
-                    Layout.preferredWidth: Math.max(78, implicitWidth)
-                    Layout.minimumWidth: 78
-                    Layout.fillHeight: true
-                    speedState: deckTrackDataContent.deckData.speedState
-                    speedRange: deckTrackDataContent.deckData.speedRange
-                    speedRangeTextFont: Style.fontH3
-                    speedRangeTextWidth: 0
-                    speedRangeTextHorizontalAlignment: Text.AlignLeft
-                    speedStateTextFont: Style.fontH3
-                    speedStateTextWidth: 0
-                    speedStateTextHorizontalAlignment: Text.AlignLeft
-                    textLayoutAlignment: Qt.AlignLeft | Qt.AlignVCenter
-                    columnSpacing: 4
-                    flat: true
-                }
+                BeatJump { id: beatJump; view: deckTrackDataContent.deckView.beatJumpView; deckIndex: deckTrackDataContent.deckView.deckData.deckIndex; spacing: 2; iconWidth: 13; iconHeight: 9; Layout.fillWidth: false; textFont: Style.fontH3; Layout.preferredWidth: 46; Layout.alignment: Qt.AlignVCenter; visible: Config.audio.deck.hasBeatJump }
 
                 Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
             }

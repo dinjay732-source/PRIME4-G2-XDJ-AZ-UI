@@ -115,7 +115,8 @@ Control {
 
                 Column {
                     Layout.alignment: Qt.AlignVCenter
-                    Layout.preferredWidth: Math.max(66, azMiniTimeText.implicitWidth)
+                    Layout.preferredWidth: Math.max(92, azMiniTimeText.implicitWidth)
+                    Layout.rightMargin: 6
                     spacing: -2
                     Row {
                         spacing: 2
@@ -124,17 +125,17 @@ Control {
                         Text { text: "TIME"; color: !azMiniTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
                     }
                     Item {
-                        width: Math.max(66, azMiniTimeText.implicitWidth)
-                        height: 24
+                        width: Math.max(92, azMiniTimeText.implicitWidth)
+                        height: 28
                         Text {
                             id: azMiniTimeText
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
-                            anchors.verticalCenterOffset: -4
+                            anchors.verticalCenterOffset: -3
                             text: (azMiniTime.timeInfo && azMiniTime.timeInfo.time) ? azMiniTime.timeInfo.time : "--:--"
                             color: "#FFFFFF"
                             font.family: Style.fontH3.family
-                            font.pixelSize: 22
+                            font.pixelSize: 28
                             font.weight: Font.Light
                             lineHeight: 0.85
                         }
@@ -149,11 +150,7 @@ Control {
                     }
                 }
 
-                Separator { height: 18 }
-
-                KeyInfo { Layout.fillHeight: true; offsetFont: Style.fontH3; extraTouchHeight: 16; displayOffset: true; deckIndex: deckTrackDataContent.deckIndex; keyEditorController: deckView && deckView.keyEditor }
-
-                Separator { height: 18 }
+                Separator { height: 20 }
 
                 AutoLoop { id: autoLoop; Layout.fillWidth: false; Layout.alignment: Qt.AlignVCenter; Layout.preferredWidth: 40; deckIndex: deckTrackDataContent.deckView.deckData.deckIndex; view: deckTrackDataContent.deckView.autoLoopView; spacing: 2; iconWidth: 13; iconHeight: 9; textFont: Style.fontH3 }
 

@@ -202,26 +202,4 @@ Item {
             }
         }
     }
-
-    // Slip Mode Red Jog LED Ring (Pioneer CDJ-3000 / XDJ-AZ behavior)
-    readonly property var slipProp: deckIndex > 0 ? Planck.getProperty("/Engine/Deck" + deckIndex + "/Track/SlipModeActive") : null
-    readonly property bool isSlipActive: !!(slipProp && slipProp.translator && slipProp.translator.state)
-    property string savedDeckColor: ""
-
-    onIsSlipActiveChanged: {
-        if (deckIndex <= 0) return
-        var prefProp = Planck.getProperty("/Client/Preferences/Profile/Application/PlayerColor" + deckIndex)
-        var deckProp = Planck.getProperty("/Engine/Deck" + deckIndex + "/Color")
-        if (!prefProp || !prefProp.translator) return
-        var cur = String(prefProp.translator.color)
-        if (isSlipActive) {
-            if (savedDeckColor === "" && cur.toLowerCase() !== "#ff0000") savedDeckColor = cur
-            prefProp.translator.color = "#ff0000"
-            if (deckProp && deckProp.translator) deckProp.translator.color = "#ff0000"
-        } else if (savedDeckColor !== "") {
-            prefProp.translator.color = savedDeckColor
-            if (deckProp && deckProp.translator) deckProp.translator.color = savedDeckColor
-            savedDeckColor = ""
-        }
-    }
 }

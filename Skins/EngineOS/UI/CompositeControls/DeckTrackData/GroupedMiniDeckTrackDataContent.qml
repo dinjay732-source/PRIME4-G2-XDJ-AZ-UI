@@ -91,14 +91,15 @@ Control {
             anchors.rightMargin: 6
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            clip: true
-            spacing: 2
+            spacing: 1
 
             ArtistSong {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                Layout.preferredHeight: 38
-                Layout.minimumHeight: 38
+                Layout.preferredHeight: 30
+                Layout.minimumHeight: 30
+                songTextFont: Style.fontH2
+                artistTextFont: Style.fontH4
                 deckIndex: deckTrackDataContent.deckIndex
                 view: deckTrackDataContent.deckView.artistSongView
                 scroll: deckTrackDataContent.activeDeck
@@ -131,11 +132,11 @@ Control {
                             id: azMiniTimeText
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
-                            anchors.verticalCenterOffset: -3
+                            anchors.verticalCenterOffset: -2
                             text: (azMiniTime.timeInfo && azMiniTime.timeInfo.time) ? azMiniTime.timeInfo.time : "--:--"
                             color: "#FFFFFF"
                             font.family: Style.fontH3.family
-                            font.pixelSize: 28
+                            font.pixelSize: 25
                             font.weight: Font.Light
                             lineHeight: 0.85
                         }

@@ -85,7 +85,7 @@ EmbeddedBase {
             if (currentDevice.length > 0) {
                 pShowBrowseView.translator.state = true
             } else {
-                if (numberOfConnectedDevices > 0) Planck.librarianController.devicesController.autoSelectDevice()
+                // Keep Sources screen open on startup until user manually selects a source
                 if (currentDevice.length > 0) { pShowBrowseView.translator.state = true; return }
                 if (!failToLoginEaasSource && !(() => { for (let i = 1; i <= 4; i++) { const p = Planck.getProperty("/Engine/Deck" + i + "/PlayState"); if (p && p.translator && p.translator.state) return true } return false })()) {
                     pShowBrowseView.translator.state = false
@@ -579,10 +579,11 @@ EmbeddedBase {
 
     Component.onCompleted: {
         Planck.librarianController.devicesController.checkAllDevicesForFirmwareUpdate()
-        Planck.librarianController.devicesController.isQmlReadyForDeviceAutoSelection = true
+        Planck.librarianController.devicesController.isQmlReadyForDeviceAutoSelection = false
 
         if (PlanckGUI.views.splashScreenController.viewModel.isUnlocked) {
-            Planck.librarianController.devicesController.autoSelectDevice()
+            pShowBrowseView.translator.state = false
+            pSelectDatabaseSource.translator.state = true
 
             if (numberOfConnectedDevices === 1) {
                 var pAskToLoadProfile = Planck.getProperty("/GUI/AskToLoadProfile")

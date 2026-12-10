@@ -1,0 +1,37 @@
+{
+  "id": "xdj-az-ui-theme",
+  "version": "2.0.0",
+  "author": "dinjay732-source",
+  "category": "ui",
+  "name": "AlphaTheta XDJ-AZ UI + Beat FX & Rekordbox Blue Waveforms",
+  "description": "Complete AlphaTheta XDJ-AZ UI theme for Denon DJ PRIME 4 G2 (JP24) on EngineX OS 5.4.0.2: XDJ-AZ 2-deck & 4-deck layouts, Beat FX panel, Rekordbox Blue / 3-Band waveforms, and Browse mini-waveform Touch Preview.",
+  "homepage": "https://github.com",
+  "license": "MIT",
+  "minEngineVersion": "5.4.0",
+  "maxEngineVersion": "5.4.0",
+  "supportedBoards": [
+    "jp24"
+  ],
+  "qmlFiles": {
+    "qml/Embedded_Items_TimeInfo.qml": "Skins/Embedded/Items/TimeInfo.qml",
+    "qml/Embedded_Views_BrowseView_Components_TrackList.qml": "Skins/Embedded/Views/BrowseView/Components/TrackList.qml",
+    "qml/Embedded_Views_BrowseView_Components_Components_AlbumArt.qml": "Skins/Embedded/Views/BrowseView/Components/Components/AlbumArt.qml",
+    "qml/Embedded_Views_ControlCenter_Tabs_ControlCenterTab.qml": "Skins/Embedded/Views/ControlCenter/Tabs/ControlCenterTab.qml",
+    "qml/Embedded_Views_ControlCenter_Tabs_Preferences_Entries_DJFxEnable.qml": "Skins/Embedded/Views/ControlCenter/Tabs/Preferences/Entries/DJFxEnable.qml",
+    "qml/Embedded_Views_ControlCenter_Tabs_Preferences_Entries_WaveformStyle.qml": "Skins/Embedded/Views/ControlCenter/Tabs/Preferences/Entries/WaveformStyle.qml",
+    "qml/Embedded_Views_TouchFx_TouchFxViewLowerBar.qml": "Skins/Embedded/Views/TouchFx/TouchFxViewLowerBar.qml",
+    "qml/Embedded_Views_Common_Sidebar_LegacySidebar.qml": "Skins/Embedded/Views/Common/Sidebar/LegacySidebar.qml",
+    "qml/Embedded_Views_Common_WaveformOverview_WaveformOverview.qml": "Skins/Embedded/Views/Common/WaveformOverview/WaveformOverview.qml",
+    "qml/Embedded_Views_Common_WaveformOverview_WaveformOverviewLibrary.qml": "Skins/Embedded/Views/Common/WaveformOverview/WaveformOverviewLibrary.qml",
+    "qml/Embedded_Views_Common_Waveform_Waveform.qml": "Skins/Embedded/Views/Common/Waveform/Waveform.qml",
+    "qml/Embedded_Views_MainView_Fx_DJFx.qml": "Skins/Embedded/Views/MainView/Fx/DJFx.qml",
+    "qml/EngineOS_UI_CompositeControls_PerformanceView_MainViewResponsiveWaveforms.qml": "Skins/EngineOS/UI/CompositeControls/PerformanceView/MainViewResponsiveWaveforms.qml",
+    "qml/EngineOS_UI_CompositeControls_DeckOverview_DeckOverview.qml": "Skins/EngineOS/UI/CompositeControls/DeckOverview/DeckOverview.qml",
+    "qml/EngineOS_UI_CompositeControls_DeckPerformanceData_DeckPerformanceDataContent.qml": "Skins/EngineOS/UI/CompositeControls/DeckPerformanceData/DeckPerformanceDataContent.qml",
+    "qml/EngineOS_UI_CompositeControls_DeckTrackData_GroupedMainDeckTrackDataContent.qml": "Skins/EngineOS/UI/CompositeControls/DeckTrackData/GroupedMainDeckTrackDataContent.qml",
+    "qml/EngineOS_UI_CompositeControls_DeckTrackData_GroupedMiniDeckTrackDataContent.qml": "Skins/EngineOS/UI/CompositeControls/DeckTrackData/GroupedMiniDeckTrackDataContent.qml",
+    "qml/EngineOS_UI_CompositeControls_DeckTrackData_SplitMainDeckTrackDataContent.qml": "Skins/EngineOS/UI/CompositeControls/DeckTrackData/SplitMainDeckTrackDataContent.qml",
+    "qml/EngineOS_UI_CompositeControls_DeckTrackData_SplitMiniDeckTrackDataContent.qml": "Skins/EngineOS/UI/CompositeControls/DeckTrackData/SplitMiniDeckTrackDataContent.qml",
+    "qml/EngineOS_UI_CompositeControls_Waveform_Waveform.qml": "Skins/EngineOS/UI/CompositeControls/Waveform/Waveform.qml"
+  }
+}

@@ -858,7 +858,7 @@ FocusScope {
                     }
                     if (pSongEditMode.translator.state) {
                         songEditCheck.toggle()
-                    } else if (previewItem.visible) {
+                    } else if (previewItem.visible && !overviewItem.visible) {
                         const point = mapToItem(albumArtImageItem, mouse.x, mouse.y)
                         const inAlbumArt = albumArtImageItem.contains(Qt.point(point.x, point.y))
 
@@ -869,21 +869,10 @@ FocusScope {
 
                         if (!inAlbumArt) {
                             const barLength = mainInfo.width - albumArtImageItem.width
-                            if (barLength > 0) {
-                                if (previewItem.isListening) {
-                                    const positionToSet = Math.max(0, Math.min(1, (mouse.x - albumArtImageItem.width) / barLength))
-                                    previewItem.scPendingSeek = -1
-                                    Planck.getProperty("/Client/Librarian/Preview/Position").translator.value = positionToSet
-                                } else {
-                                    const waveformPoint = overviewItem.mapFromItem(row, mouse.x, mouse.y)
-                                    const inPreviewWaveform = overviewItem.visible &&
-                                        overviewItem.contains(Qt.point(waveformPoint.x, waveformPoint.y))
-                                    if (inPreviewWaveform && overviewItem.width > 0) {
-                                        const positionToSet = Math.max(0, Math.min(1, waveformPoint.x / overviewItem.width))
-                                        previewItem.scPendingSeek = positionToSet
-                                        previewItem.pressed()
-                                    }
-                                }
+                            if (barLength > 0 && previewItem.isListening) {
+                                const positionToSet = Math.max(0, Math.min(1, (mouse.x - albumArtImageItem.width) / barLength))
+                                previewItem.scPendingSeek = -1
+                                Planck.getProperty("/Client/Librarian/Preview/Position").translator.value = positionToSet
                             }
                         }
                     }
@@ -1131,6 +1120,60 @@ FocusScope {
                         height: parent.height - 16
                         z: 5
                         visible: hasValidData && trackList.showOverView && row.state.indexOf("Compact") >= 0
+
+                        readonly property QObjProperty pPreviewPos: Planck.getProperty("/Client/Librarian/Preview/Position")
+                        readonly property real previewPos: (pPreviewPos && pPreviewPos.translator) ? pPreviewPos.translator.value : 0
+
+                        // Cursore bianco della testina di ascolto in cuffia sulla mini forma d'onda
+                        Rectangle {
+                            visible: previewItem.isListening
+                            x: Math.max(0, Math.min(parent.width - width, overviewItem.previewPos * parent.width))
+                            y: 0
+                            width: 2
+                            height: parent.height
+                            color: "#FFFFFF"
+                            z: 10
+                        }
+
+                        // Touch Preview diretto e scrubbing limitato esclusivamente alla mini forma d'onda
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: overviewItem.visible && previewItem.visible && !pSongEditMode.translator.state
+                            preventStealing: true
+
+                            function applyWaveformTouch(mx) {
+                                if (width <= 0) return
+                                const pos = Math.max(0, Math.min(1, mx / width))
+                                if (trackListView.currentRowIndex !== index) {
+                                    trackListView.currentRowIndex = index
+                                }
+                                if (trackListView.activeFocus) {
+                                    trackListView.makeActiveFocusArea()
+                                } else {
+                                    trackListView.forceActiveFocus()
+                                }
+                                if (previewItem.isListening) {
+                                    previewItem.scPendingSeek = -1
+                                    if (overviewItem.pPreviewPos && overviewItem.pPreviewPos.translator) {
+                                        overviewItem.pPreviewPos.translator.value = pos
+                                    }
+                                } else {
+                                    previewItem.scPendingSeek = pos
+                                    previewItem.pressed()
+                                }
+                            }
+
+                            onPressed: mouse => {
+                                mouse.accepted = true
+                                applyWaveformTouch(mouse.x)
+                            }
+                            onPositionChanged: mouse => {
+                                if (pressed) {
+                                    mouse.accepted = true
+                                    applyWaveformTouch(mouse.x)
+                                }
+                            }
+                        }
                     }
 
                     SamplerLoadHint {

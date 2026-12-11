@@ -1,8 +1,12 @@
 ## AlphaTheta XDJ-AZ Custom UI Theme (`v2.0.1`)
 
-Official `v2.0.1` release for **Denon DJ PRIME 4 G2 (`jp24`)** running **EngineX OS 5.4.0.2**.
+<<<<<<< HEAD
+Official `v2.0.1` release for **Denon DJ PRIME 4 G2 (`jp24`)** running **EngineX OS 5.4.0.2***
+=======
+Official `v2.0.1` release for **Denon DJ PRIME 4 G2 (`jp24`, `jc11s`, `jc11`)** running **EngineX OS 5.4.0.2**.
 
-> ⚠️ **Compatibility Notice:** Compatible ONLY with **Denon DJ PRIME 4 G2 (`jp24`)** on **EngineX OS 5.4.0.2**.
+> ⚠️ **Compatibility Notice:** Compatible ONLY with **Denon DJ PRIME 4 G2 (`jp24`, `jc11s`, `jc11`)** on **EngineX OS 5.4.0.2**.
+>>>>>>> 1c9c741 (Add jc11s (PRIME 4+) and jc11 (PRIME 4) board IDs with USTAR short paths (v2.0.1))
 
 ### What's New in v2.0.1
 * **Pioneer XDJ-RX3 Inline Quick-Load (`LOAD 1` / `LOAD 2` / `3` / `4`)**:

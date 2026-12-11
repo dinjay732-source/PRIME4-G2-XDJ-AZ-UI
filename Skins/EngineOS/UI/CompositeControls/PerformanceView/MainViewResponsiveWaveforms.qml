@@ -249,7 +249,25 @@ Control {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: if (xdjWaveformTopBar.pQuantMaster && xdjWaveformTopBar.pQuantMaster.translator) xdjWaveformTopBar.pQuantMaster.translator.state = !xdjWaveformTopBar.isAutoCue
+                        onClicked: xdjWaveformTopBar.isAutoCue = !xdjWaveformTopBar.isAutoCue
+                    }
+
+                    // Quando A. CUE è spento (grigio), ogni traccia appena caricata parte automaticamente in Play
+                    Repeater {
+                        model: [1, 2, 3, 4]
+                        Item {
+                            required property int modelData
+                            readonly property var pLoaded: Planck.getProperty("/Engine/Deck" + modelData + "/Track/SongLoaded")
+                            Connections {
+                                target: parent.pLoaded && parent.pLoaded.translator ? parent.pLoaded.translator : null
+                                function onStateChanged() {
+                                    if (target.state && !xdjWaveformTopBar.isAutoCue) {
+                                        var pPlay = Planck.getProperty("/Engine/Deck" + modelData + "/Play")
+                                        if (pPlay && pPlay.translator) pPlay.translator.state = true
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 

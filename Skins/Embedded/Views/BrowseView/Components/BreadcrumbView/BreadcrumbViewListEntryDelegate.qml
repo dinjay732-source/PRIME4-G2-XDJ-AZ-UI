@@ -177,44 +177,50 @@ AIRTouchListDelegate {
             visible: delegate.isCurrentRow || isCurrentTrackCollection
         }
 
-        // Icona autentica XDJ-AZ / RX3 senza riquadro (Cartella piena o Playlist 3 linee + nota musicale)
-        Item {
+        // Riquadro badge Rekordbox bianco (#FFFFFF) per Playlist e Cartelle
+        Rectangle {
             id: rkDefaultBadge
             visible: delegate.bankTag <= 0 && !delegate.iconImage && !(delegate.specialFlags && (delegate.specialFlags & SpecialCategoryFlags.Fetching))
             anchors.left: parent.left
-            anchors.leftMargin: 16
+            anchors.leftMargin: 14
             anchors.verticalCenter: parent.verticalCenter
-            width: 22
+            width: 24
             height: 20
+            radius: 3
+            color: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#2AFFFFFF" : "#16FFFFFF"
+            border.width: 1
+            border.color: "#FFFFFF"
 
-            readonly property color iconTint: (delegate.isCurrentRow || isCurrentTrackCollection) ? "#FFFFFF" : (delegate.hasChildren ? "#F59E0B" : "#38BDF8")
-
-            // Icona Playlist XDJ-AZ / RX3: 3 linee orizzontali + nota musicale in basso a destra
-            Item {
+            // Icona vettoriale Playlist (3 linee orizzontali bianche)
+            Column {
                 visible: !delegate.hasChildren
                 anchors.centerIn: parent
-                width: 18
-                height: 15
-
-                Rectangle { x: 0; y: 1; width: 15; height: 2; radius: 0.5; color: rkDefaultBadge.iconTint }
-                Rectangle { x: 0; y: 6; width: 15; height: 2; radius: 0.5; color: rkDefaultBadge.iconTint }
-                Rectangle { x: 0; y: 11; width: 9; height: 2; radius: 0.5; color: rkDefaultBadge.iconTint }
-
-                // Nota musicale in basso a destra
-                Rectangle { x: 11; y: 10; width: 4.5; height: 3.8; radius: 2; color: rkDefaultBadge.iconTint }
-                Rectangle { x: 14; y: 4.5; width: 1.6; height: 7.5; color: rkDefaultBadge.iconTint }
-                Rectangle { x: 14; y: 4.5; width: 4; height: 2; radius: 0.5; color: rkDefaultBadge.iconTint }
+                spacing: 2.5
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        width: 12
+                        height: 1.8
+                        radius: 0.5
+                        color: "#FFFFFF"
+                    }
+                }
             }
 
-            // Icona Cartella XDJ-AZ / RX3: sagoma piena oro Rekordbox
+            // Icona vettoriale Cartella (linguetta + corpo bianco)
             Item {
                 visible: delegate.hasChildren
                 anchors.centerIn: parent
-                width: 18
-                height: 14
-
-                Rectangle { x: 0; y: 0; width: 8; height: 3; radius: 1; color: rkDefaultBadge.iconTint }
-                Rectangle { x: 0; y: 2.5; width: 18; height: 11.5; radius: 1.5; color: rkDefaultBadge.iconTint }
+                width: 14
+                height: 11
+                Rectangle {
+                    x: 0; y: 0; width: 6; height: 2.5; radius: 0.5
+                    color: "#FFFFFF"
+                }
+                Rectangle {
+                    x: 0; y: 2; width: 14; height: 9; radius: 1
+                    color: "#FFFFFF"
+                }
             }
         }
 

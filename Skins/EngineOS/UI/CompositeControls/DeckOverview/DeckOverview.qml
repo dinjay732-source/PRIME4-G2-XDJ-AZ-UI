@@ -28,14 +28,14 @@ Control {
     readonly property bool isConsoleMini: control.deckView.deckGroupMode === PerformanceViewDeckControllerInterface.Grouped && control.deckView.deckSizeMode === PerformanceViewDeckInterface.Mini
 
     contentItem: RowLayout {
-        spacing: control.isConsoleMini ? 8 : 32
+        spacing: control.isConsoleMini ? 4 : 32
 
         // XDJ-AZ 4-deck: REMAIN / TIME grande e più alto a sinistra della overview
         Column {
             visible: control.isConsoleMini && control.deckData.songLoaded
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: 4
-            Layout.preferredWidth: 96
+            Layout.preferredWidth: 78
             spacing: 1
             Row {
                 spacing: 3
@@ -44,7 +44,7 @@ Control {
                 Text { text: "TIME"; color: !azOvTime.showNegative ? "#FFFFFF" : "#6e737b"; font.family: Style.fontH3.family; font.pixelSize: 11; font.weight: Font.Bold }
             }
             Item {
-                width: 96
+                width: 78
                 height: 32
                 Text {
                     anchors.left: parent.left
@@ -52,7 +52,7 @@ Control {
                     text: (control.deckData.songLoaded && azOvTime.timeInfo && azOvTime.timeInfo.time) ? azOvTime.timeInfo.time : "--:--"
                     color: "#FFFFFF"
                     font.family: Style.fontH3.family
-                    font.pixelSize: 35
+                    font.pixelSize: 31
                     font.weight: Font.Light
                     lineHeight: 0.85
                 }
@@ -111,7 +111,7 @@ Control {
         Rectangle {
             visible: control.isConsoleMini
             Layout.fillHeight: true
-            Layout.preferredWidth: 162
+            Layout.preferredWidth: 88
             color: "#000000"
 
             Column {

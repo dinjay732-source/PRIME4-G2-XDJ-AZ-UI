@@ -233,7 +233,7 @@ Control {
                     }
                 }
 
-                // Gruppo 5: A. CUE (collegato nativamente a /Client/Preferences/Profile/Application/AutoPlay)
+                // Gruppo 5: A. CUE
                 Rectangle {
                     Layout.preferredHeight: 24
                     Layout.preferredWidth: aCueTxt.implicitWidth + 18
@@ -249,11 +249,7 @@ Control {
                     }
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: {
-                            if (xdjWaveformTopBar.pAutoPlay && xdjWaveformTopBar.pAutoPlay.translator) {
-                                xdjWaveformTopBar.pAutoPlay.translator.state = xdjWaveformTopBar.isAutoCue
-                            }
-                        }
+                        onClicked: if (xdjWaveformTopBar.pQuantMaster && xdjWaveformTopBar.pQuantMaster.translator) xdjWaveformTopBar.pQuantMaster.translator.state = !xdjWaveformTopBar.isAutoCue
                     }
                 }
 

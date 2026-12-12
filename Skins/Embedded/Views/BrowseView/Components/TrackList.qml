@@ -1879,17 +1879,15 @@ FocusScope {
     }
 
 
-    // Touch Pop-up LOAD 1 / LOAD 2 (/ 3 / 4) al tocco di una traccia nel Browser
+    // Touch Pop-up compatto solo con pulsanti LOAD 1, LOAD 2, LOAD 3, LOAD 4
     Rectangle {
         id: azQuickLoadPopup
         anchors.fill: parent
         z: 999
         visible: false
-        color: "#AA000000"
+        color: "#66000000"
 
         property int targetIndex: -1
-        property string trackTitle: ""
-        property string trackArtist: ""
 
         readonly property bool isFourDeck: {
             var dv = PlanckGUI.views.performanceViewController && PlanckGUI.views.performanceViewController.deckController
@@ -1899,8 +1897,6 @@ FocusScope {
 
         function openFor(idx, title, artist) {
             targetIndex = idx
-            trackTitle = title
-            trackArtist = artist
             visible = true
         }
 
@@ -1925,99 +1921,45 @@ FocusScope {
 
         Rectangle {
             anchors.centerIn: parent
-            width: Math.min(parent.width - 40, azQuickLoadPopup.isFourDeck ? 540 : 420)
-            height: 164
-            radius: 8
+            width: azQuickLoadPopup.isFourDeck ? 376 : 244
+            height: 58
+            radius: 6
             color: "#181B20"
             border.color: "#38BDF8"
             border.width: 1.5
 
             MouseArea { anchors.fill: parent }
 
-            Column {
+            Row {
                 anchors.fill: parent
-                anchors.margins: 16
-                spacing: 12
+                anchors.margins: 7
+                spacing: 6
 
-                Row {
-                    width: parent.width
-                    spacing: 8
-                    Column {
-                        width: parent.width - 36
-                        spacing: 2
+                Repeater {
+                    model: azQuickLoadPopup.isFourDeck ? [1, 2, 3, 4] : [1, 2]
+                    delegate: Rectangle {
+                        required property int modelData
+                        readonly property int deckCnt: azQuickLoadPopup.isFourDeck ? 4 : 2
+                        width: (parent.width - (deckCnt - 1) * 6) / deckCnt
+                        height: parent.height
+                        radius: 4
+                        color: deckBtnMa.pressed ? "#007ACC" : "#22262E"
+                        border.color: deckBtnMa.pressed ? "#FFFFFF" : "#38BDF8"
+                        border.width: 1
+
                         Text {
-                            width: parent.width
-                            text: azQuickLoadPopup.trackTitle
+                            anchors.centerIn: parent
+                            text: "LOAD " + modelData
                             color: "#FFFFFF"
                             font.family: Style.fontH3.family
-                            font.pixelSize: 16
+                            font.pixelSize: azQuickLoadPopup.isFourDeck ? 13 : 15
                             font.bold: true
-                            elide: Text.ElideRight
                         }
-                        Text {
-                            width: parent.width
-                            text: azQuickLoadPopup.trackArtist
-                            color: "#9AA4B5"
-                            font.family: Style.fontH3.family
-                            font.pixelSize: 13
-                            elide: Text.ElideRight
-                        }
-                    }
-                    Rectangle {
-                        width: 28
-                        height: 28
-                        radius: 6
-                        color: closeMa.pressed ? "#3A404B" : "#26292E"
-                        border.color: "#555D6B"
-                        border.width: 1
-                        Text { anchors.centerIn: parent; text: "✕"; color: "#FFFFFF"; font.pixelSize: 13; font.bold: true }
-                        MouseArea { id: closeMa; anchors.fill: parent; onClicked: azQuickLoadPopup.visible = false }
-                    }
-                }
 
-                Row {
-                    width: parent.width
-                    height: 64
-                    spacing: 10
-
-                    Repeater {
-                        model: azQuickLoadPopup.isFourDeck ? [1, 2, 3, 4] : [1, 2]
-                        delegate: Rectangle {
-                            required property int modelData
-                            readonly property int deckCnt: azQuickLoadPopup.isFourDeck ? 4 : 2
-                            width: (parent.width - (deckCnt - 1) * 10) / deckCnt
-                            height: 64
-                            radius: 6
-                            color: deckBtnMa.pressed ? "#007ACC" : "#22262E"
-                            border.color: deckBtnMa.pressed ? "#FFFFFF" : "#38BDF8"
-                            border.width: 1.5
-
-                            Column {
-                                anchors.centerIn: parent
-                                spacing: 2
-                                Text {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: "LOAD " + modelData
-                                    color: "#FFFFFF"
-                                    font.family: Style.fontH3.family
-                                    font.pixelSize: azQuickLoadPopup.isFourDeck ? 15 : 17
-                                    font.bold: true
-                                }
-                                Text {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    text: "DECK " + modelData
-                                    color: "#9AA4B5"
-                                    font.family: Style.fontH3.family
-                                    font.pixelSize: 10
-                                    font.bold: true
-                                }
-                            }
-
-                            MouseArea {
-                                id: deckBtnMa
-                                anchors.fill: parent
-                                onClicked: azQuickLoadPopup.loadToDeck(modelData)
-                            }
+                        MouseArea {
+                            id: deckBtnMa
+                            anchors.fill: parent
+                            onClicked: azQuickLoadPopup.loadToDeck(modelData)
                         }
                     }
                 }

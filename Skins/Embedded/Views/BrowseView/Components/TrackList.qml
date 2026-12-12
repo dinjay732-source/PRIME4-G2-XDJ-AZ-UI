@@ -860,14 +860,17 @@ FocusScope {
                         songEditCheck.toggle()
                         return
                     }
-                    if (!isLabel && !isButton && trackLoadPossible && trackLoadPermitted &&
+                    if (!isLabel && !isButton && !row.isPlaylist && trackLoadPossible && trackLoadPermitted &&
                         !(streamingFlags & StreamingTrackFlags.LoginRequired) &&
                         !(row.modelData.specialFlags & SpecialTrackFlags.Fetching)) {
                         trackListView.currentRowIndex = index
                         if (trackList.pCurrentIndex && trackList.pCurrentIndex.translator) {
                             trackList.pCurrentIndex.translator.unnormalized = index
                         }
+                        if (typeof azQuickLoadPopup !== "undefined") {
+                            azQuickLoadPopup.openFor(index, songTextItem.text, artistTextItem.text)
                         }
+                    }
                     if (previewItem.visible && !overviewItem.visible) {
                         const point = mapToItem(albumArtImageItem, mouse.x, mouse.y)
                         const inAlbumArt = albumArtImageItem.contains(Qt.point(point.x, point.y))
@@ -1119,63 +1122,6 @@ FocusScope {
                         objectName: "lengthTextItem"
                     }
 
-                    // Pioneer XDJ-RX3 style inline LOAD 1 / LOAD 2 (/ 3 / 4) buttons on selected track row
-                    Row {
-                        id: rx3InlineLoadRow
-                        anchors.right: parent.right
-                        anchors.rightMargin: 210
-                        anchors.verticalCenter: parent.verticalCenter
-                        z: 20
-                        spacing: 5
-                        visible: isCurrentRow &&
-                            !row.isButton &&
-                            !row.isLabel &&
-                            !row.isPlaylist &&
-                            !(pSongEditMode && pSongEditMode.translator && pSongEditMode.translator.state) &&
-                            trackLoadPossible
-
-                        readonly property bool isFourDeck: {
-                            var dv = PlanckGUI.views.performanceViewController && PlanckGUI.views.performanceViewController.deckController
-                                ? PlanckGUI.views.performanceViewController.deckController.deckViews : null
-                            return !!(dv && dv.length >= 4 && dv[2] && dv[2].deckData && dv[2].deckData.activeDeck)
-                        }
-
-                        Repeater {
-                            model: rx3InlineLoadRow.isFourDeck ? [1, 2, 3, 4] : [1, 2]
-
-                            Rectangle {
-                                required property int modelData
-                                width: rx3InlineLoadRow.isFourDeck ? (modelData === 1 ? 66 : 34) : 74
-                                height: 28
-                                radius: 4
-                                color: rx3LoadMa.pressed ? "#00A8FF" : "#151920"
-                                border.width: 1.5
-                                border.color: rx3LoadMa.pressed ? "#FFFFFF" : "#38BDF8"
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: (!rx3InlineLoadRow.isFourDeck || modelData === 1) ? ("LOAD " + modelData) : String(modelData)
-                                    color: rx3LoadMa.pressed ? "#000000" : "#FFFFFF"
-                                    font.family: Style.fontH3.family
-                                    font.pixelSize: 12
-                                    font.weight: Font.Bold
-                                }
-
-                                MouseArea {
-                                    id: rx3LoadMa
-                                    anchors.fill: parent
-                                    preventStealing: true
-                                    onClicked: mouse => {
-                                        mouse.accepted = true
-                                        var pLoad = Planck.getProperty("/Client/Librarian/LoadToDeck" + modelData)
-                                        if (pLoad && pLoad.translator) {
-                                            pLoad.translator.state = true
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                     PreviewWarning {
                         id: previewWarningItem
                     }
@@ -1932,4 +1878,150 @@ FocusScope {
         }
     }
 
+
+    // Touch Pop-up LOAD 1 / LOAD 2 (/ 3 / 4) al tocco di una traccia nel Browser
+    Rectangle {
+        id: azQuickLoadPopup
+        anchors.fill: parent
+        z: 999
+        visible: false
+        color: "#AA000000"
+
+        property int targetIndex: -1
+        property string trackTitle: ""
+        property string trackArtist: ""
+
+        readonly property bool isFourDeck: {
+            var dv = PlanckGUI.views.performanceViewController && PlanckGUI.views.performanceViewController.deckController
+                ? PlanckGUI.views.performanceViewController.deckController.deckViews : null
+            return !!(dv && dv.length >= 4 && dv[2] && dv[2].deckData && dv[2].deckData.activeDeck)
+        }
+
+        function openFor(idx, title, artist) {
+            targetIndex = idx
+            trackTitle = title
+            trackArtist = artist
+            visible = true
+        }
+
+        function loadToDeck(deckNum) {
+            if (targetIndex >= 0) {
+                trackListView.currentRowIndex = targetIndex
+                if (trackList.pCurrentIndex && trackList.pCurrentIndex.translator) {
+                    trackList.pCurrentIndex.translator.unnormalized = targetIndex
+                }
+            }
+            var pLibLoad = Planck.getProperty("/Client/Librarian/LoadToDeck" + deckNum)
+            if (pLibLoad && pLibLoad.translator) {
+                pLibLoad.translator.state = true
+            }
+            visible = false
+        }
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: azQuickLoadPopup.visible = false
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 40, azQuickLoadPopup.isFourDeck ? 540 : 420)
+            height: 164
+            radius: 8
+            color: "#181B20"
+            border.color: "#38BDF8"
+            border.width: 1.5
+
+            MouseArea { anchors.fill: parent }
+
+            Column {
+                anchors.fill: parent
+                anchors.margins: 16
+                spacing: 12
+
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    Column {
+                        width: parent.width - 36
+                        spacing: 2
+                        Text {
+                            width: parent.width
+                            text: azQuickLoadPopup.trackTitle
+                            color: "#FFFFFF"
+                            font.family: Style.fontH3.family
+                            font.pixelSize: 16
+                            font.bold: true
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            text: azQuickLoadPopup.trackArtist
+                            color: "#9AA4B5"
+                            font.family: Style.fontH3.family
+                            font.pixelSize: 13
+                            elide: Text.ElideRight
+                        }
+                    }
+                    Rectangle {
+                        width: 28
+                        height: 28
+                        radius: 6
+                        color: closeMa.pressed ? "#3A404B" : "#26292E"
+                        border.color: "#555D6B"
+                        border.width: 1
+                        Text { anchors.centerIn: parent; text: "✕"; color: "#FFFFFF"; font.pixelSize: 13; font.bold: true }
+                        MouseArea { id: closeMa; anchors.fill: parent; onClicked: azQuickLoadPopup.visible = false }
+                    }
+                }
+
+                Row {
+                    width: parent.width
+                    height: 64
+                    spacing: 10
+
+                    Repeater {
+                        model: azQuickLoadPopup.isFourDeck ? [1, 2, 3, 4] : [1, 2]
+                        delegate: Rectangle {
+                            required property int modelData
+                            readonly property int deckCnt: azQuickLoadPopup.isFourDeck ? 4 : 2
+                            width: (parent.width - (deckCnt - 1) * 10) / deckCnt
+                            height: 64
+                            radius: 6
+                            color: deckBtnMa.pressed ? "#007ACC" : "#22262E"
+                            border.color: deckBtnMa.pressed ? "#FFFFFF" : "#38BDF8"
+                            border.width: 1.5
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 2
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "LOAD " + modelData
+                                    color: "#FFFFFF"
+                                    font.family: Style.fontH3.family
+                                    font.pixelSize: azQuickLoadPopup.isFourDeck ? 15 : 17
+                                    font.bold: true
+                                }
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "DECK " + modelData
+                                    color: "#9AA4B5"
+                                    font.family: Style.fontH3.family
+                                    font.pixelSize: 10
+                                    font.bold: true
+                                }
+                            }
+
+                            MouseArea {
+                                id: deckBtnMa
+                                anchors.fill: parent
+                                onClicked: azQuickLoadPopup.loadToDeck(modelData)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

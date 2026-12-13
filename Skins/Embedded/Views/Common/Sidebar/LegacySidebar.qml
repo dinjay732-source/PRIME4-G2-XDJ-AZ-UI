@@ -2,12 +2,15 @@ import QtQuick 2.5
 import QtQuick.Layouts 1.15
 import StateMap 1.0
 import Planck 1.0
+import Embedded
 import EngineOS.UI.Style 1.0
 
 FocusScope {
     id: sidebar
     objectName: "Sidebar"
     readonly property QObjProperty pShowBrowseView: Planck.getProperty("/GUI/ShowBrowseView")
+    readonly property QObjProperty pRecordingView: Planck.getProperty("/GUI/RecordingView")
+    readonly property bool isRecordingActive: Planck.recordingViewController && Planck.recordingViewController.state === RecordingViewStateController.Recording
     readonly property QObjProperty pCollections: Planck.getProperty("/Client/Librarian/Collections")
     readonly property QObjProperty pSidebarCollections: Planck.getProperty("/Client/Librarian/SidebarCollections")
     readonly property string collections: pCollections && pCollections.translator ? pCollections.translator.string : ""
@@ -19,6 +22,7 @@ FocusScope {
     function selectAzItem(id) {
         azActiveTab = id
         if (id === "SOURCE") { PlanckGUI.views.sourceScreenView.onQuickSourceButtonClicked(); return }
+        if (id === "REC") { if (sidebar.pRecordingView && sidebar.pRecordingView.translator) sidebar.pRecordingView.translator.state = true; return }
         if (sidebar.pShowBrowseView && sidebar.pShowBrowseView.translator && !sidebar.pShowBrowseView.translator.state) sidebar.pShowBrowseView.translator.state = true
         if (!pCollections || !pCollections.translator) return
         const avail = (pSidebarCollections && pSidebarCollections.translator && pSidebarCollections.translator.strings) ? pSidebarCollections.translator.strings : []
@@ -59,9 +63,9 @@ FocusScope {
                     Item { anchors.fill: parent; visible: btn.itemId === "HISTORY"; Rectangle { x: 3; y: 2; width: 20; height: 17; color: "transparent"; border.color: "#B4B6BE"; border.width: 1.5 } Column { x: 6; y: 5; spacing: 2.5; Repeater { model: 3; Rectangle { width: 9; height: 1.5; color: "#B4B6BE" } } } Rectangle { x: 15; y: 11; width: 10; height: 10; radius: 5; color: btn.color; border.color: "#B4B6BE"; border.width: 1.5 } }
                     Item { anchors.fill: parent; visible: btn.itemId === "MATCHING"; Rectangle { x: 4; y: 5; width: 13; height: 13; radius: 7; color: "transparent"; border.color: "#B4B6BE"; border.width: 1.6 } Rectangle { x: 11; y: 5; width: 13; height: 13; radius: 7; color: "transparent"; border.color: "#B4B6BE"; border.width: 1.6 } }
                     Item { anchors.fill: parent; visible: btn.itemId === "FOLDER"; Rectangle { x: 3; y: 3; width: 9; height: 4; color: "transparent"; border.color: "#B4B6BE"; border.width: 1.5 } Rectangle { x: 3; y: 6; width: 22; height: 14; color: btn.color; border.color: "#B4B6BE"; border.width: 1.5 } }
-                    Rectangle { anchors.centerIn: parent; width: 20; height: 20; radius: 10; color: "transparent"; border.color: "#FFFFFF"; border.width: 1.8; visible: btn.itemId === "REC"; Rectangle { anchors.centerIn: parent; width: 10; height: 10; radius: 5; color: "#FFFFFF" } }
+                    Rectangle { anchors.centerIn: parent; width: 20; height: 20; radius: 10; color: "transparent"; border.color: sidebar.isRecordingActive ? "#FF3B30" : "#FFFFFF"; border.width: 1.8; visible: btn.itemId === "REC"; Rectangle { anchors.centerIn: parent; width: 10; height: 10; radius: 5; color: sidebar.isRecordingActive ? "#FF3B30" : "#FFFFFF" } }
                 }
-                Text { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: Math.max(4, (parent.height - 44) / 2); text: btn.itemId; color: "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 10 }
+                Text { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: Math.max(4, (parent.height - 44) / 2); text: btn.itemId; color: (btn.itemId === "REC" && sidebar.isRecordingActive) ? "#FF3B30" : "#FFFFFF"; font.family: "sans-serif"; font.pixelSize: 10 }
                 MouseArea { id: ma; anchors.fill: parent; onClicked: { sidebar.forceActiveFocus(); sidebar.selectAzItem(btn.itemId) } }
             }
         }

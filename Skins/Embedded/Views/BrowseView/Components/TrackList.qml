@@ -1116,7 +1116,6 @@ FocusScope {
                     BrowseViewRating {
                         id: ratingItem
                         objectName: "rating_tracklist"
-                        color: isCurrentRow ? "#FFFFFF" : "#FFD600"
                     }
                     Length {
                         id: lengthTextItem

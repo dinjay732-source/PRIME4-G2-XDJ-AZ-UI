@@ -162,63 +162,91 @@ Control {
                 }
                 ColumnLayout {
                     anchors.fill: parent; spacing: 0
-                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 23; color: waveform.activeDeck ? "#0078D7" : "#4A505C"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "DECK " + waveform.deckIndex; color: waveform.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: Style.fontH3.family; font.pixelSize: 12; font.bold: true } Rectangle {
-                        id: ejectBtn
-                        readonly property var pNeedleLock: Planck.getProperty("/Client/Preferences/Profile/Application/NeedleLock")
-                        readonly property bool needleLockOn: !!(pNeedleLock && pNeedleLock.translator && pNeedleLock.translator.state)
-                        readonly property var pPlayState: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/PlayState")
-                        readonly property bool isDeckPlaying: !!(pPlayState && pPlayState.translator && pPlayState.translator.state)
-                        readonly property bool ejectLocked: needleLockOn && isDeckPlaying
-
-                        anchors.right: parent.right; anchors.rightMargin: 5
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 19; height: 19; radius: 9.5
-                        color: ejectLocked ? "#101318" : (ejectMa.pressed ? "#334155" : "#161920")
-                        border.color: (!azWaveSidebar.loaded || ejectLocked) ? "#475569" : "#FFFFFF"
-                        border.width: 1.2
-                        opacity: ejectLocked ? 0.45 : 1.0
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 23
+                        z: 30
+                        color: waveform.activeDeck ? "#0078D7" : "#4A505C"
                         Text {
-                            anchors.centerIn: parent
-                            anchors.verticalCenterOffset: -0.5
-                            text: "⏏"
-                            color: (!azWaveSidebar.loaded || ejectBtn.ejectLocked) ? "#475569" : "#FFFFFF"
-                            font.pixelSize: 11
+                            x: 7
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "DECK " + waveform.deckIndex
+                            color: waveform.activeDeck ? "#FFFFFF" : "#0B0E14"
+                            font.family: Style.fontH3.family
+                            font.pixelSize: 12
+                            font.bold: true
                         }
-                        Timer {
-                            id: unloadResetTimer
-                            interval: 60; repeat: false
-                            onTriggered: {
-                                const d = waveform.deckIndex;
-                                const u1 = Planck.getProperty("/Engine/Deck" + d + "/Unload");
-                                const u2 = Planck.getProperty("/Engine/Deck" + d + "/Track/Unload");
-                                if (u1 && u1.translator) u1.translator.state = false;
-                                if (u2 && u2.translator) u2.translator.state = false;
-                            }
-                        }
-                        MouseArea {
-                            id: ejectMa
-                            anchors.fill: parent
-                            anchors.margins: -8
-                            enabled: azWaveSidebar.loaded
-                            onClicked: {
-                                if (ejectBtn.ejectLocked) {
-                                    needleLockToast.visible = true;
-                                    needleLockToastTimer.restart();
-                                    return;
+                        Item {
+                            id: ejectBtn
+                            readonly property var pNeedleLock: Planck.getProperty("/Client/Preferences/Profile/Application/NeedleLock")
+                            readonly property bool needleLockOn: !!(pNeedleLock && pNeedleLock.translator && pNeedleLock.translator.state)
+                            readonly property var pPlayState: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/PlayState")
+                            readonly property var pPlay: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/Play")
+                            readonly property bool isDeckPlaying: !!(
+                                (pPlayState && pPlayState.translator && pPlayState.translator.state) ||
+                                (pPlay && pPlay.translator && pPlay.translator.state)
+                            )
+                            readonly property bool ejectLocked: needleLockOn && isDeckPlaying
+
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.bottom: parent.bottom
+                            width: 30
+
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 5
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 19
+                                height: 19
+                                radius: 9.5
+                                color: ejectBtn.ejectLocked ? "#101318" : (ejectMa.pressed ? "#334155" : "#161920")
+                                border.color: (!azWaveSidebar.loaded || ejectBtn.ejectLocked) ? "#475569" : "#FFFFFF"
+                                border.width: 1.2
+                                opacity: ejectBtn.ejectLocked ? 0.5 : 1.0
+                                Text {
+                                    anchors.centerIn: parent
+                                    anchors.verticalCenterOffset: -0.5
+                                    text: "⏏"
+                                    color: (!azWaveSidebar.loaded || ejectBtn.ejectLocked) ? "#475569" : "#FFFFFF"
+                                    font.pixelSize: 11
                                 }
-                                const d = waveform.deckIndex;
-                                const pPlay = Planck.getProperty("/Engine/Deck" + d + "/Play");
-                                if (pPlay && pPlay.translator && pPlay.translator.state) pPlay.translator.state = false;
-                                const pUnSync = Planck.getProperty("/Engine/Deck" + d + "/UnSync");
-                                if (pUnSync && pUnSync.translator) pUnSync.translator.state = true;
-                                const u1 = Planck.getProperty("/Engine/Deck" + d + "/Unload");
-                                const u2 = Planck.getProperty("/Engine/Deck" + d + "/Track/Unload");
-                                if (u1 && u1.translator) u1.translator.state = true;
-                                if (u2 && u2.translator) u2.translator.state = true;
-                                unloadResetTimer.start();
+                            }
+                            Timer {
+                                id: unloadResetTimer
+                                interval: 60; repeat: false
+                                onTriggered: {
+                                    const d = waveform.deckIndex;
+                                    const u1 = Planck.getProperty("/Engine/Deck" + d + "/Unload");
+                                    const u2 = Planck.getProperty("/Engine/Deck" + d + "/Track/Unload");
+                                    if (u1 && u1.translator) u1.translator.state = false;
+                                    if (u2 && u2.translator) u2.translator.state = false;
+                                }
+                            }
+                            MouseArea {
+                                id: ejectMa
+                                anchors.fill: parent
+                                enabled: azWaveSidebar.loaded
+                                onClicked: {
+                                    if (ejectBtn.ejectLocked) {
+                                        needleLockToast.visible = true;
+                                        needleLockToastTimer.restart();
+                                        return;
+                                    }
+                                    const d = waveform.deckIndex;
+                                    const pPlay = Planck.getProperty("/Engine/Deck" + d + "/Play");
+                                    if (pPlay && pPlay.translator && pPlay.translator.state) pPlay.translator.state = false;
+                                    const pUnSync = Planck.getProperty("/Engine/Deck" + d + "/UnSync");
+                                    if (pUnSync && pUnSync.translator) pUnSync.translator.state = true;
+                                    const u1 = Planck.getProperty("/Engine/Deck" + d + "/Unload");
+                                    const u2 = Planck.getProperty("/Engine/Deck" + d + "/Track/Unload");
+                                    if (u1 && u1.translator) u1.translator.state = true;
+                                    if (u2 && u2.translator) u2.translator.state = true;
+                                    unloadResetTimer.start();
+                                }
                             }
                         }
-                    } }
+                    }
                     Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"; Row { x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: 6; Rectangle { width: 14; height: 15; radius: 2; color: "#CBD5E1"; anchors.verticalCenter: parent.verticalCenter; Text { anchors.centerIn: parent; text: (azWaveSidebar.liveSource === "USB" || azWaveSidebar.liveSource === "SD" || azWaveSidebar.liveSource === "SSD") ? "U" : "S"; color: "#0B0E14"; font.pixelSize: 9; font.bold: true } } Text { anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.liveSource; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 14; elide: Text.ElideRight; width: 102 } } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } }
                     Rectangle { id: keyRowBox; Layout.fillWidth: true; Layout.fillHeight: true; color: (keyMa.pressed || azWaveSidebar.keyMenuOpen) ? "#232834" : "transparent"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "KEY"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 10; font.bold: true } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.keyLabel; color: azWaveSidebar.keyOffset !== 0 ? "#00C3E3" : "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true; width: 66; elide: Text.ElideRight } Rectangle {
     anchors.right: parent.right
@@ -284,17 +312,17 @@ Control {
                 }
             }
 
-            // Avviso visivo quando si preme Eject con Needle Lock attivo
+            // Avviso visivo quando si preme Eject con Needle Lock attivo (sempre in primo piano z: 999)
             Rectangle {
                 id: needleLockToast
                 visible: false
-                z: 50
-                anchors.horizontalCenter: horizontalWaveform.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(horizontalWaveform.width - 24, 290)
+                z: 999
+                x: 8
+                y: 26
+                width: 248
                 height: 36
                 radius: 6
-                color: "#E6181B22"
+                color: "#F214171F"
                 border.color: "#FF3B30"
                 border.width: 1.5
 

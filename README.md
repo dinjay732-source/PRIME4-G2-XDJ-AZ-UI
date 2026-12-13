@@ -1,11 +1,11 @@
-## AlphaTheta XDJ-AZ Custom UI Theme (`v2.0.1`)
+## AlphaTheta XDJ-AZ Custom UI Theme (`v2.0.2`)
 
-Official `v2.0.1` release for **Denon DJ PRIME 4 G2 (`jp24`)** running **EngineX OS 5.4.0.2***
-Official `v2.0.1` release for **Denon DJ PRIME 4 G2 (`jp24`, `jc11s`, `jc11`)** running **EngineX OS 5.4.0.2**.
+Official `v2.0.2` release for **Denon DJ PRIME 4 G2 (`jp24`)** running **EngineX OS 5.4.0.2***
+Official `v2.0.2` release for **Denon DJ PRIME 4 G2 (`jp24`, `jc11s`, `jc11`)** running **EngineX OS 5.4.0.2**.
 
 > ⚠️ **Compatibility Notice:** Compatible ONLY with **Denon DJ PRIME 4 G2 (`jp24`, `jc11s`, `jc11`)** on **EngineX OS 5.4.0.2**.
 
-### What's New in v2.0.1
+### What's New in v2.0.2
 * **Pioneer XDJ-RX3 Inline Quick-Load (`LOAD 1` / `LOAD 2` / `3` / `4`)**:
   * Inline deck load buttons appear automatically on the highlighted track row in Browse View as you scroll or tap tracks.
 * **Rekordbox-Style Folder & Playlist Hierarchy**:
@@ -18,6 +18,6 @@ Official `v2.0.1` release for **Denon DJ PRIME 4 G2 (`jp24`, `jc11s`, `jc11`)** 
   * Selectable directly from **Control Center → Preferences**.
 
 ### Verification
-* **Archive:** `xdj-az-ui-theme-2.0.1.tar.gz`
-* **Archive Size:** `138918` bytes
-* **SHA-256:** `1b4085c3d61a894c249d78b0b507c3a4b9327bf78f56a730af1f90f40c52d2d5`
+* **Archive:** `xdj-az-ui-theme-2.0.2.tar.gz`
+* **Archive Size:** `138534` bytes
+* **SHA-256:** `266f94009cda0a5bbe4ed272ea1dde392b6cf8e649b08223e9d045a3d5bbd2eb`

@@ -164,17 +164,24 @@ Control {
                     anchors.fill: parent; spacing: 0
                     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 23; color: waveform.activeDeck ? "#0078D7" : "#4A505C"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "DECK " + waveform.deckIndex; color: waveform.activeDeck ? "#FFFFFF" : "#0B0E14"; font.family: Style.fontH3.family; font.pixelSize: 12; font.bold: true } Rectangle {
                         id: ejectBtn
+                        readonly property var pNeedleLock: Planck.getProperty("/Client/Preferences/Profile/Application/NeedleLock")
+                        readonly property bool needleLockOn: !!(pNeedleLock && pNeedleLock.translator && pNeedleLock.translator.state)
+                        readonly property var pPlayState: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/PlayState")
+                        readonly property bool isDeckPlaying: !!(pPlayState && pPlayState.translator && pPlayState.translator.state)
+                        readonly property bool ejectLocked: needleLockOn && isDeckPlaying
+
                         anchors.right: parent.right; anchors.rightMargin: 5
                         anchors.verticalCenter: parent.verticalCenter
                         width: 19; height: 19; radius: 9.5
-                        color: ejectMa.pressed ? "#334155" : "#161920"
-                        border.color: azWaveSidebar.loaded ? "#FFFFFF" : "#64748B"
+                        color: ejectLocked ? "#101318" : (ejectMa.pressed ? "#334155" : "#161920")
+                        border.color: (!azWaveSidebar.loaded || ejectLocked) ? "#475569" : "#FFFFFF"
                         border.width: 1.2
+                        opacity: ejectLocked ? 0.45 : 1.0
                         Text {
                             anchors.centerIn: parent
                             anchors.verticalCenterOffset: -0.5
                             text: "⏏"
-                            color: azWaveSidebar.loaded ? "#FFFFFF" : "#64748B"
+                            color: (!azWaveSidebar.loaded || ejectBtn.ejectLocked) ? "#475569" : "#FFFFFF"
                             font.pixelSize: 11
                         }
                         Timer {
@@ -192,7 +199,9 @@ Control {
                             id: ejectMa
                             anchors.fill: parent
                             anchors.margins: -8
+                            enabled: azWaveSidebar.loaded && !ejectBtn.ejectLocked
                             onClicked: {
+                                if (ejectBtn.ejectLocked) return;
                                 const d = waveform.deckIndex;
                                 const pPlay = Planck.getProperty("/Engine/Deck" + d + "/Play");
                                 if (pPlay && pPlay.translator && pPlay.translator.state) pPlay.translator.state = false;

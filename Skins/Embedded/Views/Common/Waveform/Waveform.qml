@@ -40,13 +40,13 @@ WaveFormItem {
 
     verticalMargin: 23
 
-    beatGridOffset: 6
-    beatGridMarkerWidth: 8
-    beatGridMarkerLineWidth: 4
+    beatGridOffset: 8
+    beatGridMarkerWidth: 6
+    beatGridMarkerLineWidth: 3
     beatGridMarkerSmoothPower: 4
-    beatColor: "#FFFFFF"
-    beatLineColor: "#FF1E1E"
-    downBeatColor: "#FF1E1E"
+    beatColor: Style.gridlinesColor
+    beatLineColor: Style.icon01Color
+    downBeatColor: Style.icon01Color
     anchorColor: "transparent"
     beatGridVisible: deckData ? deckData.beatGridVisible : true
 
@@ -666,10 +666,9 @@ WaveFormItem {
                 z: bar ? 1 : -1
                 x: beat ? scDisplay.screenX(beat.ms) - 2 : 0
                 width: 4; height: scDisplay.height
-                Rectangle { width: scBeat.bar ? 5 : 4; height: scBeat.bar ? 11 : 9; color: scBeat.bar ? "#FF1E1E" : "#FFFFFF" }
-                Rectangle { y: scBeat.height - (scBeat.bar ? 11 : 9); width: scBeat.bar ? 5 : 4; height: scBeat.bar ? 11 : 9; color: scBeat.bar ? "#FF1E1E" : "#FFFFFF" }
-                Rectangle { visible: scBeat.bar; x: 1.5; y: 11; width: 2; height: scBeat.height - 22; color: "#FF1E1E" }
-                Rectangle { visible: !scBeat.bar; x: 1.5; y: 9; width: 1; height: scBeat.height - 18; color: "#FFFFFF"; opacity: 0.35 }
+                Rectangle { width: 4; height: 8; color: scBeat.bar ? Style.error01Color : Style.gridlinesColor }
+                Rectangle { y: scBeat.height - 8; width: 4; height: 8; color: scBeat.bar ? Style.error01Color : Style.gridlinesColor }
+                Rectangle { visible: scBeat.bar; x: 1; y: 8; width: 2; height: scBeat.height - 16; color: Style.icon01Color }
                 Text { textFormat: Text.PlainText; visible: scBeat.bar; anchors.right: scBeat.left; anchors.rightMargin: 5; anchors.bottom: scBeat.bottom; anchors.bottomMargin: 3; text: scBeat.bar ? scBeat.beat.number / 4 + 1 : ""; color: Style.font02Color; style: Text.Outline; styleColor: Style.surface01Color; font.pixelSize: 15; font.weight: Font.Medium }
             }
         }
@@ -799,12 +798,13 @@ WaveFormItem {
             Behavior on opacity { OpacityAnimator { duration: 280 } }
         }
         Rectangle {
-            visible: scDisplay.graphical && !!scDisplay.sample && !scDisplay.sample.engine
+            visible: scDisplay.graphical && !!scDisplay.sample && !scDisplay.sample.engine // a track on its way has no position yet
             x: Math.max(0, Math.min(scDisplay.width - width, Math.round(scDisplay.playhead * scDisplay.width - width / 2)))
-            width: scDisplay.wave ? 5 : 4; height: scDisplay.height; color: "#000000"
+            width: scDisplay.wave ? 6 : 4; height: scDisplay.height; color: scDisplay.wave ? Style.surface01Color : Style.icon02Color
             Rectangle {
-                x: 1; width: scDisplay.wave ? 3 : 2; height: parent.height
-                color: "#FFFFFF"
+                visible: scDisplay.wave
+                x: 1; width: 4; height: parent.height
+                color: Style.icon02Color
             }
         }
         Text { textFormat: Text.PlainText;

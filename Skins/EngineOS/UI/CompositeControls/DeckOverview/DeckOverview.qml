@@ -127,8 +127,7 @@ Control {
                 readonly property var pRange: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/SpeedRange")
                 readonly property string rangeTxt: (pRange && pRange.translator && pRange.translator.string) ? String(pRange.translator.string) : "±8%"
                 readonly property bool isWide: rangeTxt.toUpperCase().indexOf("WIDE") >= 0 || rangeTxt.indexOf("100") >= 0
-                readonly property var pSpeed: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/CurrentSpeed")
-                readonly property real speedPct: (pSpeed && pSpeed.translator) ? ((pSpeed.translator.unnormalized - 1.0) * 100.0) : 0.0
+                readonly property real speedPct: control.deckData ? control.deckData.speedState : 0.0
 
                 Item {
                     width: parent.width
@@ -175,7 +174,7 @@ Control {
                         anchors.right: parent.right
                         anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
-                        text: (parent.parent.speedPct >= 0 ? "+" : "") + parent.parent.speedPct.toFixed(2) + "%"
+                        text: (parent.parent.speedPct > 0 ? "+" : "") + parent.parent.speedPct.toFixed(Math.abs(parent.parent.speedPct) === 100 ? 0 : 2) + "%"
                         color: "#34c759"
                         font.family: Style.fontH3.family
                         font.pixelSize: 13

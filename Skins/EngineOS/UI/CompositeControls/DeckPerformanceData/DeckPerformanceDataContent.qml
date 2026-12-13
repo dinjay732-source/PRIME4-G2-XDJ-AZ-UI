@@ -254,8 +254,7 @@ RowLayout {
         readonly property var pRange: Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/SpeedRange")
         readonly property string rangeTxt: (pRange && pRange.translator && pRange.translator.string) ? String(pRange.translator.string) : "±8%"
         readonly property bool isWide: rangeTxt.toUpperCase().indexOf("WIDE") >= 0 || rangeTxt.indexOf("100") >= 0
-        readonly property var pSpeed: Planck.getProperty("/Engine/Deck" + deckPerformanceDataContent.deckData.deckIndex + "/CurrentSpeed")
-        readonly property real speedPct: (pSpeed && pSpeed.translator) ? ((pSpeed.translator.unnormalized - 1.0) * 100.0) : 0.0
+        readonly property real speedPct: deckPerformanceDataContent.deckData ? deckPerformanceDataContent.deckData.speedState : 0.0
 
         Column {
             anchors.verticalCenter: parent.verticalCenter
@@ -320,7 +319,7 @@ RowLayout {
                 Text {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    text: (speedInfo.speedPct >= 0 ? "+" : "") + speedInfo.speedPct.toFixed(2) + "%"
+                    text: (speedInfo.speedPct > 0 ? "+" : "") + speedInfo.speedPct.toFixed(Math.abs(speedInfo.speedPct) === 100 ? 0 : 2) + "%"
                     color: "#34c759"
                     font.family: Style.fontH3.family
                     font.pixelSize: 13

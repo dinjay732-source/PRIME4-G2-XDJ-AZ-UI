@@ -199,9 +199,13 @@ Control {
                             id: ejectMa
                             anchors.fill: parent
                             anchors.margins: -8
-                            enabled: azWaveSidebar.loaded && !ejectBtn.ejectLocked
+                            enabled: azWaveSidebar.loaded
                             onClicked: {
-                                if (ejectBtn.ejectLocked) return;
+                                if (ejectBtn.ejectLocked) {
+                                    needleLockToast.visible = true;
+                                    needleLockToastTimer.restart();
+                                    return;
+                                }
                                 const d = waveform.deckIndex;
                                 const pPlay = Planck.getProperty("/Engine/Deck" + d + "/Play");
                                 if (pPlay && pPlay.translator && pPlay.translator.state) pPlay.translator.state = false;
@@ -277,6 +281,47 @@ Control {
                     font.family: Style.fontH3.family
                     font.pixelSize: 16
                     font.bold: true
+                }
+            }
+
+            // Avviso visivo quando si preme Eject con Needle Lock attivo
+            Rectangle {
+                id: needleLockToast
+                visible: false
+                z: 50
+                anchors.horizontalCenter: horizontalWaveform.horizontalCenter
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(horizontalWaveform.width - 24, 290)
+                height: 36
+                radius: 6
+                color: "#E6181B22"
+                border.color: "#FF3B30"
+                border.width: 1.5
+
+                Timer {
+                    id: needleLockToastTimer
+                    interval: 2500
+                    repeat: false
+                    onTriggered: needleLockToast.visible = false
+                }
+
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 8
+                    Rectangle {
+                        width: 18; height: 18; radius: 9
+                        color: "#FF3B30"
+                        anchors.verticalCenter: parent.verticalCenter
+                        Text { anchors.centerIn: parent; text: "!"; color: "#FFFFFF"; font.pixelSize: 12; font.bold: true }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "NEEDLE LOCK ACTIVE"
+                        color: "#FFFFFF"
+                        font.family: Style.fontH3.family
+                        font.pixelSize: 13
+                        font.bold: true
+                    }
                 }
             }
 

@@ -122,8 +122,8 @@ Control {
                 anchors.rightMargin: 14
                 spacing: 2
 
-                readonly property var pQuant: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/Quantize")
-                readonly property bool qOn: pQuant && pQuant.translator && !!pQuant.translator.state
+                readonly property var pQuant: Planck.getProperty("/Client/Preferences/Profile/Application/QuantizeToGrid")
+                readonly property bool qOn: pQuant && pQuant.translator && Number(pQuant.translator.index) > 0 && String(pQuant.translator.string || "").toUpperCase() !== "OFF"
                 readonly property var pRange: Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/SpeedRange")
                 readonly property string rangeTxt: (pRange && pRange.translator && pRange.translator.string) ? String(pRange.translator.string) : "±8%"
                 readonly property bool isWide: rangeTxt.toUpperCase().indexOf("WIDE") >= 0 || rangeTxt.indexOf("100") >= 0
@@ -151,7 +151,7 @@ Control {
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
-                                var pq = Planck.getProperty("/Engine/Deck" + control.deckData.deckIndex + "/Quantize")
+                                var pq = Planck.getProperty("/Client/Preferences/Profile/Application/QuantizeToGrid")
                                 if (pq && pq.translator) pq.translator.state = !pq.translator.state
                             }
                         }

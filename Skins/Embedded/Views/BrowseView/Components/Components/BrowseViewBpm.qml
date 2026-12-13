@@ -5,7 +5,6 @@ import EngineOS.UI.Style 1.0
 Text {
     id: azBpmText
     horizontalAlignment: Text.AlignRight
-    rightPadding: 8
     font.pixelSize: 21
     font.weight: Font.Bold
     visible: !trackList.isFileSystemList

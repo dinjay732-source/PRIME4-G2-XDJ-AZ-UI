@@ -96,13 +96,33 @@ Control {
                 readonly property string baseKey: !loaded ? "---" : ((keyVm && keyVm.currentKey && String(keyVm.currentKey) !== "") ? String(keyVm.currentKey) : ((scHead && scHead.keyName && scHead.keyName !== "-") ? String(scHead.keyName) : "---"))
                 readonly property string keyLabel: (!loaded || baseKey === "---" || baseKey === "-") ? "---" : (keyOffset !== 0 ? (baseKey + (keyOffset > 0 ? " +" : " ") + keyOffset) : baseKey)
                 function shiftKeyBy(delta) {
-                    if (!loaded || !pKeyOffset || !pKeyOffset.translator) return;
-                    const cur = Math.round(pKeyOffset.translator.unnormalized || 0);
-                    const nxt = Math.max(-12, Math.min(12, cur + delta));
-                    pKeyOffset.translator.unnormalized = nxt;
+                    if (!loaded) return;
+                    const d = waveform.deckIndex;
+                    const pLock = Planck.getProperty("/Engine/Deck" + d + "/Track/KeyLock");
+                    if (pLock && pLock.translator && !pLock.translator.state) {
+                        pLock.translator.state = true;
+                    }
+                    const propPath = delta > 0
+                        ? ("/Engine/Deck" + d + "/Track/IncrementKey")
+                        : ("/Engine/Deck" + d + "/Track/DecrementKey");
+                    const pStep = Planck.getProperty(propPath);
+                    if (pStep && pStep.translator) {
+                        pStep.translator.state = true;
+                    }
                 }
                 function resetKeyShift() {
-                    if (pKeyOffset && pKeyOffset.translator) pKeyOffset.translator.unnormalized = 0;
+                    if (!loaded) return;
+                    const d = waveform.deckIndex;
+                    const pRst = Planck.getProperty("/Engine/Deck" + d + "/Track/ResetKey");
+                    if (pRst && pRst.translator) {
+                        pRst.translator.state = true;
+                        return;
+                    }
+                    const cur = keyOffset;
+                    const steps = Math.min(12, Math.abs(cur));
+                    for (var i = 0; i < steps; i++) {
+                        shiftKeyBy(cur > 0 ? -1 : 1);
+                    }
                 }
                 readonly property var pJumpLen: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/Track/BeatJumpLength")
                 readonly property var pJumpSize: Planck.getProperty("/Engine/Deck" + waveform.deckIndex + "/BeatJumpSize")
@@ -187,7 +207,33 @@ Control {
                         }
                     } }
                     Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: "transparent"; Row { x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: 6; Rectangle { width: 14; height: 15; radius: 2; color: "#CBD5E1"; anchors.verticalCenter: parent.verticalCenter; Text { anchors.centerIn: parent; text: (azWaveSidebar.liveSource === "USB" || azWaveSidebar.liveSource === "SD" || azWaveSidebar.liveSource === "SSD") ? "U" : "S"; color: "#0B0E14"; font.pixelSize: 9; font.bold: true } } Text { anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.liveSource; color: "#E2E8F0"; font.family: Style.fontH3.family; font.pixelSize: 14; elide: Text.ElideRight; width: 102 } } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } }
-                    Rectangle { id: keyRowBox; Layout.fillWidth: true; Layout.fillHeight: true; color: (keyMa.pressed || azWaveSidebar.keyMenuOpen) ? "#232834" : "transparent"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "KEY"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 10; font.bold: true } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.keyLabel; color: azWaveSidebar.keyOffset !== 0 ? "#00C3E3" : "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true; width: 66; elide: Text.ElideRight } Rectangle { anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; radius: 8; color: azWaveSidebar.keyMenuOpen ? "#0078D7" : "transparent"; border.color: "#8C93A0"; border.width: 1; Text { anchors.centerIn: parent; text: "▸"; color: "#CBD5E1"; font.pixelSize: 10 } } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } MouseArea { id: keyMa; anchors.fill: parent; onClicked: { if (azWaveSidebar.loaded) azWaveSidebar.keyMenuOpen = !azWaveSidebar.keyMenuOpen } } }
+                    Rectangle { id: keyRowBox; Layout.fillWidth: true; Layout.fillHeight: true; color: (keyMa.pressed || azWaveSidebar.keyMenuOpen) ? "#232834" : "transparent"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "KEY"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 10; font.bold: true } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.keyLabel; color: azWaveSidebar.keyOffset !== 0 ? "#00C3E3" : "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true; width: 66; elide: Text.ElideRight } Rectangle {
+    anchors.right: parent.right
+    anchors.rightMargin: 6
+    anchors.verticalCenter: parent.verticalCenter
+    width: 16
+    height: 16
+    radius: 8
+    color: azWaveSidebar.keyMenuOpen ? "#0078D7" : "transparent"
+    border.color: azWaveSidebar.keyMenuOpen ? "#FFFFFF" : "#CBD5E1"
+    border.width: 1
+    Canvas {
+        anchors.centerIn: parent
+        width: 7
+        height: 8
+        onPaint: {
+            var ctx = getContext("2d");
+            ctx.reset();
+            ctx.fillStyle = "#FFFFFF";
+            ctx.beginPath();
+            ctx.moveTo(1, 0.5);
+            ctx.lineTo(6.5, 4);
+            ctx.lineTo(1, 7.5);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
+} Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } MouseArea { id: keyMa; anchors.fill: parent; onClicked: { if (azWaveSidebar.loaded) azWaveSidebar.keyMenuOpen = !azWaveSidebar.keyMenuOpen } } }
                     Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: jumpMa.pressed ? "#232834" : "transparent"; Column { x: 7; anchors.verticalCenter: parent.verticalCenter; spacing: -2; Text { text: "BEAT"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } Text { text: "JUMP"; color: "#8C93A0"; font.family: Style.fontH3.family; font.pixelSize: 9; font.bold: true } } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.beatJumpVal; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 15; font.bold: true } Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: "#262C36" } MouseArea { id: jumpMa; anchors.fill: parent; onClicked: { if (azWaveSidebar.dv && azWaveSidebar.dv.beatJumpView && azWaveSidebar.dv.beatJumpView.onBeatJumpClicked) { azWaveSidebar.dv.beatJumpView.onBeatJumpClicked(); return; } const steps = [1, 2, 4, 8, 16, 32, 64, 0.5, 0.25]; var cur = (azWaveSidebar.pJumpLen && azWaveSidebar.pJumpLen.translator && azWaveSidebar.pJumpLen.translator.value > 0) ? azWaveSidebar.pJumpLen.translator.value : 16; var idx = 4; for (var i = 0; i < steps.length; i++) if (Math.abs(steps[i] - cur) < 0.01) { idx = i; break; } const nxt = steps[(idx + 1) % steps.length]; if (azWaveSidebar.pJumpLen && azWaveSidebar.pJumpLen.translator) azWaveSidebar.pJumpLen.translator.value = nxt; if (azWaveSidebar.pJumpSize && azWaveSidebar.pJumpSize.translator) azWaveSidebar.pJumpSize.translator.value = nxt; } } }
                     Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; color: qMa.pressed ? "#232834" : "transparent"; Text { x: 7; anchors.verticalCenter: parent.verticalCenter; text: "Q"; color: azWaveSidebar.quantizeOn ? "#FF3B30" : "#64748B"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true } Text { x: 42; anchors.verticalCenter: parent.verticalCenter; text: azWaveSidebar.quantizeLabel; color: azWaveSidebar.quantizeOn ? "#FF3B30" : "#64748B"; font.family: Style.fontH3.family; font.pixelSize: 14; font.bold: true } MouseArea { id: qMa; anchors.fill: parent; onClicked: {
                         var pg = azWaveSidebar.pQuantGrid && azWaveSidebar.pQuantGrid.translator ? azWaveSidebar.pQuantGrid.translator : null;

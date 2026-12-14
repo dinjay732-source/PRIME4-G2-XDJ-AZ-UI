@@ -263,53 +263,258 @@ Control {
                 !planckQuickView.isMainScreen
         }
 
-        Waveforms {
-            objectName: "MainViewResponsiveWaveforms_Waveforms"
+        RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredHeight: 400
+            spacing: 2
 
-            control: responsiveWaveform.control.waveformController
-            showPerformanceLibrary: responsiveWaveform.control.libraryView &&
-                responsiveWaveform.control.libraryView.visible
-            decksSwapped: responsiveWaveform.scDecksSwapped
-            playheadPosition: responsiveWaveform.control.waveformController.playheadPosition.toFixed(4)
-            isPortrait: PlanckGUI.views.isPortrait
-            deckStyle: responsiveWaveform.deckControl.deckStyle
-        }
+            Waveforms {
+                objectName: "MainViewResponsiveWaveforms_Waveforms"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
 
-        Loader {
-            Layout.fillWidth: true
-
-            active: !!responsiveWaveform.padViewController
-            visible: active && responsiveWaveform.padViewController.visible
-
-            sourceComponent: DeckPads {
-                id: bottomPads
-                padsModel: responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation)
+                control: responsiveWaveform.control.waveformController
+                showPerformanceLibrary: responsiveWaveform.control.libraryView &&
+                    responsiveWaveform.control.libraryView.visible
                 decksSwapped: responsiveWaveform.scDecksSwapped
+                playheadPosition: responsiveWaveform.control.waveformController.playheadPosition.toFixed(4)
+                isPortrait: PlanckGUI.views.isPortrait
+                deckStyle: responsiveWaveform.deckControl.deckStyle
+            }
 
-                Connections {
-                    target: responsiveWaveform.padViewController
-                    function onBottomPadsIndexesChanged() {
-                        bottomPads.padsModel = responsiveWaveform.padViewController.bottomPadsIndexes(
-                            planckQuickView.screenLocation
-                        )
+            Rectangle {
+                id: azRightBeatFxPanel
+                Layout.preferredWidth: 168; Layout.minimumWidth: 168; Layout.maximumWidth: 168; Layout.fillHeight: true
+                color: "#000000"; border.width: 1; border.color: "#2A2F3A"
+                readonly property var pFxOn: Planck.getProperty("/GUI/FxViewEnabled")
+                visible: !responsiveWaveform.isArtDeck && !!(pFxOn && pFxOn.translator && pFxOn.translator.state)
+                readonly property var fx1: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? PlanckGUI.views.embeddedDJFx.fx1 : null
+                readonly property var pBeat: (fx1 && fx1.variantParameters && fx1.variantParameters.length > 0) ? fx1.variantParameters[0] : null
+                readonly property var pDepth: (fx1 && fx1.variantParameters && fx1.variantParameters.length > 1) ? fx1.variantParameters[1] : null
+                readonly property var pBpm1: Planck.getProperty("/Engine/Deck1/CurrentBPM")
+                readonly property var pBpm2: Planck.getProperty("/Engine/Deck2/CurrentBPM")
+                readonly property var pBpm3: Planck.getProperty("/Engine/Deck3/CurrentBPM")
+                readonly property var pBpm4: Planck.getProperty("/Engine/Deck4/CurrentBPM")
+                readonly property var pPlay1: Planck.getProperty("/Engine/Deck1/PlayState")
+                readonly property var pPlay2: Planck.getProperty("/Engine/Deck2/PlayState")
+                readonly property var pPlay3: Planck.getProperty("/Engine/Deck3/PlayState")
+                readonly property var pPlay4: Planck.getProperty("/Engine/Deck4/PlayState")
+                readonly property var pAsg1: Planck.getProperty("/Engine/Mixer/Channel1/DJFx/Assigned")
+                readonly property var pAsg2: Planck.getProperty("/Engine/Mixer/Channel2/DJFx/Assigned")
+                readonly property var pAsg3: Planck.getProperty("/Engine/Mixer/Channel3/DJFx/Assigned")
+                readonly property var pAsg4: Planck.getProperty("/Engine/Mixer/Channel4/DJFx/Assigned")
+                readonly property real bpmVal: {
+                    var bpms = [
+                        (pBpm1 && pBpm1.translator) ? pBpm1.translator.unnormalized : 0,
+                        (pBpm2 && pBpm2.translator) ? pBpm2.translator.unnormalized : 0,
+                        (pBpm3 && pBpm3.translator) ? pBpm3.translator.unnormalized : 0,
+                        (pBpm4 && pBpm4.translator) ? pBpm4.translator.unnormalized : 0
+                    ]
+                    var plays = [
+                        !!(pPlay1 && pPlay1.translator && pPlay1.translator.state),
+                        !!(pPlay2 && pPlay2.translator && pPlay2.translator.state),
+                        !!(pPlay3 && pPlay3.translator && pPlay3.translator.state),
+                        !!(pPlay4 && pPlay4.translator && pPlay4.translator.state)
+                    ]
+                    var asgs = [
+                        !!(pAsg1 && pAsg1.translator && pAsg1.translator.state),
+                        !!(pAsg2 && pAsg2.translator && pAsg2.translator.state),
+                        !!(pAsg3 && pAsg3.translator && pAsg3.translator.state),
+                        !!(pAsg4 && pAsg4.translator && pAsg4.translator.state)
+                    ]
+                    for (var i = 0; i < 4; i++) if (asgs[i] && plays[i] && bpms[i] > 0) return bpms[i]
+                    for (var j = 0; j < 4; j++) if (plays[j] && bpms[j] > 0) return bpms[j]
+                    for (var k = 0; k < 4; k++) if (asgs[k] && bpms[k] > 0) return bpms[k]
+                    for (var m = 0; m < 4; m++) if (bpms[m] > 0) return bpms[m]
+                    return 0.0
+                }
+                property bool depthMode: false
+                property int selectedPad: -1
+                readonly property var beatLabels: ["1/16", "1/8", "1/4", "1/2", "3/4", "1", "2", "4"]
+                readonly property var beatValues: [0.0625, 0.125, 0.25, 0.5, 0.75, 1.0, 2.0, 4.0]
+                readonly property var xpadLabels: ["1/16", "1/8", "1/4", "1/2", "3/4", "1"]
+                readonly property string curBeatTxt: (pBeat && pBeat.valueText) ? String(pBeat.valueText).trim() : "1"
+                readonly property int activeBeatIdx: {
+                    var idx = beatLabels.indexOf(curBeatTxt)
+                    return idx >= 0 ? idx : 5
+                }
+                function stepBeat(delta) {
+                    if (!pBeat) return
+                    if (delta < 0 && typeof pBeat.decValue === "function") pBeat.decValue()
+                    else if (delta > 0 && typeof pBeat.incValue === "function") pBeat.incValue()
+                }
+                function selectExactBeat(targetLbl) {
+                    if (!pBeat || String(pBeat.valueText).trim() === targetLbl) return
+                    var prev = ""
+                    for (var i = 0; i < 16; i++) {
+                        if (String(pBeat.valueText).trim() === targetLbl) return
+                        prev = String(pBeat.valueText)
+                        pBeat.decValue()
+                        if (String(pBeat.valueText) === prev) break
+                    }
+                    for (var j = 0; j < 24; j++) {
+                        if (String(pBeat.valueText).trim() === targetLbl) return
+                        prev = String(pBeat.valueText)
+                        pBeat.incValue()
+                        if (String(pBeat.valueText) === prev) break
+                    }
+                }
+                function setBeatByIdx(idx) {
+                    var c = Math.max(0, Math.min(beatLabels.length - 1, idx))
+                    selectExactBeat(beatLabels[c])
+                }
+                function applyXPadTouch(mx, w) {
+                    if (w <= 0) return
+                    var ratio = Math.max(0, Math.min(0.9999, mx / w))
+                    var idx = Math.floor(ratio * xpadLabels.length)
+                    selectedPad = idx
+                    if (!depthMode && pBeat) selectExactBeat(xpadLabels[idx])
+                    else if (depthMode && pDepth) { var s = pDepth.rangeStart !== undefined ? pDepth.rangeStart : 0; var e = pDepth.rangeEnd !== undefined ? pDepth.rangeEnd : 1; pDepth.value = s + (e - s) * ratio }
+                }
+                ColumnLayout {
+                    anchors.fill: parent; anchors.margins: 3; spacing: 4
+                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 22; color: "#26292E"; Text { anchors.centerIn: parent; text: "BEAT FX"; color: "#E5E7EB"; font.pixelSize: 12; font.bold: true } }
+                    Item {
+                        Layout.fillWidth: true; Layout.fillHeight: true
+                        Column {
+                            anchors.centerIn: parent; width: parent.width; spacing: 4
+                            Row {
+                                anchors.horizontalCenter: parent.horizontalCenter; spacing: 4
+                                Text { id: azFxBpmTxt; text: azRightBeatFxPanel.bpmVal > 0 ? azRightBeatFxPanel.bpmVal.toFixed(1) : "---.0"; color: "#FFFFFF"; font.pixelSize: 28; font.weight: Font.Light }
+                                Column {
+                                    anchors.verticalCenter: azFxBpmTxt.verticalCenter; spacing: 1
+                                    Rectangle { width: 32; height: 11; color: "transparent"; border.width: 1; border.color: "#9CA3AF"; Text { anchors.centerIn: parent; text: "AUTO"; color: "#E5E7EB"; font.pixelSize: 7; font.bold: true } }
+                                    Text { text: "BPM"; color: "#9CA3AF"; font.pixelSize: 8; font.bold: true }
+                                }
+                            }
+                            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: (azRightBeatFxPanel.fx1 && azRightBeatFxPanel.fx1.selectParameter && azRightBeatFxPanel.fx1.selectParameter.valueText) ? String(azRightBeatFxPanel.fx1.selectParameter.valueText).toUpperCase() : "DELAY"; color: "#FFFFFF"; font.pixelSize: 21 }
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: if (azRightBeatFxPanel.fx1) azRightBeatFxPanel.fx1.selecting() }
+                    }
+                    Row {
+                        Layout.fillWidth: true; Layout.preferredHeight: 34; spacing: 1
+                        Rectangle { width: (parent.width - 2) / 3; height: parent.height; color: prevFxBeatMa.pressed ? "#374151" : "#181B20"; Text { anchors.centerIn: parent; text: azRightBeatFxPanel.activeBeatIdx > 0 ? azRightBeatFxPanel.beatLabels[azRightBeatFxPanel.activeBeatIdx - 1] : "1/32"; color: "#9CA3AF"; font.pixelSize: 13 } MouseArea { id: prevFxBeatMa; anchors.fill: parent; onClicked: azRightBeatFxPanel.setBeatByIdx(azRightBeatFxPanel.activeBeatIdx - 1) } }
+                        Rectangle { width: (parent.width - 2) / 3; height: parent.height; color: "#7A7F88"; Text { anchors.centerIn: parent; text: (azRightBeatFxPanel.pBeat && azRightBeatFxPanel.pBeat.valueText) ? azRightBeatFxPanel.pBeat.valueText : azRightBeatFxPanel.beatLabels[azRightBeatFxPanel.activeBeatIdx]; color: "#FFFFFF"; font.pixelSize: 15; font.bold: true } }
+                        Rectangle { width: (parent.width - 2) / 3; height: parent.height; color: nextFxBeatMa.pressed ? "#374151" : "#181B20"; Text { anchors.centerIn: parent; text: azRightBeatFxPanel.activeBeatIdx < azRightBeatFxPanel.beatLabels.length - 1 ? azRightBeatFxPanel.beatLabels[azRightBeatFxPanel.activeBeatIdx + 1] : "8"; color: "#9CA3AF"; font.pixelSize: 13 } MouseArea { id: nextFxBeatMa; anchors.fill: parent; onClicked: azRightBeatFxPanel.setBeatByIdx(azRightBeatFxPanel.activeBeatIdx + 1) } }
+                    }
+                    Item {
+                        Layout.fillWidth: true; Layout.preferredHeight: 24
+                        Text { anchors.left: parent.left; anchors.leftMargin: 4; anchors.verticalCenter: parent.verticalCenter; text: "TIME"; color: "#9CA3AF"; font.pixelSize: 11; font.bold: true }
+                        Row { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; spacing: 2; Text { text: azRightBeatFxPanel.bpmVal > 0 ? Math.round((60000.0 / azRightBeatFxPanel.bpmVal) * azRightBeatFxPanel.beatValues[azRightBeatFxPanel.activeBeatIdx]) : "---"; color: "#FFFFFF"; font.pixelSize: 18; font.weight: Font.Light } Text { anchors.bottom: parent.bottom; anchors.bottomMargin: 2; text: "ms"; color: "#D1D5DB"; font.pixelSize: 10 } }
+                    }
+                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 20; color: "#26292E"; Text { anchors.centerIn: parent; text: "X-PAD PARAMETER"; color: "#E5E7EB"; font.pixelSize: 10; font.bold: true } }
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.preferredHeight: 20; color: azRightBeatFxPanel.depthMode ? "#F59E0B" : "#00A8FF"
+                        Text { anchors.centerIn: parent; text: azRightBeatFxPanel.depthMode ? "DEPTH" : "BEAT"; color: "#000000"; font.pixelSize: 11; font.bold: true }
+                        MouseArea { anchors.fill: parent; onClicked: azRightBeatFxPanel.depthMode = !azRightBeatFxPanel.depthMode }
+                    }
+                    Rectangle {
+                        id: azHardwareXPad
+                        Layout.fillWidth: true; Layout.preferredHeight: 64; radius: 3
+                        color: "#14161B"; border.width: 1; border.color: "#2C313C"
+                        property real fingerX: -1
+                        property bool touching: false
+                        property bool autoActivatedFx: false
+                        function setFxActive(on) {
+                            var u = azRightBeatFxPanel.fx1
+                            if (u) {
+                                if (typeof u.setEnabled === "function") u.setEnabled(on)
+                                else u.enabled = on
+                            }
+                            var pAll = Planck.getProperty("/Engine/Mixer/DJFxEnabled")
+                            if (on && pAll && pAll.translator && !pAll.translator.state) {
+                                pAll.translator.state = true
+                            }
+                        }
+                        onFingerXChanged: ledCanvas.requestPaint()
+                        onTouchingChanged: ledCanvas.requestPaint()
+
+                        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 1; color: "#3A404E" }
+                        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 5; radius: 1; color: azHardwareXPad.touching ? "#E11D48" : "#881D24" }
+
+                        Canvas {
+                            id: ledCanvas
+                            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                            anchors.leftMargin: 8; anchors.rightMargin: 8; anchors.topMargin: 8
+                            height: 16
+                            onPaint: {
+                                var ctx = getContext("2d")
+                                ctx.clearRect(0, 0, width, height)
+                                var dots = 28
+                                var step = (width - 4) / (dots - 1)
+                                var fNorm = (azHardwareXPad.fingerX >= 0 && azHardwareXPad.width > 0) ? (azHardwareXPad.fingerX / azHardwareXPad.width) : -1
+                                for (var i = 0; i < dots; i++) {
+                                    var dNorm = i / (dots - 1)
+                                    var near = azHardwareXPad.touching && fNorm >= 0 && Math.abs(dNorm - fNorm) < 0.09
+                                    ctx.fillStyle = near ? "#FFFFFF" : (azRightBeatFxPanel.depthMode ? "#F59E0B" : "#3B82F6")
+                                    ctx.beginPath()
+                                    ctx.arc(2 + i * step, 6, near ? 2.2 : 1.5, 0, Math.PI * 2)
+                                    ctx.fill()
+                                }
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent; preventStealing: true
+                            onPressed: function(mouse) {
+                                azHardwareXPad.touching = true
+                                azHardwareXPad.fingerX = mouse.x
+                                azRightBeatFxPanel.applyXPadTouch(mouse.x, width)
+                                var u = azRightBeatFxPanel.fx1
+                                if (u && !u.enabled) {
+                                    azHardwareXPad.autoActivatedFx = true
+                                    azHardwareXPad.setFxActive(true)
+                                }
+                            }
+                            onPositionChanged: function(mouse) {
+                                if (pressed) {
+                                    azHardwareXPad.fingerX = mouse.x
+                                    azRightBeatFxPanel.applyXPadTouch(mouse.x, width)
+                                }
+                            }
+                            onReleased: {
+                                azHardwareXPad.touching = false
+                                if (azHardwareXPad.autoActivatedFx) {
+                                    azHardwareXPad.autoActivatedFx = false
+                                    azHardwareXPad.setFxActive(false)
+                                }
+                            }
+                            onCanceled: {
+                                azHardwareXPad.touching = false
+                                if (azHardwareXPad.autoActivatedFx) {
+                                    azHardwareXPad.autoActivatedFx = false
+                                    azHardwareXPad.setFxActive(false)
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
 
         Loader {
-            id: fxView
-
             Layout.fillWidth: true
-            Layout.minimumHeight: 72
-            Layout.maximumHeight: Layout.minimumHeight
+            active: !!responsiveWaveform.padViewController
+            visible: active && responsiveWaveform.padViewController.visible
+            sourceComponent: DeckPads {
+                id: bottomPads
+                padsModel: responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation)
+                decksSwapped: responsiveWaveform.scDecksSwapped
+                Connections {
+                    target: responsiveWaveform.padViewController
+                    function onBottomPadsIndexesChanged() { bottomPads.padsModel = responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation) }
+                }
+            }
+        }
 
+        Loader {
+            id: fxView
+            Layout.fillWidth: true
+            Layout.minimumHeight: 0
+            Layout.maximumHeight: 0
             active: control.mainFXView && planckQuickView.isMainScreen
-            visible: active && control.mainFXView.visible
-
+            visible: false
             sourceComponent: FxView {
                 objectName: "ResponsiveUI_fxView"
                 suppressPopups: responsiveWaveform.suppressFxPopups
@@ -322,14 +527,9 @@ Control {
             decksSwapped: responsiveWaveform.scDecksSwapped
             deckViewsModel: responsiveWaveform.deckControl.topDeckViews(planckQuickView.screenLocation)
             isPortrait: PlanckGUI.views.isPortrait
-
             Connections {
                 target: responsiveWaveform.deckControl
-                function onDeckViewsChanged() {
-                    topDecks.deckViewsModel = responsiveWaveform.deckControl.topDeckViews(
-                        planckQuickView.screenLocation
-                    )
-                }
+                function onDeckViewsChanged() { topDecks.deckViewsModel = responsiveWaveform.deckControl.topDeckViews(planckQuickView.screenLocation) }
             }
         }
 
@@ -337,7 +537,6 @@ Control {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.preferredHeight: 400
-
             active: PlanckGUI.views.isPortrait && responsiveWaveform.control.libraryView
             visible: active && responsiveWaveform.control.libraryView.visible
             sourceComponent: PerformanceLibrary {}
@@ -349,14 +548,9 @@ Control {
             decksSwapped: responsiveWaveform.scDecksSwapped
             deckViewsModel: responsiveWaveform.deckControl.bottomDeckViews(planckQuickView.screenLocation)
             isPortrait: PlanckGUI.views.isPortrait
-
             Connections {
                 target: responsiveWaveform.deckControl
-                function onDeckViewsChanged() {
-                    bottomDecks.deckViewsModel = responsiveWaveform.deckControl.bottomDeckViews(
-                        planckQuickView.screenLocation
-                    )
-                }
+                function onDeckViewsChanged() { bottomDecks.deckViewsModel = responsiveWaveform.deckControl.bottomDeckViews(planckQuickView.screenLocation) }
             }
         }
     }

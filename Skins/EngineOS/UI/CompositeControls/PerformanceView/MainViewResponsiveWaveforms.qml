@@ -289,7 +289,9 @@ Control {
                 color: "#000000"; border.width: 1; border.color: "#2A2F3A"
                 readonly property var pFxOn: Planck.getProperty("/GUI/FxViewEnabled")
                 visible: !responsiveWaveform.isArtDeck && !!(pFxOn && pFxOn.translator && pFxOn.translator.state)
+                readonly property bool compactMode: height < 390
                 readonly property var fx1: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? PlanckGUI.views.embeddedDJFx.fx1 : null
+                readonly property var tfx: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.touchFxView) ? PlanckGUI.views.touchFxView : null
                 readonly property var pBeat: (fx1 && fx1.variantParameters && fx1.variantParameters.length > 0) ? fx1.variantParameters[0] : null
                 readonly property var pDepth: (fx1 && fx1.variantParameters && fx1.variantParameters.length > 1) ? fx1.variantParameters[1] : null
                 readonly property var pBpm1: Planck.getProperty("/Engine/Deck1/CurrentBPM")
@@ -373,55 +375,20 @@ Control {
                     else if (depthMode && pDepth) { var s = pDepth.rangeStart !== undefined ? pDepth.rangeStart : 0; var e = pDepth.rangeEnd !== undefined ? pDepth.rangeEnd : 1; pDepth.value = s + (e - s) * ratio }
                 }
                 ColumnLayout {
-                    anchors.fill: parent; anchors.margins: 3; spacing: 4
-                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 22; color: "#26292E"; Text { anchors.centerIn: parent; text: "BEAT FX"; color: "#E5E7EB"; font.pixelSize: 12; font.bold: true } }
-                    // Selezione canale / MAIN OUT stile AlphaTheta XDJ-AZ (1 | 2 | 3 | 4 | MAIN)
+                    anchors.fill: parent; anchors.margins: 3; spacing: azRightBeatFxPanel.compactMode ? 2 : 4
+                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 18 : 22; color: "#26292E"; Text { anchors.centerIn: parent; text: "BEAT FX"; color: "#E5E7EB"; font.pixelSize: 12; font.bold: true } }
                     Row {
-                        id: azFxChannelRow
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 24
-                        spacing: 2
-
-                        readonly property var targets: [
-                            { lbl: "1", prop: "/Engine/Mixer/Channel1/DJFx/Assigned" },
-                            { lbl: "2", prop: "/Engine/Mixer/Channel2/DJFx/Assigned" },
-                            { lbl: "3", prop: "/Engine/Mixer/Channel3/DJFx/Assigned" },
-                            { lbl: "4", prop: "/Engine/Mixer/Channel4/DJFx/Assigned" },
-                            { lbl: "MAIN", prop: "/Engine/Mixer/Main/DJFx/Assigned" }
-                        ]
-
+                        id: azFxChannelRow; Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 20 : 24; spacing: 2
+                        property int selectedChIdx: (azRightBeatFxPanel.tfx && azRightBeatFxPanel.tfx.assignedChannelIndex >= 0) ? azRightBeatFxPanel.tfx.assignedChannelIndex : 4
                         Repeater {
-                            model: azFxChannelRow.targets
+                            model: ["1", "2", "3", "4", "MAIN"]
                             Rectangle {
-                                required property var modelData
-                                required property int index
-                                readonly property var pAsg: Planck.getProperty(modelData.prop)
-                                readonly property bool isAssigned: !!(pAsg && pAsg.translator && pAsg.translator.state)
-                                width: index === 4 ? 44 : (parent.width - 44 - 8) / 4
-                                height: parent.height
-                                radius: 3
-                                color: isAssigned ? "#00A8FF" : (chMa.pressed ? "#374151" : "#181B20")
-                                border.width: 1
-                                border.color: isAssigned ? "#FFFFFF" : "#2D333F"
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: modelData.lbl
-                                    color: isAssigned ? "#000000" : "#D1D5DB"
-                                    font.pixelSize: index === 4 ? 10 : 12
-                                    font.bold: true
-                                }
-
-                                MouseArea {
-                                    id: chMa
-                                    anchors.fill: parent
-                                    onClicked: {
-                                        var p = Planck.getProperty(modelData.prop)
-                                        if (p && p.translator) {
-                                            p.translator.state = !p.translator.state
-                                        }
-                                    }
-                                }
+                                required property string modelData; required property int index
+                                readonly property bool on: azFxChannelRow.selectedChIdx === index
+                                width: index === 4 ? 44 : (parent.width - 52) / 4; height: parent.height; radius: 3
+                                color: on ? "#00A8FF" : "#181B20"; border.width: 1; border.color: on ? "#FFFFFF" : "#2D333F"
+                                Text { anchors.centerIn: parent; text: modelData; color: on ? "#000000" : "#D1D5DB"; font.pixelSize: index === 4 ? 10 : 11; font.bold: true }
+                                MouseArea { anchors.fill: parent; onClicked: { azFxChannelRow.selectedChIdx = index; if (azRightBeatFxPanel.tfx) azRightBeatFxPanel.tfx.assignedChannelIndex = index } }
                             }
                         }
                     }
@@ -431,7 +398,7 @@ Control {
                             anchors.centerIn: parent; width: parent.width; spacing: 4
                             Row {
                                 anchors.horizontalCenter: parent.horizontalCenter; spacing: 4
-                                Text { id: azFxBpmTxt; text: azRightBeatFxPanel.bpmVal > 0 ? azRightBeatFxPanel.bpmVal.toFixed(1) : "---.0"; color: "#FFFFFF"; font.pixelSize: 28; font.weight: Font.Light }
+                                Text { id: azFxBpmTxt; text: azRightBeatFxPanel.bpmVal > 0 ? azRightBeatFxPanel.bpmVal.toFixed(1) : "---.0"; color: "#FFFFFF"; font.pixelSize: azRightBeatFxPanel.compactMode ? 21 : 28; font.weight: Font.Light }
                                 Column {
                                     anchors.verticalCenter: azFxBpmTxt.verticalCenter; spacing: 1
                                     Rectangle { width: 32; height: 11; color: "transparent"; border.width: 1; border.color: "#9CA3AF"; Text { anchors.centerIn: parent; text: "AUTO"; color: "#E5E7EB"; font.pixelSize: 7; font.bold: true } }
@@ -461,47 +428,20 @@ Control {
                     }
                     Rectangle {
                         id: azHardwareXPad
-                        Layout.fillWidth: true; Layout.preferredHeight: 64; radius: 3
+                        Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 40 : 64; radius: 3
                         color: "#14161B"; border.width: 1; border.color: "#2C313C"
                         property real fingerX: -1
                         property bool touching: false
                         property bool autoActivatedFx: false
                         function setFxActive(on) {
-                            var u = azRightBeatFxPanel.fx1
-                            if (u) {
-                                if (typeof u.setEnabled === "function") u.setEnabled(on)
-                                else if (typeof u.toggle === "function" && !!u.enabled !== on) u.toggle()
-                                else u.enabled = on
+                            var u = azRightBeatFxPanel.tfx; if (!u) return
+                            if (on) {
+                                var want = (azRightBeatFxPanel.fx1 && azRightBeatFxPanel.fx1.selectParameter) ? String(azRightBeatFxPanel.fx1.selectParameter.valueText).trim().toLowerCase() : "delay"
+                                var list = u.fxList ? Array.from(u.fxList) : []
+                                for (var i = 0; i < list.length; i++) if (String(list[i]).toLowerCase().indexOf(want) >= 0) { u.selectEffect(i); break }
+                                u.assignedChannelIndex = azFxChannelRow.selectedChIdx
                             }
-                            var pAll = Planck.getProperty("/Engine/Mixer/DJFxEnabled")
-                            if (on && pAll && pAll.translator && !pAll.translator.state) {
-                                pAll.translator.state = true
-                            }
-                            var paths = [
-                                "/Engine/Mixer/DJFxUnit1",
-                                "/Engine/Mixer/DJFxUnit1/Active",
-                                "/Engine/Mixer/DJFxUnit1/Enabled"
-                            ]
-                            for (var k = 0; k < paths.length; k++) {
-                                var pu = Planck.getProperty(paths[k])
-                                if (pu && pu.translator) pu.translator.state = on
-                            }
-                            var anyAssigned = false
-                            var chNames = ["Channel1", "Channel2", "Channel3", "Channel4", "Main"]
-                            for (var c = 0; c < chNames.length; c++) {
-                                var pa = Planck.getProperty("/Engine/Mixer/" + chNames[c] + "/DJFx/Assigned")
-                                if (pa && pa.translator && pa.translator.state) {
-                                    anyAssigned = true
-                                    var pact = Planck.getProperty("/Engine/Mixer/" + chNames[c] + "/DJFx/Active")
-                                    if (pact && pact.translator) pact.translator.state = on
-                                }
-                            }
-                            if (on && !anyAssigned) {
-                                var pMainAsg = Planck.getProperty("/Engine/Mixer/Main/DJFx/Assigned")
-                                if (pMainAsg && pMainAsg.translator) pMainAsg.translator.state = true
-                                var pMainAct = Planck.getProperty("/Engine/Mixer/Main/DJFx/Active")
-                                if (pMainAct && pMainAct.translator) pMainAct.translator.state = true
-                            }
+                            u.touched = on
                         }
                         onFingerXChanged: ledCanvas.requestPaint()
                         onTouchingChanged: ledCanvas.requestPaint()
@@ -536,7 +476,7 @@ Control {
                             onPressed: function(mouse) {
                                 azHardwareXPad.touching = true
                                 azHardwareXPad.fingerX = mouse.x
-                                azRightBeatFxPanel.applyXPadTouch(mouse.x, width)
+                                azRightBeatFxPanel.applyXPadTouch(mouse.x, width); if (azRightBeatFxPanel.tfx) { azRightBeatFxPanel.tfx.xPos = Math.max(0, Math.min(0.9999, mouse.x / Math.max(1, width))); azRightBeatFxPanel.tfx.yPos = azRightBeatFxPanel.depthMode ? azRightBeatFxPanel.tfx.xPos : 0.75; azRightBeatFxPanel.tfx.touched = true }
                                 var u = azRightBeatFxPanel.fx1
                                 var alreadyOn = !!(u && u.enabled)
                                 if (!alreadyOn) {
@@ -547,7 +487,7 @@ Control {
                             onPositionChanged: function(mouse) {
                                 if (pressed) {
                                     azHardwareXPad.fingerX = mouse.x
-                                    azRightBeatFxPanel.applyXPadTouch(mouse.x, width)
+                                    azRightBeatFxPanel.applyXPadTouch(mouse.x, width); if (azRightBeatFxPanel.tfx) { azRightBeatFxPanel.tfx.xPos = Math.max(0, Math.min(0.9999, mouse.x / Math.max(1, width))); azRightBeatFxPanel.tfx.yPos = azRightBeatFxPanel.depthMode ? azRightBeatFxPanel.tfx.xPos : 0.75; azRightBeatFxPanel.tfx.touched = true }
                                 }
                             }
                             onReleased: {

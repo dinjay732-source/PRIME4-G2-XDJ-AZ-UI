@@ -1,16 +1,17 @@
 {
   "id": "xdj-az-ui-theme",
-  "version": "2.0.1",
+  "version": "2.0.3",
   "author": "dinjay732-source",
   "category": "ui",
   "name": "AlphaTheta XDJ-AZ UI + Beat FX & Rekordbox Blue Waveforms",
-  "description": "Compatible with Denon DJ PRIME 4 (jc11) and PRIME 4+ / G2 (jp24) on EngineX OS 5.4.0.2.",
+  "description": "Compatible with Denon DJ PRIME 4 (jc11), PRIME 4+ (jc11s), and PRIME 4 G2 (jp24) on EngineX OS 5.4.0.3.",
   "homepage": "https://github.com",
   "license": "MIT",
   "minEngineVersion": "5.4.0",
   "maxEngineVersion": "5.4.0",
   "supportedBoards": [
     "jp24",
+    "jc11s",
     "jc11"
   ],
   "qmlFiles": {

@@ -375,6 +375,56 @@ Control {
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 3; spacing: 4
                     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 22; color: "#26292E"; Text { anchors.centerIn: parent; text: "BEAT FX"; color: "#E5E7EB"; font.pixelSize: 12; font.bold: true } }
+                    // Selezione canale / MAIN OUT stile AlphaTheta XDJ-AZ (1 | 2 | 3 | 4 | MAIN)
+                    Row {
+                        id: azFxChannelRow
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 24
+                        spacing: 2
+
+                        readonly property var targets: [
+                            { lbl: "1", prop: "/Engine/Mixer/Channel1/DJFx/Assigned" },
+                            { lbl: "2", prop: "/Engine/Mixer/Channel2/DJFx/Assigned" },
+                            { lbl: "3", prop: "/Engine/Mixer/Channel3/DJFx/Assigned" },
+                            { lbl: "4", prop: "/Engine/Mixer/Channel4/DJFx/Assigned" },
+                            { lbl: "MAIN", prop: "/Engine/Mixer/Main/DJFx/Assigned" }
+                        ]
+
+                        Repeater {
+                            model: azFxChannelRow.targets
+                            Rectangle {
+                                required property var modelData
+                                required property int index
+                                readonly property var pAsg: Planck.getProperty(modelData.prop)
+                                readonly property bool isAssigned: !!(pAsg && pAsg.translator && pAsg.translator.state)
+                                width: index === 4 ? 44 : (parent.width - 44 - 8) / 4
+                                height: parent.height
+                                radius: 3
+                                color: isAssigned ? "#00A8FF" : (chMa.pressed ? "#374151" : "#181B20")
+                                border.width: 1
+                                border.color: isAssigned ? "#FFFFFF" : "#2D333F"
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.lbl
+                                    color: isAssigned ? "#000000" : "#D1D5DB"
+                                    font.pixelSize: index === 4 ? 10 : 12
+                                    font.bold: true
+                                }
+
+                                MouseArea {
+                                    id: chMa
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        var p = Planck.getProperty(modelData.prop)
+                                        if (p && p.translator) {
+                                            p.translator.state = !p.translator.state
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Item {
                         Layout.fillWidth: true; Layout.fillHeight: true
                         Column {
@@ -420,11 +470,37 @@ Control {
                             var u = azRightBeatFxPanel.fx1
                             if (u) {
                                 if (typeof u.setEnabled === "function") u.setEnabled(on)
+                                else if (typeof u.toggle === "function" && !!u.enabled !== on) u.toggle()
                                 else u.enabled = on
                             }
                             var pAll = Planck.getProperty("/Engine/Mixer/DJFxEnabled")
                             if (on && pAll && pAll.translator && !pAll.translator.state) {
                                 pAll.translator.state = true
+                            }
+                            var paths = [
+                                "/Engine/Mixer/DJFxUnit1",
+                                "/Engine/Mixer/DJFxUnit1/Active",
+                                "/Engine/Mixer/DJFxUnit1/Enabled"
+                            ]
+                            for (var k = 0; k < paths.length; k++) {
+                                var pu = Planck.getProperty(paths[k])
+                                if (pu && pu.translator) pu.translator.state = on
+                            }
+                            var anyAssigned = false
+                            var chNames = ["Channel1", "Channel2", "Channel3", "Channel4", "Main"]
+                            for (var c = 0; c < chNames.length; c++) {
+                                var pa = Planck.getProperty("/Engine/Mixer/" + chNames[c] + "/DJFx/Assigned")
+                                if (pa && pa.translator && pa.translator.state) {
+                                    anyAssigned = true
+                                    var pact = Planck.getProperty("/Engine/Mixer/" + chNames[c] + "/DJFx/Active")
+                                    if (pact && pact.translator) pact.translator.state = on
+                                }
+                            }
+                            if (on && !anyAssigned) {
+                                var pMainAsg = Planck.getProperty("/Engine/Mixer/Main/DJFx/Assigned")
+                                if (pMainAsg && pMainAsg.translator) pMainAsg.translator.state = true
+                                var pMainAct = Planck.getProperty("/Engine/Mixer/Main/DJFx/Active")
+                                if (pMainAct && pMainAct.translator) pMainAct.translator.state = true
                             }
                         }
                         onFingerXChanged: ledCanvas.requestPaint()
@@ -462,7 +538,8 @@ Control {
                                 azHardwareXPad.fingerX = mouse.x
                                 azRightBeatFxPanel.applyXPadTouch(mouse.x, width)
                                 var u = azRightBeatFxPanel.fx1
-                                if (u && !u.enabled) {
+                                var alreadyOn = !!(u && u.enabled)
+                                if (!alreadyOn) {
                                     azHardwareXPad.autoActivatedFx = true
                                     azHardwareXPad.setFxActive(true)
                                 }

@@ -171,7 +171,8 @@ RowLayout {
         objectName: `DJFx${djFx.indicator}_Assign`
         readonly property var scTargets: ({
             "JP20": ["Channel1", "Channel2", "Main"],
-            "JP21": ["Channel1", "Channel2", "Channel3", "Channel4", "Main"]
+            "JP21": ["Channel1", "Channel2", "Channel3", "Channel4", "Main"],
+            "JP24": ["Channel1", "Channel2", "Channel3", "Channel4", "Main"]
         })[Config.device.name] || []
         readonly property var scProps: scTargets.map(t => Planck.getProperty(`/Engine/Mixer/${t}/DJFx/Assigned`))
         readonly property var scAssigned: {

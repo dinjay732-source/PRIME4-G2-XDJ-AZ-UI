@@ -22,6 +22,6 @@ Official `v2.0.2` release for **Denon DJ PRIME 4 G2 (`jp24`, `jc11s`, `jc11`)** 
 
 ### Verification
 
-* **Archive:** `xdj-az-ui-theme-2.0.2.tar.gz`
-* **Archive Size:** `138534` bytes
-* **SHA-256:** `266f94009cda0a5bbe4ed272ea1dde392b6cf8e649b08223e9d045a3d5bbd2eb`
+* **Archive:** `xdj-az-ui-theme-2.2.1.tar.gz`
+* **Archive Size:** `138435` bytes
+* **SHA-256:** `60be9b9de215e2dae2a6c48beba46c1f4ae3c6d5db81e01521680f8bdd306eaa`

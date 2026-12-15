@@ -35,7 +35,7 @@ RowLayout {
     function azStepMod(ps){if(!ps||azActiveMod==="")return;azModPhase+=0.035;if(azActiveMod==="mobius"){const saw=azModPhase-Math.floor(azModPhase);if(ps.length>1&&ps[1])azSetParamNorm(ps[1],0.15+saw*0.80);if(ps.length>2&&ps[2])azSetParamNorm(ps[2],0.85)}else if(azActiveMod==="helix"){const r=Math.min(1,azModPhase*0.45);if(ps.length>1&&ps[1])azSetParamNorm(ps[1],0.65+r*0.32);if(ps.length>2&&ps[2])azSetParamNorm(ps[2],0.50+r*0.45)}else if(azActiveMod==="spiral"){const w=0.5+0.5*Math.sin(azModPhase*3.14159);if(ps.length>1&&ps[1])azSetParamNorm(ps[1],0.84+w*0.10);if(ps.length>2&&ps[2])azSetParamNorm(ps[2],0.40+w*0.45)}}
     Timer{interval:45;repeat:true;running:djFx.azActiveMod!==""&&djFx.djFxView&&djFx.djFxView.enabled;onRunningChanged:if(running)djFx.azModPhase=0;onTriggered:djFx.azStepMod(djFx.djFxView?djFx.djFxView.variantParameters:null)}
     readonly property var azBaseFxNames: scMixFxOpen ? scMixFxList : (scFxController ? scFxController.scFxNames : (djFxView ? Array.from(djFxView.effectsNames) : []))
-    readonly property var scFxNames: scMixFxOpen ? scMixFxList : azBaseFxNames.concat(azBeatFxPresets.map(p => p.name)).concat(azBeatFxPresets.map(p => p.name)).concat(azBeatFxPresets.map(p => p.name))
+    readonly property var scFxNames: scMixFxOpen ? scMixFxList : azBaseFxNames.concat(azBeatFxPresets.map(p => p.name))
     readonly property int scFxIndex: scFxController ? scFxController.scFxIndex : -1
     readonly property int scFxSelected: scFxController ? scFxController.scFxSelected : -1
     readonly property bool scFxPopupOpen: scFxController ? scFxController.scFxPopupOpen : false

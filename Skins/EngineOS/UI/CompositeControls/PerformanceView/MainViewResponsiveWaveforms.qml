@@ -292,10 +292,45 @@ Control {
                 readonly property bool compactMode: height < 390
                 property int selectedFxUnit: 1
                 readonly property var fx1: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? (selectedFxUnit === 2 ? PlanckGUI.views.embeddedDJFx.fx2 : PlanckGUI.views.embeddedDJFx.fx1) : null
-                readonly property string realFxName: {
-                    if (fx1 && fx1.selectParameter && fx1.selectParameter.valueText && String(fx1.selectParameter.valueText).trim() !== "") {
-                        return String(fx1.selectParameter.valueText).toUpperCase()
+                property var azSelectedPreset: null
+                property real azModPhase: 0.0
+                readonly property var azBeatFxPresets: [
+                    {name:"Delay (AZ)",targets:["Delay","Echo"],rate:0.5,p1:0.52,p2:0.55,mod:""},
+                    {name:"Echo (AZ)",targets:["Echo","Delay"],rate:0.75,p1:0.66,p2:0.58,mod:""},
+                    {name:"Ping Pong (AZ)",targets:["Ping Pong","Delay","Echo"],rate:0.5,p1:0.60,p2:0.55,mod:""},
+                    {name:"Spiral (AZ)",targets:["Echo","Delay","Ping Pong"],rate:0.75,p1:0.91,p2:0.76,mod:"spiral"},
+                    {name:"Reverb (AZ)",targets:["Reverb","Hall Reverb","Arena Reverb"],rate:1.0,p1:0.74,p2:0.65,mod:""},
+                    {name:"Trans (AZ)",targets:["Flex Gate","Auto Gate","Gate","BeatBreak"],rate:0.125,p1:0.95,p2:0.55,mod:""},
+                    {name:"Filter (AZ)",targets:["LFO Filter","Filter","Auto Filter","Phaser"],rate:4.0,p1:0.74,p2:0.62,mod:""},
+                    {name:"Triplet Filter (AZ)",targets:["LFO Filter","Filter","Auto Filter","Phaser"],rate:0.75,p1:0.76,p2:0.64,mod:""},
+                    {name:"Flanger (AZ)",targets:["Flanger","Flanger (–)","Phaser"],rate:4.0,p1:0.78,p2:0.60,mod:""},
+                    {name:"Phaser (AZ)",targets:["Phaser","Flanger"],rate:4.0,p1:0.74,p2:0.58,mod:""},
+                    {name:"Roll (AZ)",targets:["Roll","BeatBreak","Delay"],rate:0.5,p1:0.82,p2:0.50,mod:""},
+                    {name:"Triplet Roll (AZ)",targets:["Roll","BeatBreak","Delay"],rate:0.75,p1:0.82,p2:0.50,mod:""},
+                    {name:"Helix (AZ)",targets:["Swell Verb","Reverse Verb","Reverb","Hall Reverb"],rate:1.0,p1:0.89,p2:0.82,mod:"helix"},
+                    {name:"Mobius (AZ)",targets:["Phaser","Flanger","Riser","Pitch Down"],rate:0.25,p1:0.91,p2:0.85,mod:"mobius"}
+                ]
+                function azSetNorm(pr, n) { if (!pr) return; var a = pr.rangeStart||0, b = pr.rangeEnd!==undefined?pr.rangeEnd:1; pr.value = a + (b-a)*Math.max(0,Math.min(1,n)) }
+                function azApplyPreset(pr) {
+                    if (!fx1 || !fx1.variantParameters || !pr) return; var ps = fx1.variantParameters
+                    if (ps[0]) { var l = String(ps[0].label||"").toLowerCase(); if (l.indexOf("beat")>=0||l.indexOf("rate")>=0) ps[0].value = pr.rate; else azSetNorm(ps[0], pr.p1) }
+                    if (ps[1]) azSetNorm(ps[1], pr.p1); if (ps[2]) azSetNorm(ps[2], pr.p2)
+                }
+                Timer {
+                    interval: 45; repeat: true
+                    running: !!(azRightBeatFxPanel.azSelectedPreset && azRightBeatFxPanel.azSelectedPreset.mod !== "" && azRightBeatFxPanel.fx1 && azRightBeatFxPanel.fx1.enabled)
+                    onRunningChanged: if (running) azRightBeatFxPanel.azModPhase = 0.0
+                    onTriggered: {
+                        var pr = azRightBeatFxPanel.azSelectedPreset, ps = azRightBeatFxPanel.fx1 ? azRightBeatFxPanel.fx1.variantParameters : null; if (!pr || !ps) return
+                        azRightBeatFxPanel.azModPhase += 0.035
+                        if (pr.mod === "mobius") { var sw = azRightBeatFxPanel.azModPhase - Math.floor(azRightBeatFxPanel.azModPhase); azRightBeatFxPanel.azSetNorm(ps[1], 0.14 + sw*0.82); azRightBeatFxPanel.azSetNorm(ps[2], 0.88) }
+                        else if (pr.mod === "helix") { var r = Math.min(1, azRightBeatFxPanel.azModPhase*0.45); azRightBeatFxPanel.azSetNorm(ps[1], 0.68 + r*0.30); azRightBeatFxPanel.azSetNorm(ps[2], 0.52 + r*0.44) }
+                        else if (pr.mod === "spiral") { var w = 0.5 + 0.5*Math.sin(azRightBeatFxPanel.azModPhase*3.14159); azRightBeatFxPanel.azSetNorm(ps[1], 0.86 + w*0.11); azRightBeatFxPanel.azSetNorm(ps[2], 0.42 + w*0.48) }
                     }
+                }
+                readonly property string realFxName: {
+                    if (azSelectedPreset && azSelectedPreset.name) return String(azSelectedPreset.name).toUpperCase()
+                    if (fx1 && fx1.selectParameter && fx1.selectParameter.valueText && String(fx1.selectParameter.valueText).trim() !== "") return String(fx1.selectParameter.valueText).toUpperCase()
                     return "DELAY"
                 }
                 readonly property var tfx: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.touchFxView) ? PlanckGUI.views.touchFxView : null
@@ -740,7 +775,8 @@ Control {
             border.color: "#00A8FF"
 
             readonly property var fx1Ref: azRightBeatFxPanel.fx1
-            readonly property var nativeEffects: fx1Ref ? fx1Ref.effectsNames : []
+            readonly property var nativeEffects: fx1Ref ? Array.from(fx1Ref.effectsNames) : []
+readonly property var allEffects: nativeEffects.concat(azRightBeatFxPanel.azBeatFxPresets.map(function(p){return p.name}))
 
             ColumnLayout {
                 anchors.fill: parent
@@ -778,7 +814,7 @@ Control {
                     Layout.fillHeight: true
                     clip: true
                     spacing: 2
-                    model: azBeatFxSelectorPopup.nativeEffects
+                    model: azBeatFxSelectorPopup.allEffects
 
                     delegate: Rectangle {
                         required property var modelData
@@ -809,10 +845,9 @@ Control {
                             id: fxItemMa
                             anchors.fill: parent
                             onClicked: {
-                                if (azBeatFxSelectorPopup.fx1Ref) {
-                                    azBeatFxSelectorPopup.fx1Ref.selectEffect(index)
-                                    azBeatFxSelectorPopup.fx1Ref.abortSelecting()
-                                }
+                                var n = azBeatFxSelectorPopup.nativeEffects.length
+if (index < n) { azRightBeatFxPanel.azSelectedPreset = null; if (azBeatFxSelectorPopup.fx1Ref) { azBeatFxSelectorPopup.fx1Ref.selectEffect(index); azBeatFxSelectorPopup.fx1Ref.abortSelecting() } }
+else { var pr = azRightBeatFxPanel.azBeatFxPresets[index - n]; azRightBeatFxPanel.azSelectedPreset = pr; var idx = 0, list = azBeatFxSelectorPopup.nativeEffects; for (var k=0;k<pr.targets.length;k++){for(var i=0;i<list.length;i++)if(String(list[i]).toLowerCase().indexOf(pr.targets[k].toLowerCase())>=0){idx=i;break};if(idx>0)break}; azBeatFxSelectorPopup.fx1Ref.selectEffect(idx); azBeatFxSelectorPopup.fx1Ref.abortSelecting(); Qt.callLater(function(){azRightBeatFxPanel.azApplyPreset(pr)}) }
                                 azBeatFxSelectorPopup.visible = false
                             }
                         }

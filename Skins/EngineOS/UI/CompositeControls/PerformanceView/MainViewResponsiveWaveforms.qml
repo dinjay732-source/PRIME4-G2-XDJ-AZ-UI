@@ -553,15 +553,23 @@ Control {
                         Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 1; color: "#3A404E" }
                         Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 5; radius: 1; color: (azHardwareXPad.touching || azHardwareXPad.fx1HardwareOn) ? "#E11D48" : "#4B1419" }
 
-                        Text {
+                        Rectangle {
                             visible: azHardwareXPad.isPaddleOnlyFx && !azHardwareXPad.fx1HardwareOn
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: 7
-                            text: "FX1 PADDLE"
-                            color: "#F59E0B"
-                            font.pixelSize: 8
-                            font.bold: true
+                            z: 10
+                            anchors.centerIn: parent
+                            width: parent.width - 14
+                            height: 20
+                            radius: 3
+                            color: "#D91C1406"
+                            border.width: 1
+                            border.color: "#F59E0B"
+                            Text {
+                                anchors.centerIn: parent
+                                text: "USE FX1 PADDLE"
+                                color: "#FBBF24"
+                                font.pixelSize: 10
+                                font.bold: true
+                            }
                         }
 
                         Canvas {

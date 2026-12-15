@@ -554,7 +554,7 @@ Control {
                         Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 5; radius: 1; color: (azHardwareXPad.touching || azHardwareXPad.fx1HardwareOn) ? "#E11D48" : "#4B1419" }
 
                         Rectangle {
-                            visible: azHardwareXPad.isPaddleOnlyFx && !azHardwareXPad.fx1HardwareOn
+                            visible: azHardwareXPad.isPaddleOnlyFx
                             z: 10
                             anchors.centerIn: parent
                             width: parent.width - 14

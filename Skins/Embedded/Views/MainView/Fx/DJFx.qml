@@ -35,7 +35,7 @@ RowLayout {
     function azStepMod(ps){if(!ps||azActiveMod==="")return;azModPhase+=0.035;if(azActiveMod==="mobius"){const saw=azModPhase-Math.floor(azModPhase);if(ps.length>1&&ps[1])azSetParamNorm(ps[1],0.15+saw*0.80);if(ps.length>2&&ps[2])azSetParamNorm(ps[2],0.85)}else if(azActiveMod==="helix"){const r=Math.min(1,azModPhase*0.45);if(ps.length>1&&ps[1])azSetParamNorm(ps[1],0.65+r*0.32);if(ps.length>2&&ps[2])azSetParamNorm(ps[2],0.50+r*0.45)}else if(azActiveMod==="spiral"){const w=0.5+0.5*Math.sin(azModPhase*3.14159);if(ps.length>1&&ps[1])azSetParamNorm(ps[1],0.84+w*0.10);if(ps.length>2&&ps[2])azSetParamNorm(ps[2],0.40+w*0.45)}}
     Timer{interval:45;repeat:true;running:djFx.azActiveMod!==""&&djFx.djFxView&&djFx.djFxView.enabled;onRunningChanged:if(running)djFx.azModPhase=0;onTriggered:djFx.azStepMod(djFx.djFxView?djFx.djFxView.variantParameters:null)}
     readonly property var azBaseFxNames: scMixFxOpen ? scMixFxList : (scFxController ? scFxController.scFxNames : (djFxView ? Array.from(djFxView.effectsNames) : []))
-    readonly property var scFxNames: scMixFxOpen ? scMixFxList : azBaseFxNames.concat(azBeatFxPresets.map(p => p.name))
+    readonly property var scFxNames: scMixFxOpen ? scMixFxList : azBaseFxNames.concat(azBeatFxPresets.map(p => p.name)).concat(azBeatFxPresets.map(p => p.name)).concat(azBeatFxPresets.map(p => p.name))
     readonly property int scFxIndex: scFxController ? scFxController.scFxIndex : -1
     readonly property int scFxSelected: scFxController ? scFxController.scFxSelected : -1
     readonly property bool scFxPopupOpen: scFxController ? scFxController.scFxPopupOpen : false
@@ -137,7 +137,7 @@ RowLayout {
             if (typeof root !== "undefined" && root) root.scMixstreamFxOpen = false
             return
         }
-        if (!scMixFxOpen && index >= azBaseFxNames.length) { const preset = azBeatFxPresets[index - azBaseFxNames.length]; if (preset && djFxView) { azSelectedFxName = preset.name; azActiveMod = preset.mod || ""; azModPhase = 0; djFxView.selectEffect(azResolveStockIndex(Array.from(djFxView.effectsNames), preset.targets)); azApplyParams(djFxView.variantParameters, preset); djFxView.abortSelecting() } return }
+        if (!scMixFxOpen && index >= azBaseFxNames.length) { const preset = azBeatFxPresets[index - azBaseFxNames.length]; if (preset && djFxView) { const sIdx = azResolveStockIndex(Array.from(djFxView.effectsNames), preset.targets); azSelectedFxName = preset.name; azActiveMod = preset.mod || ""; azModPhase = 0; if (scFxController && scFxController.scFxEnabled) scFxController.scFxAccept(sIdx); else djFxView.selectEffect(sIdx); azApplyParams(djFxView.variantParameters, preset); djFxView.abortSelecting() } return }
         azSelectedFxName = ""; azActiveMod = ""
         if (scFxController && scFxController.scFxEnabled) scFxController.scFxAccept(index)
         else if (djFxView) djFxView.selectEffect(index)

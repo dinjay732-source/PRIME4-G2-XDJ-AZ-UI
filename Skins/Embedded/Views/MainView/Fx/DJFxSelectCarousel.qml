@@ -147,16 +147,17 @@ Popup {
                 readonly property int numRows: Math.ceil(count / numColumns)
 
                 width: numColumns * cellWidth
-                height: numRows * cellHeight
+                height: Math.min(numRows * cellHeight, selectionPopup.height - 96)
+                clip: true
                 focus: true
 
                 flow: !PlanckGUI.views.isPortrait && numRows > 2 ? GridView.FlowLeftToRight : GridView.FlowTopToBottom
 
                 cellWidth: largeTiles ? 208 : 197
-                cellHeight: largeTiles ? 208 : 124
+                cellHeight: largeTiles ? 208 : (count > 30 ? 92 : (count > 24 ? 104 : 124))
                 currentIndex: selectionPopup.index
                 model: selectionPopup.model
-                interactive: false
+                interactive: (numRows * cellHeight) > height
                 delegate: Button {
                     // should actually be UIKit.Elements.TileButton but when used index is always 0 and modelData becomes undefined
                     id: button

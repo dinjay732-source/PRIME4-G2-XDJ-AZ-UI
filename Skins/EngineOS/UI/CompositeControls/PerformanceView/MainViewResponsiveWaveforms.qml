@@ -291,16 +291,8 @@ Control {
                 visible: !responsiveWaveform.isArtDeck && !!(pFxOn && pFxOn.translator && pFxOn.translator.state)
                 readonly property bool compactMode: height < 390
                 readonly property var fx1: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? PlanckGUI.views.embeddedDJFx.fx1 : null
-                readonly property var pRealFxType: Planck.getProperty("/Engine/Mixer/DJFxUnit1/Type")
-                readonly property var scCtrl1: (typeof root !== "undefined" && root && root.scFxControllers && root.scFxControllers.length > 0) ? root.scFxControllers[0] : null
                 readonly property string realFxName: {
-                    if (scCtrl1 && scCtrl1.scFxSelected >= 0 && scCtrl1.scFxNames && scCtrl1.scFxSelected < scCtrl1.scFxNames.length) {
-                        return String(scCtrl1.scFxNames[scCtrl1.scFxSelected]).replace(" (PX)", "").toUpperCase()
-                    }
-                    if (pRealFxType && pRealFxType.translator && pRealFxType.translator.string) {
-                        return String(pRealFxType.translator.string).toUpperCase()
-                    }
-                    if (fx1 && fx1.selectParameter && fx1.selectParameter.valueText) {
+                    if (fx1 && fx1.selectParameter && fx1.selectParameter.valueText && String(fx1.selectParameter.valueText).trim() !== "") {
                         return String(fx1.selectParameter.valueText).toUpperCase()
                     }
                     return "DELAY"
@@ -593,7 +585,7 @@ Control {
 
     background: Rectangle { color: "#000000" }
 
-        // Selettore completo 1:1 di tutti gli effetti Denon Main FX 1 + (PX)
+        // Selettore completo 1:1 di tutti gli effetti Denon Main FX 1
         Rectangle {
             id: azBeatFxSelectorPopup
             visible: false
@@ -610,12 +602,28 @@ Control {
             border.width: 1.5
             border.color: "#00A8FF"
 
-            readonly property var ctrl1: (typeof root !== "undefined" && root && root.scFxControllers && root.scFxControllers.length > 0) ? root.scFxControllers[0] : null
             readonly property var fx1Ref: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? PlanckGUI.views.embeddedDJFx.fx1 : null
-            readonly property var allEffects: {
-                if (ctrl1 && ctrl1.scFxNames && ctrl1.scFxNames.length > 0) return ctrl1.scFxNames
-                if (fx1Ref && fx1Ref.effectsNames) return Array.from(fx1Ref.effectsNames)
-                return []
+            readonly property var fallbackEffects: [
+                "Echo", "Echo Out", "Swell Verb", "Delay", "Flanger", "Phaser", "Hold Echo",
+                "Ping Pong", "Recycler", "Roll", "Stutter Out", "Riser", "Pitch Down",
+                "Scale Down", "Reverb", "LFO Verb", "Reverb Drop", "Reverse Verb",
+                "Reverb Rise", "Flanger (-)", "Flex Gate", "BeatBreak", "LFO Filter",
+                "Backspin", "Brake", "Crush"
+            ]
+            property var allEffects: fallbackEffects
+
+            function refreshEffects() {
+                var out = []
+                if (fx1Ref && fx1Ref.effectsNames && fx1Ref.effectsNames.length > 0) {
+                    for (var i = 0; i < fx1Ref.effectsNames.length; i++) {
+                        out.push(String(fx1Ref.effectsNames[i]))
+                    }
+                }
+                allEffects = out.length > 0 ? out : fallbackEffects
+            }
+
+            onVisibleChanged: {
+                if (visible) refreshEffects()
             }
 
             ColumnLayout {
@@ -671,8 +679,8 @@ Control {
                         Text {
                             anchors.left: parent.left
                             anchors.leftMargin: 10
-                            anchors.right: pxBadge.visible ? pxBadge.left : parent.right
-                            anchors.rightMargin: 6
+                            anchors.right: parent.right
+                            anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
                             text: cleanLabel.toUpperCase()
                             color: isCurrent ? "#FFFFFF" : "#E5E7EB"
@@ -681,24 +689,11 @@ Control {
                             elide: Text.ElideRight
                         }
 
-                        Rectangle {
-                            id: pxBadge
-                            visible: String(modelData).indexOf("(PX)") >= 0
-                            anchors.right: parent.right
-                            anchors.rightMargin: 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 26; height: 16; radius: 3
-                            color: isCurrent ? "#FFFFFF" : "#00A8FF"
-                            Text { anchors.centerIn: parent; text: "PX"; color: "#000000"; font.pixelSize: 9; font.bold: true }
-                        }
-
                         MouseArea {
                             id: fxItemMa
                             anchors.fill: parent
                             onClicked: {
-                                if (azBeatFxSelectorPopup.ctrl1 && typeof azBeatFxSelectorPopup.ctrl1.scFxAccept === "function") {
-                                    azBeatFxSelectorPopup.ctrl1.scFxAccept(index)
-                                } else if (azBeatFxSelectorPopup.fx1Ref) {
+                                if (azBeatFxSelectorPopup.fx1Ref) {
                                     azBeatFxSelectorPopup.fx1Ref.selectEffect(index)
                                     azBeatFxSelectorPopup.fx1Ref.abortSelecting()
                                 }

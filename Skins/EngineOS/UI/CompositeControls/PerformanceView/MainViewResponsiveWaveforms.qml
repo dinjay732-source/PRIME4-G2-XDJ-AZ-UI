@@ -47,7 +47,7 @@ Control {
         target: padViewController ?? null
         function onPadModeSelectVisibleChanged() {
             responsiveWaveform.padModeSelectVisible = padViewController.isPadModeSelectVisible(
-                planckQuickView.screenLocation
+                root.screenLocation
             )
         }
     }
@@ -260,7 +260,7 @@ Control {
         Item {
             Layout.preferredHeight: responsiveWaveform.isWaveDualDeck ? 36 : responsiveWaveform.isArtDeck ? 0 : 90
             visible: responsiveWaveform.deckControl.deckStyle !== PerformanceViewDeckInterface.Classic &&
-                !planckQuickView.isMainScreen
+                !root.isMainScreen
         }
 
         RowLayout {
@@ -289,7 +289,7 @@ Control {
                 color: "#000000"; border.width: 1; border.color: "#2A2F3A"
                 readonly property var pFxOn: Planck.getProperty("/GUI/FxViewEnabled")
                 property QtObject azStateObj: null
-                Component.onCompleted: { for (var i = 0; i < planckQuickView.children.length; i++) if (planckQuickView.children[i].objectName === "azStateObj") { azStateObj = planckQuickView.children[i]; break } }
+                Component.onCompleted: { for (var i = 0; i < root.children.length; i++) if (root.children[i].objectName === "azStateObj") { azStateObj = root.children[i]; break } }
                 visible: (!azStateObj || azStateObj.enabled) && !responsiveWaveform.isArtDeck && !!(pFxOn && pFxOn.translator && pFxOn.translator.state)
                 readonly property bool compactMode: height < 390
                 property int selectedFxUnit: 1
@@ -701,11 +701,11 @@ Control {
             visible: active && responsiveWaveform.padViewController.visible
             sourceComponent: DeckPads {
                 id: bottomPads
-                padsModel: responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation)
+                padsModel: responsiveWaveform.padViewController.bottomPadsIndexes(root.screenLocation)
                 decksSwapped: responsiveWaveform.scDecksSwapped
                 Connections {
                     target: responsiveWaveform.padViewController
-                    function onBottomPadsIndexesChanged() { bottomPads.padsModel = responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation) }
+                    function onBottomPadsIndexesChanged() { bottomPads.padsModel = responsiveWaveform.padViewController.bottomPadsIndexes(root.screenLocation) }
                 }
             }
         }
@@ -715,7 +715,7 @@ Control {
             Layout.fillWidth: true
             Layout.minimumHeight: 0
             Layout.maximumHeight: 0
-            active: control.mainFXView && planckQuickView.isMainScreen
+            active: control.mainFXView && root.isMainScreen
             visible: false
             sourceComponent: FxView {
                 objectName: "ResponsiveUI_fxView"
@@ -727,11 +727,11 @@ Control {
             id: topDecks
             Layout.fillWidth: true
             decksSwapped: responsiveWaveform.scDecksSwapped
-            deckViewsModel: responsiveWaveform.deckControl.topDeckViews(planckQuickView.screenLocation)
+            deckViewsModel: responsiveWaveform.deckControl.topDeckViews(root.screenLocation)
             isPortrait: PlanckGUI.views.isPortrait
             Connections {
                 target: responsiveWaveform.deckControl
-                function onDeckViewsChanged() { topDecks.deckViewsModel = responsiveWaveform.deckControl.topDeckViews(planckQuickView.screenLocation) }
+                function onDeckViewsChanged() { topDecks.deckViewsModel = responsiveWaveform.deckControl.topDeckViews(root.screenLocation) }
             }
         }
 
@@ -748,11 +748,11 @@ Control {
             id: bottomDecks
             Layout.fillWidth: true
             decksSwapped: responsiveWaveform.scDecksSwapped
-            deckViewsModel: responsiveWaveform.deckControl.bottomDeckViews(planckQuickView.screenLocation)
+            deckViewsModel: responsiveWaveform.deckControl.bottomDeckViews(root.screenLocation)
             isPortrait: PlanckGUI.views.isPortrait
             Connections {
                 target: responsiveWaveform.deckControl
-                function onDeckViewsChanged() { bottomDecks.deckViewsModel = responsiveWaveform.deckControl.bottomDeckViews(planckQuickView.screenLocation) }
+                function onDeckViewsChanged() { bottomDecks.deckViewsModel = responsiveWaveform.deckControl.bottomDeckViews(root.screenLocation) }
             }
         }
     }

@@ -38,6 +38,28 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 24
 
+        Rectangle {
+            id: scAzThemeTile
+            width: 256; height: 104; radius: 16; color: Style.surface03Color
+            Component.onCompleted: { if (!Math.azState) Math.azState = Qt.createQmlObject("import QtQuick 2.0; QtObject { property bool enabled: true }", planckQuickView) }
+            readonly property bool isOn: Math.azState ? Math.azState.enabled : true
+            Text { x: 14; y: 8; text: "XDJ-AZ UI"; font: Style.fontH4; color: Style.font01Color }
+            Row {
+                x: 12; y: 36
+                Repeater {
+                    model: ["OFF", "ON"]
+                    Rectangle {
+                        readonly property bool sel: (index === 1) === scAzThemeTile.isOn
+                        width: (scAzThemeTile.width - 24) / 2; height: 56
+                        color: sel ? "#00c3e3" : azSwMa.pressed ? "#6a6a6a" : "#4a4a4a"
+                        border { width: 1; color: "#a8a8a8" }
+                        Text { anchors.centerIn: parent; text: modelData; font: Style.fontH4; color: "#ffffff" }
+                        MouseArea { id: azSwMa; anchors.fill: parent; onClicked: { if (Math.azState) Math.azState.enabled = (index === 1) } }
+                    }
+                }
+            }
+        }
+
         Quantize {}
         CCContinue {}
         CCStopTime {}

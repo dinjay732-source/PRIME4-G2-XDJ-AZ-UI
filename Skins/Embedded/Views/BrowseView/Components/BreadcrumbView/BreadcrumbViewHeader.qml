@@ -8,15 +8,13 @@ import UIKit.Icons 1.0 as Icons
 import "../../../../Items"
 
 MouseArea {
-    function isAzOn() { if (typeof root !== "undefined" && root && root.children) { for (var i = 0; i < root.children.length; i++) if (root.children[i].objectName === "azStateObj") return !!root.children[i].enabled } return true }
-
     id: breadcrumbViewHeader
     objectName: "BreadcrumbViewHeader"
     property Item breadcrumbView
     property StackView stackView
 
     width: 100
-    height: isAzOn() ? 54 : 80
+    height: 54
 
     property string title
     property alias iconUrl: iconImage.source

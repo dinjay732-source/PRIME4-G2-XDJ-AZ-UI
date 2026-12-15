@@ -10,9 +10,7 @@ import UIKit.Elements 1.0
 import Planck 1.0
 
 Rectangle {
-    function isAzOn() { if (typeof root !== "undefined" && root && root.children) { for (var i = 0; i < root.children.length; i++) if (root.children[i].objectName === "azStateObj") return !!root.children[i].enabled } return true }
-
-    color: isAzOn() ? "#000000" : "#FFFFFF"
+    color: "#000000"
     Connections { id: azBlueWaveGuard; target: root; function onScWaveChanged() { if (Math.azBlueWaveLocked && root.scWave !== "blue") root.scWave = "blue" } }
     id: deckTrackDataContent
 
@@ -38,7 +36,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.topMargin: 2
             Layout.bottomMargin: 2
-            color: isAzOn() ? "#000000" : "#FFFFFF"
+            color: "#000000"
             radius: 4
 
             RowLayout {
@@ -84,7 +82,7 @@ Rectangle {
             Layout.rightMargin: 4
             Layout.alignment: Qt.AlignVCenter
             clip: true
-            color: isAzOn() ? "#000000" : "#FFFFFF"
+            color: "#000000"
             border.color: "#FFFFFF"
             border.width: 1.5
             Text { x: 7; y: 4; text: "BPM"; color: "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 13; font.weight: Font.Normal }

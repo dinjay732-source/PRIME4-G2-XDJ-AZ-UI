@@ -38,32 +38,6 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 24
 
-        Rectangle {
-            id: scAzThemeTile
-            width: 256; height: 104; radius: 16; color: Style.surface03Color
-            property QtObject azObj: null
-            Component.onCompleted: {
-                for (var i = 0; i < root.children.length; i++) if (root.children[i].objectName === "azStateObj") { azObj = root.children[i]; return }
-                azObj = Qt.createQmlObject("import QtQuick 2.0; QtObject { objectName: \"azStateObj\"; property bool enabled: true }", root)
-            }
-            readonly property bool isOn: azObj ? azObj.enabled : true
-            Text { x: 14; y: 8; text: "XDJ-AZ UI"; font: Style.fontH4; color: Style.font01Color }
-            Row {
-                x: 12; y: 36
-                Repeater {
-                    model: ["OFF", "ON"]
-                    Rectangle {
-                        readonly property bool sel: (index === 1) === scAzThemeTile.isOn
-                        width: (scAzThemeTile.width - 24) / 2; height: 56
-                        color: sel ? "#00c3e3" : azSwMa.pressed ? "#6a6a6a" : "#4a4a4a"
-                        border { width: 1; color: "#a8a8a8" }
-                        Text { anchors.centerIn: parent; text: modelData; font: Style.fontH4; color: "#ffffff" }
-                        MouseArea { id: azSwMa; anchors.fill: parent; onClicked: { var on = (index === 1); if (scAzThemeTile.azObj) scAzThemeTile.azObj.enabled = on; Math.azBlueWaveLocked = on; root.scWave = on ? "blue" : "rgb" } }
-                    }
-                }
-            }
-        }
-
         Quantize {}
         CCContinue {}
         CCStopTime {}

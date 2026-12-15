@@ -41,7 +41,12 @@ Item {
         Rectangle {
             id: scAzThemeTile
             width: 256; height: 104; radius: 16; color: Style.surface03Color
-            readonly property bool isOn: (typeof root !== "undefined" && root && root.scAzThemeEnabled !== undefined) ? root.scAzThemeEnabled : true
+            property QtObject azObj: null
+            Component.onCompleted: {
+                for (var i = 0; i < planckQuickView.children.length; i++) if (planckQuickView.children[i].objectName === "azStateObj") { azObj = planckQuickView.children[i]; return }
+                azObj = Qt.createQmlObject("import QtQuick 2.0; QtObject { objectName: \"azStateObj\"; property bool enabled: true }", planckQuickView)
+            }
+            readonly property bool isOn: azObj ? azObj.enabled : true
             Text { x: 14; y: 8; text: "XDJ-AZ UI"; font: Style.fontH4; color: Style.font01Color }
             Row {
                 x: 12; y: 36
@@ -53,7 +58,7 @@ Item {
                         color: sel ? "#00c3e3" : azSwMa.pressed ? "#6a6a6a" : "#4a4a4a"
                         border { width: 1; color: "#a8a8a8" }
                         Text { anchors.centerIn: parent; text: modelData; font: Style.fontH4; color: "#ffffff" }
-                        MouseArea { id: azSwMa; anchors.fill: parent; onClicked: { if (typeof root !== "undefined" && root) root.scAzThemeEnabled = (index === 1) } }
+                        MouseArea { id: azSwMa; anchors.fill: parent; onClicked: { if (scAzThemeTile.azObj) scAzThemeTile.azObj.enabled = (index === 1) } }
                     }
                 }
             }

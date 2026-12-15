@@ -75,8 +75,7 @@ AIRMainWindow {
 	// EngineX UI mod: settings owned by stream-sync (see pkg/webui/ui_settings.go).
 	property string scVersion: ""
 	property string scLang: "en"
-	property bool scAzThemeEnabled: true
-    property string scWave: "denon"
+	property string scWave: "denon"
 	property string scQuality: "flac"
 	property string scNeteaseMode: "official"
 	property string scSpotifySource: "auto"

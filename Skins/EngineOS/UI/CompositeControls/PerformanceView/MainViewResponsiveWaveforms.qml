@@ -527,7 +527,10 @@ Control {
                                 azFxChannelRow.syncTfxChannel(activeCh)
 
                                 var wantUpper = azRightBeatFxPanel.realFxName
-                                var list = u.fxList ? Array.from(u.fxList) : []
+                                var list = []
+                                if (u.fxList && u.fxList.length > 0) {
+                                    for (var fi = 0; fi < u.fxList.length; fi++) list.push(String(u.fxList[fi]))
+                                }
                                 var idx = pickTfxEffectIndex(list, wantUpper)
                                 u.selectEffect(idx)
                                 u.touched = true

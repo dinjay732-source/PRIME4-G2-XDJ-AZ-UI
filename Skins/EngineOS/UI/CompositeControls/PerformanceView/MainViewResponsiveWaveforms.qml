@@ -585,7 +585,7 @@ Control {
 
     background: Rectangle { color: "#000000" }
 
-        // Selettore completo 1:1 di tutti gli effetti Denon Main FX 1
+        // Selettore completo 1:1 collegato direttamente a fx1.effectsNames (tutti gli effetti reali del PRIME 4 G2)
         Rectangle {
             id: azBeatFxSelectorPopup
             visible: false
@@ -603,28 +603,7 @@ Control {
             border.color: "#00A8FF"
 
             readonly property var fx1Ref: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? PlanckGUI.views.embeddedDJFx.fx1 : null
-            readonly property var fallbackEffects: [
-                "Echo", "Echo Out", "Swell Verb", "Delay", "Flanger", "Phaser", "Hold Echo",
-                "Ping Pong", "Recycler", "Roll", "Stutter Out", "Riser", "Pitch Down",
-                "Scale Down", "Reverb", "LFO Verb", "Reverb Drop", "Reverse Verb",
-                "Reverb Rise", "Flanger (-)", "Flex Gate", "BeatBreak", "LFO Filter",
-                "Backspin", "Brake", "Crush"
-            ]
-            property var allEffects: fallbackEffects
-
-            function refreshEffects() {
-                var out = []
-                if (fx1Ref && fx1Ref.effectsNames && fx1Ref.effectsNames.length > 0) {
-                    for (var i = 0; i < fx1Ref.effectsNames.length; i++) {
-                        out.push(String(fx1Ref.effectsNames[i]))
-                    }
-                }
-                allEffects = out.length > 0 ? out : fallbackEffects
-            }
-
-            onVisibleChanged: {
-                if (visible) refreshEffects()
-            }
+            readonly property var nativeEffects: fx1Ref ? fx1Ref.effectsNames : []
 
             ColumnLayout {
                 anchors.fill: parent
@@ -640,7 +619,7 @@ Control {
                         anchors.left: parent.left
                         anchors.leftMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "SELECT BEAT FX (" + azBeatFxSelectorPopup.allEffects.length + ")"
+                        text: "SELECT BEAT FX (" + azFxListView.count + ")"
                         color: "#FFFFFF"
                         font.pixelSize: 11
                         font.bold: true
@@ -662,12 +641,12 @@ Control {
                     Layout.fillHeight: true
                     clip: true
                     spacing: 2
-                    model: azBeatFxSelectorPopup.allEffects
+                    model: azBeatFxSelectorPopup.nativeEffects
 
                     delegate: Rectangle {
-                        required property string modelData
+                        required property var modelData
                         required property int index
-                        readonly property string cleanLabel: String(modelData).replace(" (PX)", "")
+                        readonly property string cleanLabel: String(modelData)
                         readonly property bool isCurrent: cleanLabel.toUpperCase() === azRightBeatFxPanel.realFxName
                         width: azFxListView.width
                         height: 32

@@ -290,7 +290,8 @@ Control {
                 readonly property var pFxOn: Planck.getProperty("/GUI/FxViewEnabled")
                 visible: !responsiveWaveform.isArtDeck && !!(pFxOn && pFxOn.translator && pFxOn.translator.state)
                 readonly property bool compactMode: height < 390
-                readonly property var fx1: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? PlanckGUI.views.embeddedDJFx.fx1 : null
+                property int selectedFxUnit: 1
+                readonly property var fx1: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? (selectedFxUnit === 2 ? PlanckGUI.views.embeddedDJFx.fx2 : PlanckGUI.views.embeddedDJFx.fx1) : null
                 readonly property string realFxName: {
                     if (fx1 && fx1.selectParameter && fx1.selectParameter.valueText && String(fx1.selectParameter.valueText).trim() !== "") {
                         return String(fx1.selectParameter.valueText).toUpperCase()
@@ -382,7 +383,26 @@ Control {
                 }
                 ColumnLayout {
                     anchors.fill: parent; anchors.margins: 3; spacing: azRightBeatFxPanel.compactMode ? 2 : 4
-                    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 18 : 22; color: "#26292E"; Text { anchors.centerIn: parent; text: "BEAT FX"; color: "#E5E7EB"; font.pixelSize: 12; font.bold: true } }
+                    Rectangle {
+                        Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 20 : 24; color: "#26292E"
+                        Rectangle {
+                            anchors.left: parent.left; anchors.leftMargin: 3; anchors.verticalCenter: parent.verticalCenter
+                            width: 34; height: parent.height - 4; radius: 3
+                            color: azRightBeatFxPanel.selectedFxUnit === 1 ? "#00A8FF" : "#181B20"
+                            border.width: 1; border.color: azRightBeatFxPanel.selectedFxUnit === 1 ? "#FFFFFF" : "#374151"
+                            Text { anchors.centerIn: parent; text: "FX1"; color: azRightBeatFxPanel.selectedFxUnit === 1 ? "#000000" : "#9CA3AF"; font.pixelSize: 10; font.bold: true }
+                            MouseArea { anchors.fill: parent; onClicked: azRightBeatFxPanel.selectedFxUnit = 1 }
+                        }
+                        Text { anchors.centerIn: parent; text: "BEAT FX"; color: "#E5E7EB"; font.pixelSize: 11; font.bold: true }
+                        Rectangle {
+                            anchors.right: parent.right; anchors.rightMargin: 3; anchors.verticalCenter: parent.verticalCenter
+                            width: 34; height: parent.height - 4; radius: 3
+                            color: azRightBeatFxPanel.selectedFxUnit === 2 ? "#00A8FF" : "#181B20"
+                            border.width: 1; border.color: azRightBeatFxPanel.selectedFxUnit === 2 ? "#FFFFFF" : "#374151"
+                            Text { anchors.centerIn: parent; text: "FX2"; color: azRightBeatFxPanel.selectedFxUnit === 2 ? "#000000" : "#9CA3AF"; font.pixelSize: 10; font.bold: true }
+                            MouseArea { anchors.fill: parent; onClicked: azRightBeatFxPanel.selectedFxUnit = 2 }
+                        }
+                    }
                     Row {
                         id: azFxChannelRow; Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 20 : 24; spacing: 2
                         readonly property var targets: ["Channel1", "Channel2", "Channel3", "Channel4", "Main"]
@@ -565,7 +585,7 @@ Control {
                             border.color: "#F59E0B"
                             Text {
                                 anchors.centerIn: parent
-                                text: "USE FX1 PADDLE"
+                                text: "USE FX" + azRightBeatFxPanel.selectedFxUnit + " PADDLE"
                                 color: "#FBBF24"
                                 font.pixelSize: 10
                                 font.bold: true
@@ -714,7 +734,7 @@ Control {
             border.width: 1.5
             border.color: "#00A8FF"
 
-            readonly property var fx1Ref: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? PlanckGUI.views.embeddedDJFx.fx1 : null
+            readonly property var fx1Ref: azRightBeatFxPanel.fx1
             readonly property var nativeEffects: fx1Ref ? fx1Ref.effectsNames : []
 
             ColumnLayout {

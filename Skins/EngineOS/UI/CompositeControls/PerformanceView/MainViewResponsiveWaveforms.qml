@@ -288,7 +288,7 @@ Control {
                 Layout.preferredWidth: 168; Layout.minimumWidth: 168; Layout.maximumWidth: 168; Layout.fillHeight: true
                 color: "#000000"; border.width: 1; border.color: "#2A2F3A"
                 readonly property var pFxOn: Planck.getProperty("/GUI/FxViewEnabled")
-                visible: (Math.azState ? Math.azState.enabled : true) && !responsiveWaveform.isArtDeck && !!(pFxOn && pFxOn.translator && pFxOn.translator.state)
+                visible: (typeof root !== "undefined" && root && root.scAzThemeEnabled !== undefined ? root.scAzThemeEnabled : true) && !responsiveWaveform.isArtDeck && !!(pFxOn && pFxOn.translator && pFxOn.translator.state)
                 readonly property bool compactMode: height < 390
                 property int selectedFxUnit: 1
                 readonly property var fx1: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? (selectedFxUnit === 2 ? PlanckGUI.views.embeddedDJFx.fx2 : PlanckGUI.views.embeddedDJFx.fx1) : null

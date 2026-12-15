@@ -475,6 +475,13 @@ Control {
                         property bool touching: false
                         property bool autoActivatedFx: false
                         readonly property bool fx1HardwareOn: !!(azRightBeatFxPanel.fx1 && azRightBeatFxPanel.fx1.enabled)
+                        readonly property bool isPaddleOnlyFx: {
+                            var n = azRightBeatFxPanel.realFxName
+                            return n.indexOf("PITCH") >= 0 || n.indexOf("SCALE") >= 0 || n.indexOf("RISER") >= 0 ||
+                                   n.indexOf("RISE") >= 0 || n.indexOf("DROP") >= 0 || n.indexOf("REVERSE") >= 0 ||
+                                   n.indexOf("SWELL") >= 0 || n.indexOf("BACKSPIN") >= 0 || n.indexOf("BRAKE") >= 0 ||
+                                   n.indexOf("HOLD") >= 0 || n.indexOf("RECYCLER") >= 0 || n.indexOf("STUTTER") >= 0
+                        }
                         onFx1HardwareOnChanged: ledCanvas.requestPaint()
 
                         function resolveTfxCandidates(fxUpper) {
@@ -487,7 +494,8 @@ Control {
                             if (fxUpper.indexOf("VERB") >= 0 || fxUpper.indexOf("SPACE") >= 0 || fxUpper.indexOf("HELIX") >= 0) return ["Filter Reverb", "Reverb", "Wash Out"]
                             if (fxUpper.indexOf("ECHO") >= 0 || fxUpper.indexOf("DELAY") >= 0 || fxUpper.indexOf("PING PONG") >= 0 || fxUpper.indexOf("SPIRAL") >= 0) return ["Filter Echo", "Echo", "Delay"]
                             if (fxUpper.indexOf("NOISE") >= 0) return ["Noise", "Wash Out", "Filter Reverb"]
-                            if (fxUpper.indexOf("RISER") >= 0 || fxUpper.indexOf("PITCH") >= 0 || fxUpper.indexOf("SCALE") >= 0 || fxUpper.indexOf("BACKSPIN") >= 0 || fxUpper.indexOf("BRAKE") >= 0) return ["Wash Out", "Filter Reverb", "Filter Echo"]
+                            if (fxUpper.indexOf("PITCH") >= 0 || fxUpper.indexOf("SCALE") >= 0 || fxUpper.indexOf("RISER") >= 0) return ["Wash Out", "Filter Reverb", "LFO Filter"]
+                            if (fxUpper.indexOf("BACKSPIN") >= 0 || fxUpper.indexOf("BRAKE") >= 0) return ["Filter Roll", "Wash Out", "Filter Gate"]
                             return ["Filter Echo", "Echo", "Delay"]
                         }
 
@@ -544,6 +552,17 @@ Control {
 
                         Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 1; color: "#3A404E" }
                         Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 5; radius: 1; color: (azHardwareXPad.touching || azHardwareXPad.fx1HardwareOn) ? "#E11D48" : "#4B1419" }
+
+                        Text {
+                            visible: azHardwareXPad.isPaddleOnlyFx && !azHardwareXPad.fx1HardwareOn
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 7
+                            text: "FX1 PADDLE"
+                            color: "#F59E0B"
+                            font.pixelSize: 8
+                            font.bold: true
+                        }
 
                         Canvas {
                             id: ledCanvas

@@ -15,6 +15,8 @@ import "LayoutStates"
 import "SortMenu"
 
 FocusScope {
+    function isAzOn() { if (typeof root !== "undefined" && root && root.children) { for (var i = 0; i < root.children.length; i++) if (root.children[i].objectName === "azStateObj") return !!root.children[i].enabled } return true }
+
     id: trackList
 
     property bool compactStyle: true

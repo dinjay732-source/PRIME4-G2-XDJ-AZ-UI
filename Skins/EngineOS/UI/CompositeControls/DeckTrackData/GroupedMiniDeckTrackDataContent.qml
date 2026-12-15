@@ -12,6 +12,8 @@ import UIKit.Elements 1.0
 import Planck 1.0
 
 Control {
+    function isAzOn() { if (typeof root !== "undefined" && root && root.children) { for (var i = 0; i < root.children.length; i++) if (root.children[i].objectName === "azStateObj") return !!root.children[i].enabled } return true }
+
     id: deckTrackDataContent
 
     required property PerformanceViewDeckInterface deckView
@@ -27,7 +29,7 @@ Control {
     readonly property bool canOpenTrackInfo: songLoaded && !isRemoteDeck
 
     background: Rectangle {
-        color: "#000000"
+        color: isAzOn() ? "#000000" : "#FFFFFF"
         Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: "#121417" }
     }
 
@@ -60,7 +62,7 @@ Control {
                 anchors.centerIn: parent
                 width: 144
                 height: Math.min(parent.height - 4, 58)
-                color: "#000000"
+                color: isAzOn() ? "#000000" : "#FFFFFF"
                 border.color: parent.bpmAccent
                 border.width: 1.5
 
@@ -68,7 +70,7 @@ Control {
 
                 Rectangle {
                     anchors.right: parent.right; anchors.top: parent.top; width: 46; height: 12; color: "#ff6b35"; visible: parent.parent.isMasterDeck
-                    Text { anchors.centerIn: parent; text: "MASTER"; color: "#000000"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
+                    Text { anchors.centerIn: parent; text: "MASTER"; color: isAzOn() ? "#000000" : "#FFFFFF"; font.family: Style.fontH3.family; font.pixelSize: 8; font.weight: Font.Bold }
                 }
 
                 BpmInfo { id: nativeBpmRef; objectName: "PerformanceView_Deck_BpmInfo"; visible: false; deckIndex: deckTrackDataContent.deckIndex }

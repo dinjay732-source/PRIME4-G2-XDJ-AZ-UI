@@ -58,7 +58,7 @@ Item {
                         color: sel ? "#00c3e3" : azSwMa.pressed ? "#6a6a6a" : "#4a4a4a"
                         border { width: 1; color: "#a8a8a8" }
                         Text { anchors.centerIn: parent; text: modelData; font: Style.fontH4; color: "#ffffff" }
-                        MouseArea { id: azSwMa; anchors.fill: parent; onClicked: { if (scAzThemeTile.azObj) scAzThemeTile.azObj.enabled = (index === 1) } }
+                        MouseArea { id: azSwMa; anchors.fill: parent; onClicked: { var on = (index === 1); if (scAzThemeTile.azObj) scAzThemeTile.azObj.enabled = on; Math.azBlueWaveLocked = on; root.scWave = on ? "blue" : "rgb" } }
                     }
                 }
             }

@@ -7,6 +7,8 @@ import UIKit.Elements 1.0
 import "../../../../Items"
 
 AIRTouchListDelegate {
+    function isAzOn() { if (typeof root !== "undefined" && root && root.children) { for (var i = 0; i < root.children.length; i++) if (root.children[i].objectName === "azStateObj") return !!root.children[i].enabled } return true }
+
     id: delegate
     onClicked: mouse => {
         forceActiveFocus()
@@ -174,13 +176,13 @@ AIRTouchListDelegate {
             anchors.bottom: parent.bottom
             width: 3
             color: "#38BDF8"
-            visible: delegate.isCurrentRow || isCurrentTrackCollection
+            visible: isAzOn() && (delegate.isCurrentRow || isCurrentTrackCollection)
         }
 
         // Riquadro badge Rekordbox bianco (#FFFFFF) per Playlist e Cartelle
         Rectangle {
             id: rkDefaultBadge
-            visible: delegate.bankTag <= 0 && !delegate.iconImage && !(delegate.specialFlags && (delegate.specialFlags & SpecialCategoryFlags.Fetching))
+            visible: isAzOn() && delegate.bankTag <= 0 && !delegate.iconImage && !(delegate.specialFlags && (delegate.specialFlags & SpecialCategoryFlags.Fetching))
             anchors.left: parent.left
             anchors.leftMargin: 14
             anchors.verticalCenter: parent.verticalCenter

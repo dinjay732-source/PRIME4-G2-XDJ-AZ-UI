@@ -442,25 +442,17 @@ Control {
                         property real fingerX: -1
                         property bool touching: false
                         property bool autoActivatedFx: false
+                        readonly property bool fx1HardwareOn: !!(azRightBeatFxPanel.fx1 && azRightBeatFxPanel.fx1.enabled)
+                        onFx1HardwareOnChanged: ledCanvas.requestPaint()
                         function setFxActive(on) {
-                            var f = azRightBeatFxPanel.fx1
-                            if (f) {
-                                if (typeof f.toggle === "function" && !!f.enabled !== !!on) {
-                                    f.toggle()
-                                } else {
-                                    f.enabled = !!on
-                                }
-                            }
-                            var pFx1 = Planck.getProperty("/Engine/Mixer/FX1/Enabled")
-                            if (pFx1 && pFx1.translator && pFx1.translator.editable !== false) {
-                                pFx1.translator.state = !!on
-                            }
+                            // Main FX 1 (fx1) usa esclusivamente il motore DJFx principale di Denon (mai TouchFx)
+                            ledCanvas.requestPaint()
                         }
                         onFingerXChanged: ledCanvas.requestPaint()
                         onTouchingChanged: ledCanvas.requestPaint()
 
                         Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; height: 1; color: "#3A404E" }
-                        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 5; radius: 1; color: azHardwareXPad.touching ? "#E11D48" : "#881D24" }
+                        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 5; radius: 1; color: (azHardwareXPad.touching || azHardwareXPad.fx1HardwareOn) ? "#E11D48" : "#4B1419" }
 
                         Canvas {
                             id: ledCanvas

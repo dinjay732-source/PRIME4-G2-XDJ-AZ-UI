@@ -291,6 +291,20 @@ Control {
                 visible: !responsiveWaveform.isArtDeck && !!(pFxOn && pFxOn.translator && pFxOn.translator.state)
                 readonly property bool compactMode: height < 390
                 readonly property var fx1: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? PlanckGUI.views.embeddedDJFx.fx1 : null
+                readonly property var pRealFxType: Planck.getProperty("/Engine/Mixer/DJFxUnit1/Type")
+                readonly property var scCtrl1: (typeof root !== "undefined" && root && root.scFxControllers && root.scFxControllers.length > 0) ? root.scFxControllers[0] : null
+                readonly property string realFxName: {
+                    if (scCtrl1 && scCtrl1.scFxSelected >= 0 && scCtrl1.scFxNames && scCtrl1.scFxSelected < scCtrl1.scFxNames.length) {
+                        return String(scCtrl1.scFxNames[scCtrl1.scFxSelected]).replace(" (PX)", "").toUpperCase()
+                    }
+                    if (pRealFxType && pRealFxType.translator && pRealFxType.translator.string) {
+                        return String(pRealFxType.translator.string).toUpperCase()
+                    }
+                    if (fx1 && fx1.selectParameter && fx1.selectParameter.valueText) {
+                        return String(fx1.selectParameter.valueText).toUpperCase()
+                    }
+                    return "DELAY"
+                }
                 readonly property var tfx: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.touchFxView) ? PlanckGUI.views.touchFxView : null
                 readonly property var pBeat: (fx1 && fx1.variantParameters && fx1.variantParameters.length > 0) ? fx1.variantParameters[0] : null
                 readonly property var pDepth: (fx1 && fx1.variantParameters && fx1.variantParameters.length > 1) ? fx1.variantParameters[1] : null
@@ -414,7 +428,7 @@ Control {
                                     Text { text: "BPM"; color: "#9CA3AF"; font.pixelSize: 8; font.bold: true }
                                 }
                             }
-                            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: (azRightBeatFxPanel.fx1 && azRightBeatFxPanel.fx1.selectParameter && azRightBeatFxPanel.fx1.selectParameter.valueText) ? String(azRightBeatFxPanel.fx1.selectParameter.valueText).toUpperCase() : "DELAY"; color: "#FFFFFF"; font.pixelSize: 21 }
+                            Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: azRightBeatFxPanel.realFxName; color: "#FFFFFF"; font.pixelSize: 21 }
                         }
                         MouseArea { anchors.fill: parent; onClicked: if (azRightBeatFxPanel.fx1) azRightBeatFxPanel.fx1.selecting() }
                     }

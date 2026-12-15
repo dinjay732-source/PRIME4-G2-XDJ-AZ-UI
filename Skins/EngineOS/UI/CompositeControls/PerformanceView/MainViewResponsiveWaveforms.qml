@@ -430,7 +430,7 @@ Control {
                             }
                             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: azRightBeatFxPanel.realFxName; color: "#FFFFFF"; font.pixelSize: 21 }
                         }
-                        MouseArea { anchors.fill: parent; onClicked: if (azRightBeatFxPanel.fx1) azRightBeatFxPanel.fx1.selecting() }
+                        MouseArea { anchors.fill: parent; onClicked: azBeatFxSelectorPopup.visible = !azBeatFxSelectorPopup.visible }
                     }
                     Row {
                         Layout.fillWidth: true; Layout.preferredHeight: 34; spacing: 1
@@ -592,4 +592,122 @@ Control {
     }
 
     background: Rectangle { color: "#000000" }
+
+        // Selettore completo 1:1 di tutti gli effetti Denon Main FX 1 + (PX)
+        Rectangle {
+            id: azBeatFxSelectorPopup
+            visible: false
+            z: 999
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            anchors.rightMargin: 170
+            anchors.topMargin: 4
+            anchors.bottomMargin: 4
+            width: 240
+            radius: 6
+            color: "#14171D"
+            border.width: 1.5
+            border.color: "#00A8FF"
+
+            readonly property var ctrl1: (typeof root !== "undefined" && root && root.scFxControllers && root.scFxControllers.length > 0) ? root.scFxControllers[0] : null
+            readonly property var fx1Ref: (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.embeddedDJFx) ? PlanckGUI.views.embeddedDJFx.fx1 : null
+            readonly property var allEffects: {
+                if (ctrl1 && ctrl1.scFxNames && ctrl1.scFxNames.length > 0) return ctrl1.scFxNames
+                if (fx1Ref && fx1Ref.effectsNames) return Array.from(fx1Ref.effectsNames)
+                return []
+            }
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 6
+                spacing: 4
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 28
+                    radius: 4
+                    color: "#26292E"
+                    Text {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "SELECT BEAT FX (" + azBeatFxSelectorPopup.allEffects.length + ")"
+                        color: "#FFFFFF"
+                        font.pixelSize: 11
+                        font.bold: true
+                    }
+                    Rectangle {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 24; height: 22; radius: 3
+                        color: closeFxSelMa.pressed ? "#374151" : "#181B20"
+                        Text { anchors.centerIn: parent; text: "X"; color: "#FFFFFF"; font.pixelSize: 11; font.bold: true }
+                        MouseArea { id: closeFxSelMa; anchors.fill: parent; onClicked: azBeatFxSelectorPopup.visible = false }
+                    }
+                }
+
+                ListView {
+                    id: azFxListView
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    spacing: 2
+                    model: azBeatFxSelectorPopup.allEffects
+
+                    delegate: Rectangle {
+                        required property string modelData
+                        required property int index
+                        readonly property string cleanLabel: String(modelData).replace(" (PX)", "")
+                        readonly property bool isCurrent: cleanLabel.toUpperCase() === azRightBeatFxPanel.realFxName
+                        width: azFxListView.width
+                        height: 32
+                        radius: 4
+                        color: isCurrent ? "#007ACC" : (fxItemMa.pressed ? "#26292E" : (index % 2 === 0 ? "#0B0D11" : "#181B20"))
+                        border.width: isCurrent ? 1 : 0
+                        border.color: "#38BDF8"
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.right: pxBadge.visible ? pxBadge.left : parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: cleanLabel.toUpperCase()
+                            color: isCurrent ? "#FFFFFF" : "#E5E7EB"
+                            font.pixelSize: 12
+                            font.bold: isCurrent
+                            elide: Text.ElideRight
+                        }
+
+                        Rectangle {
+                            id: pxBadge
+                            visible: String(modelData).indexOf("(PX)") >= 0
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 26; height: 16; radius: 3
+                            color: isCurrent ? "#FFFFFF" : "#00A8FF"
+                            Text { anchors.centerIn: parent; text: "PX"; color: "#000000"; font.pixelSize: 9; font.bold: true }
+                        }
+
+                        MouseArea {
+                            id: fxItemMa
+                            anchors.fill: parent
+                            onClicked: {
+                                if (azBeatFxSelectorPopup.ctrl1 && typeof azBeatFxSelectorPopup.ctrl1.scFxAccept === "function") {
+                                    azBeatFxSelectorPopup.ctrl1.scFxAccept(index)
+                                } else if (azBeatFxSelectorPopup.fx1Ref) {
+                                    azBeatFxSelectorPopup.fx1Ref.selectEffect(index)
+                                    azBeatFxSelectorPopup.fx1Ref.abortSelecting()
+                                }
+                                azBeatFxSelectorPopup.visible = false
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
 }

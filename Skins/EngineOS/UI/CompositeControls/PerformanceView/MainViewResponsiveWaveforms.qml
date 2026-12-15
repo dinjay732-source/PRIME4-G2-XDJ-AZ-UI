@@ -379,26 +379,58 @@ Control {
                     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 18 : 22; color: "#26292E"; Text { anchors.centerIn: parent; text: "BEAT FX"; color: "#E5E7EB"; font.pixelSize: 12; font.bold: true } }
                     Row {
                         id: azFxChannelRow; Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 20 : 24; spacing: 2
-                        readonly property var assignViews: (azRightBeatFxPanel.tfx && azRightBeatFxPanel.tfx.channelAssignViews) ? azRightBeatFxPanel.tfx.channelAssignViews : []
-                        function pickChannel(idx) {
+                        readonly property var assignViews: (azRightBeatFxPanel.tfx && azRightBeatFxPanel.tfx.channelAssignViews) ? Array.from(azRightBeatFxPanel.tfx.channelAssignViews) : []
+                        function findView(lbl) {
+                            var want = String(lbl).toUpperCase()
+                            var targetCh = (want === "MAIN") ? 0 : parseInt(want)
+                            for (var i = 0; i < assignViews.length; i++) {
+                                var v = assignViews[i]
+                                if (!v) continue
+                                var nm = (v.name !== undefined) ? String(v.name).trim().toUpperCase() : ""
+                                if (nm === want || (want === "MAIN" && (nm === "M" || nm === "MASTER"))) return v
+                            }
+                            for (var j = 0; j < assignViews.length; j++) {
+                                var v2 = assignViews[j]
+                                if (v2 && v2.channelIndex !== undefined && Number(v2.channelIndex) === targetCh) return v2
+                            }
+                            if (want === "MAIN" && assignViews.length > 0) return assignViews[assignViews.length - 1]
+                            return null
+                        }
+                        function pickChannel(lbl) {
                             var u = azRightBeatFxPanel.tfx
-                            if (!u || !u.channelAssignViews || idx >= u.channelAssignViews.length) return
-                            var v = u.channelAssignViews[idx]
-                            if (v) {
+                            var v = findView(lbl)
+                            if (v && u) {
                                 if (typeof v.clicked === "function") v.clicked()
                                 if (typeof u.clickedAssignView === "function") u.clickedAssignView(v)
+                            }
+                            var chNum = (lbl === "MAIN") ? 0 : parseInt(lbl)
+                            if (chNum >= 1 && chNum <= 4) {
+                                for (var c = 1; c <= 4; c++) {
+                                    var pa = Planck.getProperty("/Engine/Mixer/Channel" + c + "/DJFx/Assigned")
+                                    if (pa && pa.translator && pa.translator.editable !== false) {
+                                        pa.translator.state = (c === chNum)
+                                    }
+                                }
+                            } else if (lbl === "MAIN") {
+                                for (var c2 = 1; c2 <= 4; c2++) {
+                                    var pa2 = Planck.getProperty("/Engine/Mixer/Channel" + c2 + "/DJFx/Assigned")
+                                    if (pa2 && pa2.translator && pa2.translator.editable !== false) {
+                                        pa2.translator.state = false
+                                    }
+                                }
                             }
                         }
                         Repeater {
                             model: ["1", "2", "3", "4", "MAIN"]
                             Rectangle {
                                 required property string modelData; required property int index
-                                readonly property var av: (index < azFxChannelRow.assignViews.length) ? azFxChannelRow.assignViews[index] : null
-                                readonly property bool on: !!(av && av.checked)
+                                readonly property var av: azFxChannelRow.findView(modelData)
+                                readonly property var pChAsg: (index < 4) ? Planck.getProperty("/Engine/Mixer/Channel" + (index + 1) + "/DJFx/Assigned") : null
+                                readonly property bool on: av ? !!av.checked : !!(pChAsg && pChAsg.translator && pChAsg.translator.state)
                                 width: index === 4 ? 44 : (parent.width - 52) / 4; height: parent.height; radius: 3
                                 color: on ? "#00A8FF" : "#181B20"; border.width: 1; border.color: on ? "#FFFFFF" : "#2D333F"
                                 Text { anchors.centerIn: parent; text: modelData; color: on ? "#000000" : "#D1D5DB"; font.pixelSize: index === 4 ? 10 : 11; font.bold: true }
-                                MouseArea { anchors.fill: parent; onClicked: azFxChannelRow.pickChannel(index) }
+                                MouseArea { anchors.fill: parent; onClicked: azFxChannelRow.pickChannel(modelData) }
                             }
                         }
                     }

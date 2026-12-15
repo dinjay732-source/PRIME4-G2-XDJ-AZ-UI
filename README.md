@@ -7,19 +7,12 @@ Official `v3.0.0` release for **Denon DJ PRIME 4 G2, PRIME 4+, PRIME 4 (`jp24`, 
 
 ### What's New in v3.0.0
 
-• Hardware-Style X-PAD Strip with Instant Touch Engagement:
-• Added an interactive AlphaTheta XDJ-AZ X-PAD strip in the right-side Beat FX panel with live LED feedback and BEAT / DEPTH mode switching.
-• Pressing or sliding on the X-PAD automatically engages the selected effect directly in Engine OS's audio processor (no need to flip the physical FX paddles) and releases it when lifting your finger.
-• Interactive Beat FX Channel & MAIN OUT Selector (1 | 2 | 3 | 4 | MAIN):
-• Added a dedicated 1 / 2 / 3 / 4 / MAIN routing selector row inside the Beat FX sidebar, wired directly to TouchFxView channel assignment (channelAssignViews), with responsive layout scaling when Performance Pads are open.
-• Compact Browser Quick-Load Pop-Up (LOAD 1 / LOAD 2 / 3 / 4):
-Tapping a track in the Browse View opens a compact, centered Quick-Load pop-up with instant deck buttons (LOAD 1 / LOAD 2 in 2-deck mode, LOAD 1–4 in 4-deck mode) without leaving the browser.
-• Rekordbox-Style Folder & Playlist Hierarchy:
-• Single-tap folder drill-down, crisp vector folder/playlist badges, electric-blue selection highlight (#007ACC), and a compact 54px breadcrumb header.
-• Refined 2-Deck & 4-Deck Performance Views (#000000 Pure Black):
-• Removed grey container boxes in both 2-deck and 4-deck views for a clean #000000 AlphaTheta XDJ-AZ look and widened the 4-deck overview waveforms.
-• EngineX OS 5.4.0.3+ Compatibility:
-• Updated mod.json (maxEngineVersion: "5.4.99", supportedBoards: ["jp24", "jc11s", "jc11"]) for seamless installation via EngineX Mod Hub.
+* **Hardware-Style X-PAD Strip with Instant Touch Engagement:
+* **Added an interactive AlphaTheta XDJ-AZ X-PAD strip in the right-side Beat FX panel with live LED feedback and BEAT / DEPTH mode switching.
+* **Pressing or sliding on the X-PAD automatically engages the selected effect directly in Engine OS's audio processor (no need to flip the physical FX paddles) and releases it when lifting your finger.
+* **Interactive Beat FX Channel & MAIN OUT Selector (1 | 2 | 3 | 4 | MAIN):
+* **Added a dedicated 1 / 2 / 3 / 4 / MAIN routing selector row inside the Beat FX sidebar, wired directly to TouchFxView channel assignment (channelAssignViews), with responsive layout scaling when Performance Pads are open.
+* **Updated mod.json (maxEngineVersion: "5.4.99", supportedBoards: ["jp24", "jc11s", "jc11"]) for seamless installation via EngineX Mod Hub.
 * **Compact Browser Quick-Load Pop-Up (`LOAD 1` / `LOAD 2` / `3` / `4`):**
   * Tapping a track in the Browse View opens a compact, centered Quick-Load pop-up with instant deck buttons (`LOAD 1` / `LOAD 2` in 2-deck mode, `LOAD 1`–`4` in 4-deck mode) without leaving the browser.
 * **Key Shift, Needle Lock & REC Indicator Refinements:**

@@ -386,6 +386,31 @@ Control {
                     Row {
                         id: azFxChannelRow; Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 20 : 24; spacing: 2
                         readonly property var targets: ["Channel1", "Channel2", "Channel3", "Channel4", "Main"]
+                        function syncTfxChannel(idx) {
+                            var u = azRightBeatFxPanel.tfx
+                            if (!u || !u.channelAssignViews) return
+                            var views = Array.from(u.channelAssignViews)
+                            var wantName = (idx === 4) ? "MAIN" : String(idx + 1)
+                            var wantCh = (idx === 4) ? 0 : (idx + 1)
+                            var targetView = null
+                            for (var i = 0; i < views.length; i++) {
+                                var v = views[i]
+                                if (!v) continue
+                                var nm = (v.name !== undefined) ? String(v.name).trim().toUpperCase() : ""
+                                if (nm === wantName || (wantName === "MAIN" && (nm === "M" || nm === "MASTER"))) { targetView = v; break }
+                            }
+                            if (!targetView) {
+                                for (var j = 0; j < views.length; j++) {
+                                    var v2 = views[j]
+                                    if (v2 && v2.channelIndex !== undefined && Number(v2.channelIndex) === wantCh) { targetView = v2; break }
+                                }
+                            }
+                            if (!targetView && idx === 4 && views.length > 0) targetView = views[views.length - 1]
+                            if (targetView) {
+                                if (typeof targetView.clicked === "function") targetView.clicked()
+                                if (typeof u.clickedAssignView === "function") u.clickedAssignView(targetView)
+                            }
+                        }
                         function pickChannel(idx) {
                             for (var c = 0; c < targets.length; c++) {
                                 var pa = Planck.getProperty("/Engine/Mixer/" + targets[c] + "/DJFx/Assigned")
@@ -393,6 +418,7 @@ Control {
                                     pa.translator.state = (c === idx)
                                 }
                             }
+                            syncTfxChannel(idx)
                         }
                         Repeater {
                             model: ["1", "2", "3", "4", "MAIN"]
@@ -450,8 +476,64 @@ Control {
                         property bool autoActivatedFx: false
                         readonly property bool fx1HardwareOn: !!(azRightBeatFxPanel.fx1 && azRightBeatFxPanel.fx1.enabled)
                         onFx1HardwareOnChanged: ledCanvas.requestPaint()
+
+                        function resolveTfxCandidates(fxUpper) {
+                            if (fxUpper.indexOf("CRUSH") >= 0) return ["Bit Crush", "Crush", "LFO Filter"]
+                            if (fxUpper.indexOf("FLANGER") >= 0) return ["Flanger"]
+                            if (fxUpper.indexOf("PHASER") >= 0 || fxUpper.indexOf("MOBIUS") >= 0) return ["Phaser", "Flanger"]
+                            if (fxUpper.indexOf("FILTER") >= 0) return ["LFO Filter", "Filter", "Filter Echo"]
+                            if (fxUpper.indexOf("GATE") >= 0 || fxUpper.indexOf("BEATBREAK") >= 0 || fxUpper.indexOf("TRANS") >= 0) return ["Filter Gate", "Gate", "Auto Gate", "BeatBreak"]
+                            if (fxUpper.indexOf("ROLL") >= 0 || fxUpper.indexOf("RECYCLER") >= 0 || fxUpper.indexOf("STUTTER") >= 0) return ["Filter Roll", "Roll", "BeatBreak"]
+                            if (fxUpper.indexOf("VERB") >= 0 || fxUpper.indexOf("SPACE") >= 0 || fxUpper.indexOf("HELIX") >= 0) return ["Filter Reverb", "Reverb", "Wash Out"]
+                            if (fxUpper.indexOf("ECHO") >= 0 || fxUpper.indexOf("DELAY") >= 0 || fxUpper.indexOf("PING PONG") >= 0 || fxUpper.indexOf("SPIRAL") >= 0) return ["Filter Echo", "Echo", "Delay"]
+                            if (fxUpper.indexOf("NOISE") >= 0) return ["Noise", "Wash Out", "Filter Reverb"]
+                            if (fxUpper.indexOf("RISER") >= 0 || fxUpper.indexOf("PITCH") >= 0 || fxUpper.indexOf("SCALE") >= 0 || fxUpper.indexOf("BACKSPIN") >= 0 || fxUpper.indexOf("BRAKE") >= 0) return ["Wash Out", "Filter Reverb", "Filter Echo"]
+                            return ["Filter Echo", "Echo", "Delay"]
+                        }
+
+                        function pickTfxEffectIndex(list, fxUpper) {
+                            if (!list || !list.length) return 0
+                            // 1. Corrispondenza esatta o sottostringa diretta
+                            for (var i = 0; i < list.length; i++) {
+                                if (String(list[i]).trim().toUpperCase() === fxUpper) return i
+                            }
+                            for (var j = 0; j < list.length; j++) {
+                                if (String(list[j]).trim().toUpperCase().indexOf(fxUpper) >= 0) return j
+                            }
+                            // 2. Corrispondenza tramite dizionario completo 1:1
+                            var cands = resolveTfxCandidates(fxUpper)
+                            for (var c = 0; c < cands.length; c++) {
+                                var want = cands[c].toUpperCase()
+                                for (var k = 0; k < list.length; k++) {
+                                    if (String(list[k]).trim().toUpperCase() === want) return k
+                                }
+                                for (var m = 0; m < list.length; m++) {
+                                    if (String(list[m]).trim().toUpperCase().indexOf(want) >= 0) return m
+                                }
+                            }
+                            return 0
+                        }
+
                         function setFxActive(on) {
-                            // Main FX 1 (fx1) usa esclusivamente il motore DJFx principale di Denon (mai TouchFx)
+                            var u = azRightBeatFxPanel.tfx
+                            if (!u) return
+                            if (on) {
+                                // Sincronizza anche il canale attivo (1, 2, 3, 4 o MAIN) prima di attivare TouchFx
+                                var activeCh = 4
+                                for (var c = 0; c < azFxChannelRow.targets.length; c++) {
+                                    var pa = Planck.getProperty("/Engine/Mixer/" + azFxChannelRow.targets[c] + "/DJFx/Assigned")
+                                    if (pa && pa.translator && pa.translator.state) { activeCh = c; break }
+                                }
+                                azFxChannelRow.syncTfxChannel(activeCh)
+
+                                var wantUpper = azRightBeatFxPanel.realFxName
+                                var list = u.fxList ? Array.from(u.fxList) : []
+                                var idx = pickTfxEffectIndex(list, wantUpper)
+                                u.selectEffect(idx)
+                                u.touched = true
+                            } else {
+                                u.touched = false
+                            }
                             ledCanvas.requestPaint()
                         }
                         onFingerXChanged: ledCanvas.requestPaint()
@@ -487,7 +569,7 @@ Control {
                             onPressed: function(mouse) {
                                 azHardwareXPad.touching = true
                                 azHardwareXPad.fingerX = mouse.x
-                                azRightBeatFxPanel.applyXPadTouch(mouse.x, width); if (azRightBeatFxPanel.tfx) { azRightBeatFxPanel.tfx.xPos = Math.max(0, Math.min(0.9999, mouse.x / Math.max(1, width))); azRightBeatFxPanel.tfx.yPos = azRightBeatFxPanel.depthMode ? azRightBeatFxPanel.tfx.xPos : 0.75; azRightBeatFxPanel.tfx.touched = true }
+                                azRightBeatFxPanel.applyXPadTouch(mouse.x, width); if (azRightBeatFxPanel.tfx && (!azRightBeatFxPanel.fx1 || !azRightBeatFxPanel.fx1.enabled)) { azRightBeatFxPanel.tfx.xPos = Math.max(0, Math.min(0.9999, mouse.x / Math.max(1, width))); azRightBeatFxPanel.tfx.yPos = azRightBeatFxPanel.depthMode ? azRightBeatFxPanel.tfx.xPos : 0.75 }
                                 var u = azRightBeatFxPanel.fx1
                                 var alreadyOn = !!(u && u.enabled)
                                 if (!alreadyOn) {
@@ -498,7 +580,7 @@ Control {
                             onPositionChanged: function(mouse) {
                                 if (pressed) {
                                     azHardwareXPad.fingerX = mouse.x
-                                    azRightBeatFxPanel.applyXPadTouch(mouse.x, width); if (azRightBeatFxPanel.tfx) { azRightBeatFxPanel.tfx.xPos = Math.max(0, Math.min(0.9999, mouse.x / Math.max(1, width))); azRightBeatFxPanel.tfx.yPos = azRightBeatFxPanel.depthMode ? azRightBeatFxPanel.tfx.xPos : 0.75; azRightBeatFxPanel.tfx.touched = true }
+                                    azRightBeatFxPanel.applyXPadTouch(mouse.x, width); if (azRightBeatFxPanel.tfx && (!azRightBeatFxPanel.fx1 || !azRightBeatFxPanel.fx1.enabled)) { azRightBeatFxPanel.tfx.xPos = Math.max(0, Math.min(0.9999, mouse.x / Math.max(1, width))); azRightBeatFxPanel.tfx.yPos = azRightBeatFxPanel.depthMode ? azRightBeatFxPanel.tfx.xPos : 0.75 }
                                 }
                             }
                             onReleased: {

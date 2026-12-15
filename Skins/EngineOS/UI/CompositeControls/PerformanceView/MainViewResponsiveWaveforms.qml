@@ -431,7 +431,15 @@ Control {
                                 if (typeof u.clickedAssignView === "function") u.clickedAssignView(targetView)
                             }
                         }
+                        property int selectedChannelIdx: 4
+                        Component.onCompleted: {
+                            for (var c = 0; c < targets.length; c++) {
+                                var pa = Planck.getProperty("/Engine/Mixer/" + targets[c] + "/DJFx/Assigned")
+                                if (pa && pa.translator && pa.translator.state) { selectedChannelIdx = c; break }
+                            }
+                        }
                         function pickChannel(idx) {
+                            selectedChannelIdx = idx
                             for (var c = 0; c < targets.length; c++) {
                                 var pa = Planck.getProperty("/Engine/Mixer/" + targets[c] + "/DJFx/Assigned")
                                 if (pa && pa.translator && pa.translator.editable !== false) {
@@ -445,7 +453,9 @@ Control {
                             Rectangle {
                                 required property string modelData; required property int index
                                 readonly property var pAsg: Planck.getProperty("/Engine/Mixer/" + azFxChannelRow.targets[index] + "/DJFx/Assigned")
-                                readonly property bool on: !!(pAsg && pAsg.translator && pAsg.translator.state)
+                                readonly property bool hwOn: !!(pAsg && pAsg.translator && pAsg.translator.state)
+                                onHwOnChanged: if (hwOn) azFxChannelRow.selectedChannelIdx = index
+                                readonly property bool on: azFxChannelRow.selectedChannelIdx === index
                                 width: index === 4 ? 44 : (parent.width - 52) / 4; height: parent.height; radius: 3
                                 color: on ? "#00A8FF" : "#181B20"; border.width: 1; border.color: on ? "#FFFFFF" : "#2D333F"
                                 Text { anchors.centerIn: parent; text: modelData; color: on ? "#000000" : "#D1D5DB"; font.pixelSize: index === 4 ? 10 : 11; font.bold: true }
@@ -546,13 +556,8 @@ Control {
                             var u = azRightBeatFxPanel.tfx
                             if (!u) return
                             if (on) {
-                                // Sincronizza anche il canale attivo (1, 2, 3, 4 o MAIN) prima di attivare TouchFx
-                                var activeCh = 4
-                                for (var c = 0; c < azFxChannelRow.targets.length; c++) {
-                                    var pa = Planck.getProperty("/Engine/Mixer/" + azFxChannelRow.targets[c] + "/DJFx/Assigned")
-                                    if (pa && pa.translator && pa.translator.state) { activeCh = c; break }
-                                }
-                                azFxChannelRow.syncTfxChannel(activeCh)
+                                // Sincronizza il canale selezionato (1, 2, 3, 4 o MAIN) prima di attivare TouchFx
+                                azFxChannelRow.syncTfxChannel(azFxChannelRow.selectedChannelIdx)
 
                                 var wantUpper = azRightBeatFxPanel.realFxName
                                 var list = []

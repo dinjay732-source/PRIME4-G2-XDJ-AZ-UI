@@ -379,16 +379,26 @@ Control {
                     Rectangle { Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 18 : 22; color: "#26292E"; Text { anchors.centerIn: parent; text: "BEAT FX"; color: "#E5E7EB"; font.pixelSize: 12; font.bold: true } }
                     Row {
                         id: azFxChannelRow; Layout.fillWidth: true; Layout.preferredHeight: azRightBeatFxPanel.compactMode ? 20 : 24; spacing: 2
-                        property int selectedChIdx: (azRightBeatFxPanel.tfx && azRightBeatFxPanel.tfx.assignedChannelIndex >= 0) ? azRightBeatFxPanel.tfx.assignedChannelIndex : 4
+                        readonly property var assignViews: (azRightBeatFxPanel.tfx && azRightBeatFxPanel.tfx.channelAssignViews) ? azRightBeatFxPanel.tfx.channelAssignViews : []
+                        function pickChannel(idx) {
+                            var u = azRightBeatFxPanel.tfx
+                            if (!u || !u.channelAssignViews || idx >= u.channelAssignViews.length) return
+                            var v = u.channelAssignViews[idx]
+                            if (v) {
+                                if (typeof v.clicked === "function") v.clicked()
+                                if (typeof u.clickedAssignView === "function") u.clickedAssignView(v)
+                            }
+                        }
                         Repeater {
                             model: ["1", "2", "3", "4", "MAIN"]
                             Rectangle {
                                 required property string modelData; required property int index
-                                readonly property bool on: azFxChannelRow.selectedChIdx === index
+                                readonly property var av: (index < azFxChannelRow.assignViews.length) ? azFxChannelRow.assignViews[index] : null
+                                readonly property bool on: !!(av && av.checked)
                                 width: index === 4 ? 44 : (parent.width - 52) / 4; height: parent.height; radius: 3
                                 color: on ? "#00A8FF" : "#181B20"; border.width: 1; border.color: on ? "#FFFFFF" : "#2D333F"
                                 Text { anchors.centerIn: parent; text: modelData; color: on ? "#000000" : "#D1D5DB"; font.pixelSize: index === 4 ? 10 : 11; font.bold: true }
-                                MouseArea { anchors.fill: parent; onClicked: { azFxChannelRow.selectedChIdx = index; if (azRightBeatFxPanel.tfx) azRightBeatFxPanel.tfx.assignedChannelIndex = index } }
+                                MouseArea { anchors.fill: parent; onClicked: azFxChannelRow.pickChannel(index) }
                             }
                         }
                     }
@@ -439,7 +449,7 @@ Control {
                                 var want = (azRightBeatFxPanel.fx1 && azRightBeatFxPanel.fx1.selectParameter) ? String(azRightBeatFxPanel.fx1.selectParameter.valueText).trim().toLowerCase() : "delay"
                                 var list = u.fxList ? Array.from(u.fxList) : []
                                 for (var i = 0; i < list.length; i++) if (String(list[i]).toLowerCase().indexOf(want) >= 0) { u.selectEffect(i); break }
-                                u.assignedChannelIndex = azFxChannelRow.selectedChIdx
+                                
                             }
                             u.touched = on
                         }

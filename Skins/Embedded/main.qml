@@ -583,11 +583,27 @@ EmbeddedMain {
         }
     }
 
+    property bool azBootGuardActive: true
+    readonly property QObjProperty pBootCurDev: Planck.getProperty("/Client/Librarian/DevicesController/CurrentDevice")
+    readonly property string bootCurDev: pBootCurDev && pBootCurDev.translator ? pBootCurDev.translator.string : ""
+    onBootCurDevChanged: {
+        if (azBootGuardActive && bootCurDev !== "") {
+            azBootGuardActive = false
+            azBootSourceTimer.restart()
+        }
+    }
     Timer {
-        id: azBootSourceTimer
-        interval: 1800
+        id: azBootGuardExpire
+        interval: 9000
         repeat: false
         running: true
+        onTriggered: root.azBootGuardActive = false
+    }
+    Timer {
+        id: azBootSourceTimer
+        interval: 350
+        repeat: false
+        running: false
         onTriggered: {
             if (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.sourceScreenView) {
                 PlanckGUI.views.sourceScreenView.onQuickSourceButtonClicked()

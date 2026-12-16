@@ -583,6 +583,18 @@ EmbeddedMain {
         }
     }
 
+    Timer {
+        id: azBootSourceTimer
+        interval: 1800
+        repeat: false
+        running: true
+        onTriggered: {
+            if (typeof PlanckGUI !== "undefined" && PlanckGUI.views && PlanckGUI.views.sourceScreenView) {
+                PlanckGUI.views.sourceScreenView.onQuickSourceButtonClicked()
+            }
+        }
+    }
+
     Component.onCompleted: {
         if (Config.ui.skin[0] === "Embedded") {
             Planck.createProperty("CalibratePlatter", false, 3)

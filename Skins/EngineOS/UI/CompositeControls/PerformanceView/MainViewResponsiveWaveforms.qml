@@ -308,25 +308,7 @@ Control {
                     {name:"Roll (AZ)",targets:["Roll","BeatBreak","Delay"],rate:0.5,p1:0.82,p2:0.50,mod:""},
                     {name:"Triplet Roll (AZ)",targets:["Roll","BeatBreak","Delay"],rate:0.75,p1:0.82,p2:0.50,mod:""},
                     {name:"Helix (AZ)",targets:["Swell Verb","Reverse Verb","Reverb","Hall Reverb"],rate:1.0,p1:0.89,p2:0.82,mod:"helix"},
-                    {name:"Mobius (AZ)",targets:["Phaser","Flanger","Riser","Pitch Down"],rate:0.25,p1:0.91,p2:0.85,mod:"mobius"},
-                    {name:"Rev Delay (RB)",targets:["Reverse Delay","Delay"],rate:0.5,p1:0.68,p2:0.60,mod:""},
-                    {name:"MT Delay (RB)",targets:["Ping Pong","Delay"],rate:0.375,p1:0.74,p2:0.65,mod:""},
-                    {name:"Up Echo (RB)",targets:["Echo","Delay"],rate:0.5,p1:0.86,p2:0.75,mod:"up_echo"},
-                    {name:"Down Echo (RB)",targets:["Echo","Delay"],rate:0.5,p1:0.86,p2:0.25,mod:"down_echo"},
-                    {name:"Pan (RB)",targets:["Auto Gate","Flex Gate","Phaser"],rate:0.5,p1:0.82,p2:0.50,mod:""},
-                    {name:"Slip Roll (RB)",targets:["Roll","BeatBreak"],rate:0.25,p1:0.86,p2:0.50,mod:""},
-                    {name:"Rev Roll (RB)",targets:["Reverse Delay","Roll"],rate:0.5,p1:0.85,p2:0.50,mod:""},
-                    {name:"Robot (RB)",targets:["Crush","Flanger"],rate:0.125,p1:0.82,p2:0.65,mod:""},
-                    {name:"Pitch (RB)",targets:["Pitch Down","Scale Down"],rate:1.0,p1:0.76,p2:0.50,mod:""},
-                    {name:"Enigma Jet (RB)",targets:["Flanger","Flanger (–)"],rate:4.0,p1:0.90,p2:0.82,mod:"helix"},
-                    {name:"Mobius Saw (RB)",targets:["Phaser","Riser"],rate:0.25,p1:0.91,p2:0.85,mod:"mobius"},
-                    {name:"Mobius Tri (RB)",targets:["Phaser","Flanger"],rate:0.5,p1:0.88,p2:0.80,mod:"spiral"},
-                    {name:"Low Cut Echo (RB)",targets:["Echo","Delay"],rate:0.75,p1:0.74,p2:0.84,mod:""},
-                    {name:"Vinyl Brake (RB)",targets:["Brake","Backspin"],rate:1.0,p1:0.86,p2:0.50,mod:""},
-                    {name:"Stretch (RB)",targets:["Backspin","Scale Down"],rate:0.5,p1:0.80,p2:0.60,mod:""},
-                    {name:"Crush Echo (RB)",targets:["Crush","Echo"],rate:0.5,p1:0.84,p2:0.72,mod:""},
-                    {name:"Spiral Up (RB)",targets:["Echo","Delay"],rate:0.5,p1:0.90,p2:0.80,mod:"up_echo"},
-                    {name:"Spiral Down (RB)",targets:["Echo","Delay"],rate:0.5,p1:0.90,p2:0.20,mod:"down_echo"},
+                    {name:"Mobius (AZ)",targets:["Phaser","Flanger","Riser","Pitch Down"],rate:0.25,p1:0.91,p2:0.85,mod:"mobius"}
                 ]
                 function azSetNorm(pr, n) { if (!pr) return; var a = pr.rangeStart||0, b = pr.rangeEnd!==undefined?pr.rangeEnd:1; pr.value = a + (b-a)*Math.max(0,Math.min(1,n)) }
                 function azApplyPreset(pr) {
@@ -343,8 +325,6 @@ Control {
                         azRightBeatFxPanel.azModPhase += 0.035
                         if (pr.mod === "mobius") { var sw = azRightBeatFxPanel.azModPhase - Math.floor(azRightBeatFxPanel.azModPhase); azRightBeatFxPanel.azSetNorm(ps[1], 0.14 + sw*0.82); azRightBeatFxPanel.azSetNorm(ps[2], 0.88) }
                         else if (pr.mod === "helix") { var r = Math.min(1, azRightBeatFxPanel.azModPhase*0.45); azRightBeatFxPanel.azSetNorm(ps[1], 0.68 + r*0.30); azRightBeatFxPanel.azSetNorm(ps[2], 0.52 + r*0.44) }
-                        else if (pr.mod === "up_echo") { var u = Math.min(1, azRightBeatFxPanel.azModPhase*0.5); azRightBeatFxPanel.azSetNorm(ps[1], 0.85 + u*0.12); azRightBeatFxPanel.azSetNorm(ps[2], 0.50 + u*0.46) }
-                        else if (pr.mod === "down_echo") { var d = Math.min(1, azRightBeatFxPanel.azModPhase*0.5); azRightBeatFxPanel.azSetNorm(ps[1], 0.85 + d*0.12); azRightBeatFxPanel.azSetNorm(ps[2], 0.50 - d*0.46) }
                         else if (pr.mod === "spiral") { var w = 0.5 + 0.5*Math.sin(azRightBeatFxPanel.azModPhase*3.14159); azRightBeatFxPanel.azSetNorm(ps[1], 0.86 + w*0.11); azRightBeatFxPanel.azSetNorm(ps[2], 0.42 + w*0.48) }
                     }
                 }

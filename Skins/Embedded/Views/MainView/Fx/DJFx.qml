@@ -26,27 +26,6 @@ RowLayout {
            "Reverb Rise", "Flanger (-)", "Flex Gate", "BeatBreak", "LFO Filter",
            "Backspin", "Brake", "Crush"]
     readonly property var azBeatFxPresets: [{name:"Delay (AZ)",targets:["Delay","Echo"],rate:0.5,p1:0.45,p2:0.50,mod:""},{name:"Echo (AZ)",targets:["Echo","Delay"],rate:0.75,p1:0.55,p2:0.50,mod:""},{name:"Ping Pong (AZ)",targets:["Ping Pong","Delay","Echo"],rate:0.5,p1:0.52,p2:0.50,mod:""},{name:"Spiral (AZ)",targets:["Echo","Delay","Ping Pong"],rate:0.75,p1:0.88,p2:0.72,mod:"spiral"},{name:"Reverb (AZ)",targets:["Reverb","Hall Reverb","Arena Reverb"],rate:1.0,p1:0.68,p2:0.60,mod:""},{name:"Trans (AZ)",targets:["Auto Gate","Gate","Flex Gate","BeatBreak"],rate:0.125,p1:0.92,p2:0.50,mod:""},{name:"Filter (AZ)",targets:["LFO Filter","Filter","Auto Filter","Phaser"],rate:4.0,p1:0.62,p2:0.50,mod:""},{name:"Triplet Filter (AZ)",targets:["LFO Filter","Filter","Auto Filter","Phaser"],rate:0.75,p1:0.68,p2:0.50,mod:""},{name:"Flanger (AZ)",targets:["Flanger","Flanger (–)","Phaser"],rate:4.0,p1:0.72,p2:0.55,mod:""},{name:"Phaser (AZ)",targets:["Phaser","Flanger"],rate:4.0,p1:0.68,p2:0.50,mod:""},{name:"Roll (AZ)",targets:["Roll","BeatBreak","Delay"],rate:0.5,p1:0.75,p2:0.50,mod:""},{name:"Triplet Roll (AZ)",targets:["Roll","BeatBreak","Delay"],rate:0.75,p1:0.75,p2:0.50,mod:""},{name:"Helix (AZ)",targets:["Swell Verb","Reverse Verb","Reverb","Hall Reverb"],rate:1.0,p1:0.86,p2:0.78,mod:"helix"},{name:"Mobius (AZ)",targets:["Phaser","Flanger","Riser","Pitch Down"],rate:0.25,p1:0.88,p2:0.80,mod:"mobius"}]
-    readonly property var rbPerfFxPresets: [
-        {name:"Rev Delay (RB)",targets:["Reverse Delay","Delay"],rate:0.5,p1:0.68,p2:0.60,mod:""},
-        {name:"MT Delay (RB)",targets:["Ping Pong","Delay"],rate:0.375,p1:0.74,p2:0.65,mod:""},
-        {name:"Up Echo (RB)",targets:["Echo","Delay"],rate:0.5,p1:0.86,p2:0.75,mod:"up_echo"},
-        {name:"Down Echo (RB)",targets:["Echo","Delay"],rate:0.5,p1:0.86,p2:0.25,mod:"down_echo"},
-        {name:"Pan (RB)",targets:["Auto Gate","Flex Gate","Phaser"],rate:0.5,p1:0.82,p2:0.50,mod:""},
-        {name:"Slip Roll (RB)",targets:["Roll","BeatBreak"],rate:0.25,p1:0.86,p2:0.50,mod:""},
-        {name:"Rev Roll (RB)",targets:["Reverse Delay","Roll"],rate:0.5,p1:0.85,p2:0.50,mod:""},
-        {name:"Robot (RB)",targets:["Crush","Flanger"],rate:0.125,p1:0.82,p2:0.65,mod:""},
-        {name:"Pitch (RB)",targets:["Pitch Down","Scale Down"],rate:1.0,p1:0.76,p2:0.50,mod:""},
-        {name:"Enigma Jet (RB)",targets:["Flanger","Flanger (–)"],rate:4.0,p1:0.90,p2:0.82,mod:"helix"},
-        {name:"Mobius Saw (RB)",targets:["Phaser","Riser"],rate:0.25,p1:0.91,p2:0.85,mod:"mobius"},
-        {name:"Mobius Tri (RB)",targets:["Phaser","Flanger"],rate:0.5,p1:0.88,p2:0.80,mod:"spiral"},
-        {name:"Low Cut Echo (RB)",targets:["Echo","Delay"],rate:0.75,p1:0.74,p2:0.84,mod:""},
-        {name:"Vinyl Brake (RB)",targets:["Brake","Backspin"],rate:1.0,p1:0.86,p2:0.50,mod:""},
-        {name:"Stretch (RB)",targets:["Backspin","Scale Down"],rate:0.5,p1:0.80,p2:0.60,mod:""},
-        {name:"Crush Echo (RB)",targets:["Crush","Echo"],rate:0.5,p1:0.84,p2:0.72,mod:""},
-        {name:"Spiral Up (RB)",targets:["Echo","Delay"],rate:0.5,p1:0.90,p2:0.80,mod:"up_echo"},
-        {name:"Spiral Down (RB)",targets:["Echo","Delay"],rate:0.5,p1:0.90,p2:0.20,mod:"down_echo"}
-    ]
-    readonly property var azAllPresets: azAllPresets.concat(rbPerfFxPresets)
     property string azSelectedFxName: ""
     property string azActiveMod: ""
     property real azModPhase: 0.0
@@ -56,7 +35,7 @@ RowLayout {
     function azStepMod(ps){if(!ps||azActiveMod==="")return;azModPhase+=0.035;if(azActiveMod==="mobius"){const saw=azModPhase-Math.floor(azModPhase);if(ps.length>1&&ps[1])azSetParamNorm(ps[1],0.15+saw*0.80);if(ps.length>2&&ps[2])azSetParamNorm(ps[2],0.85)}else if(azActiveMod==="helix"){const r=Math.min(1,azModPhase*0.45);if(ps.length>1&&ps[1])azSetParamNorm(ps[1],0.65+r*0.32);if(ps.length>2&&ps[2])azSetParamNorm(ps[2],0.50+r*0.45)}else if(azActiveMod==="spiral"){const w=0.5+0.5*Math.sin(azModPhase*3.14159);if(ps.length>1&&ps[1])azSetParamNorm(ps[1],0.84+w*0.10);if(ps.length>2&&ps[2])azSetParamNorm(ps[2],0.40+w*0.45)}}
     Timer{interval:45;repeat:true;running:djFx.azActiveMod!==""&&djFx.djFxView&&djFx.djFxView.enabled;onRunningChanged:if(running)djFx.azModPhase=0;onTriggered:djFx.azStepMod(djFx.djFxView?djFx.djFxView.variantParameters:null)}
     readonly property var azBaseFxNames: scMixFxOpen ? scMixFxList : (scFxController ? scFxController.scFxNames : (djFxView ? Array.from(djFxView.effectsNames) : []))
-    readonly property var scFxNames: scMixFxOpen ? scMixFxList : azBaseFxNames.concat(azAllPresets.map(p => p.name))
+    readonly property var scFxNames: scMixFxOpen ? scMixFxList : azBaseFxNames.concat(azBeatFxPresets.map(p => p.name))
     readonly property int scFxIndex: scFxController ? scFxController.scFxIndex : -1
     readonly property int scFxSelected: scFxController ? scFxController.scFxSelected : -1
     readonly property bool scFxPopupOpen: scFxController ? scFxController.scFxPopupOpen : false
@@ -158,7 +137,7 @@ RowLayout {
             if (typeof root !== "undefined" && root) root.scMixstreamFxOpen = false
             return
         }
-        if (!scMixFxOpen && index >= azBaseFxNames.length) { const preset = azAllPresets[index - azBaseFxNames.length]; if (preset && djFxView) { const sIdx = azResolveStockIndex(Array.from(djFxView.effectsNames), preset.targets); azSelectedFxName = preset.name; azActiveMod = preset.mod || ""; azModPhase = 0; if (scFxController && scFxController.scFxEnabled) scFxController.scFxAccept(sIdx); else djFxView.selectEffect(sIdx); azApplyParams(djFxView.variantParameters, preset); djFxView.abortSelecting() } return }
+        if (!scMixFxOpen && index >= azBaseFxNames.length) { const preset = azBeatFxPresets[index - azBaseFxNames.length]; if (preset && djFxView) { const sIdx = azResolveStockIndex(Array.from(djFxView.effectsNames), preset.targets); azSelectedFxName = preset.name; azActiveMod = preset.mod || ""; azModPhase = 0; if (scFxController && scFxController.scFxEnabled) scFxController.scFxAccept(sIdx); else djFxView.selectEffect(sIdx); azApplyParams(djFxView.variantParameters, preset); djFxView.abortSelecting() } return }
         azSelectedFxName = ""; azActiveMod = ""
         if (scFxController && scFxController.scFxEnabled) scFxController.scFxAccept(index)
         else if (djFxView) djFxView.selectEffect(index)

@@ -6,7 +6,7 @@ A complete AlphaTheta XDJ-AZ inspired interface overhaul for **EngineX OS 5.4.0.
 
 ## 1. Requirements & Hardware Compatibility
 * **Operating System**: **EngineX OS 5.4.0.3 +** installed on your console.
-* **Supported Hardware**: **Denon DJ PRIME 4 G2 (`jp24`)**, **SC LIVE 4 (`jc11`)**, and **SC LIVE 2 (`jc11s`)** *(note: original PRIME 4 and PRIME 4+ units use a different hardware board architecture and are not supported by this EngineX OS build)*.
+* **Supported Hardware**: **Denon DJ PRIME 4 G2 (`jp24`)**, **PRIME 4 (`jc11`)**, and **PRIME 4+ (`jc11s`)**.
 * **Theme Package**: `xdj-az-ui-theme-3.0.0.tar.gz`.
 
 ---

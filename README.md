@@ -1,33 +1,50 @@
-# AlphaTheta XDJ-AZ Custom UI Theme (`v3.0.0`)
+# AlphaTheta XDJ-AZ UI Theme (`xdj-az-ui-theme`) for EngineX OS
 
-Official `v3.0.0` release for **Denon DJ PRIME 4 G2 (`jp24`), PRIME 4+ (`jc11s`), PRIME 4 (`jc11`)** running **EngineX OS 5.4.0.3+***
-Official `v3.0.0` release for **Denon DJ PRIME 4 G2, PRIME 4+, PRIME 4 (`jp24`, `jc11s`, `jc11`)** running **EngineX OS 5.4.0.3+**.
+A complete AlphaTheta XDJ-AZ inspired interface overhaul for **EngineX OS 5.4.0.2**, featuring Rekordbox monochrome blue waveforms, a redesigned Rekordbox-style browser with inline deck loading, and a dedicated right-hand Beat FX sidebar with 14 Pioneer-tuned `(AZ)` effect presets.
 
-> ⚠️ **Compatibility Notice:** Compatible ONLY with **Denon DJ PRIME 4 G2, PRIME 4+ and PRIME 4 (`jp24`, `jc11s`, `jc11`)** on **EngineX OS 5.4.0.3+**.
+---
 
-### What's New in v3.0.0
+## 1. Requirements & Hardware Compatibility
+* **Operating System**: **EngineX OS 5.4.0.2** installed on your console.
+* **Supported Hardware**: **Denon DJ PRIME 4 G2 (`jp24`)**, **SC LIVE 4 (`jc11`)**, and **SC LIVE 2 (`jc11s`)** *(note: original PRIME 4 and PRIME 4+ units use a different hardware board architecture and are not supported by this EngineX OS build)*.
+* **Theme Package**: `xdj-az-ui-theme-3.0.0.tar.gz`.
 
-* **Hardware-Style X-PAD Strip with Instant Touch Engagement:
-* **Added an interactive AlphaTheta XDJ-AZ X-PAD strip in the right-side Beat FX panel with live LED feedback and BEAT / DEPTH mode switching.
-* **Pressing or sliding on the X-PAD automatically engages the selected effect directly in Engine OS's audio processor (no need to flip the physical FX paddles) and releases it when lifting your finger.
-* **Interactive Beat FX Channel & MAIN OUT Selector (1 | 2 | 3 | 4 | MAIN):
-* **Added a dedicated 1 / 2 / 3 / 4 / MAIN routing selector row inside the Beat FX sidebar, wired directly to TouchFxView channel assignment (channelAssignViews), with responsive layout scaling when Performance Pads are open.
-* **Updated mod.json (maxEngineVersion: "5.4.99", supportedBoards: ["jp24", "jc11s", "jc11"]) for seamless installation via EngineX Mod Hub.
-* **Compact Browser Quick-Load Pop-Up (`LOAD 1` / `LOAD 2` / `3` / `4`):**
-  * Tapping a track in the Browse View opens a compact, centered Quick-Load pop-up with instant deck buttons (`LOAD 1` / `LOAD 2` in 2-deck mode, `LOAD 1`–`4` in 4-deck mode) without leaving the browser.
-* **Key Shift, Needle Lock & REC Indicator Refinements:**
-  * Improved Key Shift controls, Needle Lock behavior, and Performance View `REC` status indicator.
-* **Rekordbox-Style Folder & Playlist Hierarchy:**
-  * Single-tap folder drill-down, crisp vector folder/playlist badges, electric-blue selection bar (`#007ACC`), and compact `54px` path header.
-* **XDJ-AZ 2-Deck & 4-Deck Performance Layouts:**
-  * High-contrast white BPM boxes with interactive Quantize (`Q`) toggle, green pitch range (`±8`) & percentage readout, full-width 4-deck overview waveforms, and pure `#000000` background.
-* **Browse View Mini-Waveform Touch Preview & Scrubbing:**
-  * Tap or slide directly inside the left mini-waveforms to audition tracks in headphones with a live white playhead cursor.
-* **Rekordbox Blue & 3-Band Waveform Styles + AlphaTheta Beat FX Bar:**
-  * Selectable directly from **Control Center → Preferences**.
+---
 
-### Verification
+## 2. Installation via EngineX Mod Hub
+1. **Connect** your DJ console and computer/phone to the same Wi-Fi network (or via Ethernet/USB).
+2. Open your browser and navigate to the console's **Web Console** (`http://<CONSOLE-IP>:8080`).
+3. Open the **EngineX Mod Hub** section.
+4. Drag and drop (or select) **`xdj-az-ui-theme-3.0.0.tar.gz`** into the upload box.
+5. Wait for the confirmation banner and **restart the UI service** (via the *Restart UI* button in the Web Console or by rebooting the console).
 
-* **Archive:** `xdj-az-ui-theme-3.0.0.tar.gz`
-* **Archive Size:** `142835` bytes
-* **SHA-256:** `daeb3d70ac73252640cddc634d69dbe22e9f27e0d6803a37d54641ded5f7c53f`
+---
+
+## 3. How to Use the XDJ-AZ Interface
+
+### Boot & Source Selection (`SOURCE`)
+* At power-on, the console stays on the **`SOURCE`** selection screen instead of automatically jumping into the internal SATA SSD, letting you choose between your **Internal SSD, USB drives, SD card, or Streaming services**.
+
+### Performance View (2-Deck & 4-Deck) & Blue Waveforms
+* **Rekordbox Blue Waveforms**: Swipe down from the top bar to open **Control Center → Waveform Style** and tap **`BLUE`** to enable locked monochrome blue waveforms across both 2-deck and 4-deck layouts.
+* **XDJ-AZ Deck Readouts**: High-contrast white **BPM** box, **REMAIN / TIME** display, **Quantize (`Q`)** badge, and **Pitch (%)** readout styled after the XDJ-AZ.
+
+### Browser & Inline Track Loading (`LOAD 1 / 2 / 3 / 4`)
+* **Left Sidebar**: XDJ-AZ style navigation icons (`SOURCE`, `ARTIST`, `ALBUM`, `TRACK`, `KEY`, `PLAYLIST`, `HISTORY`, `MATCHING`, `FOLDER`, `REC`).
+* **One-Tap Inline Load**: Highlighting a track displays inline **`LOAD 1`** and **`LOAD 2`** buttons (or **`LOAD 3`** and **`LOAD 4`** in 4-deck mode) directly on the track row.
+
+### Right-Hand `BEAT FX` Sidebar & 14 `(AZ)` Presets
+1. **Open / Close Drawer**: Tap the **`BEAT FX`** tab on the right edge of the waveform view.
+2. **Select Effect**: Tap the active effect name box to open **`SELECT BEAT FX`** and pick any of the **14 Pioneer-calibrated `(AZ)` presets** at the bottom of the list (`DELAY (AZ)`, `ECHO (AZ)`, `PING PONG (AZ)`, `SPIRAL (AZ)`, `REVERB (AZ)`, `TRANS (AZ)`, `FILTER (AZ)`, `TRIPLET FILTER (AZ)`, `FLANGER (AZ)`, `PHASER (AZ)`, `ROLL (AZ)`, `TRIPLET ROLL (AZ)`, `HELIX (AZ)`, `MOBIUS (AZ)`).
+3. **Channel Routing**: Select **`1`**, **`2`**, **`3`**, **`4`**, or **`MAIN`** in the right sidebar to route the effect.
+4. **Beat Division, X-Pad & Depth**:
+   * Use **`< BEAT >`** or the **`1/4`, `1/2`, `3/4`, `1/1`** grid buttons to set the rhythmic division.
+   * Slide across the horizontal **X-Pad** to sweep time/frequency in real time.
+   * Adjust the **`DEPTH / LEVEL`** bar to control the wet/dry intensity.
+5. **Engage Effect**: Toggle **`USE FX1 PADDLE`** to link the sidebar effect to your hardware **FX1** paddle, or touch the **X-Pad** directly for momentary touch activation.
+
+---
+
+## 4. How to Disable or Uninstall
+1. Open the **Web Console** (`http://<CONSOLE-IP>:8080`) → **EngineX Mod Hub**.
+2. Click **Disable** or **Uninstall** next to **`xdj-az-ui-theme`** and restart the UI to immediately restore the stock Engine OS interface.

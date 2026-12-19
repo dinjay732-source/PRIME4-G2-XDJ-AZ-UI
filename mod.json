@@ -8,7 +8,7 @@
     "homepage": "https://github.com",
     "license": "MIT",
     "minEngineVersion": "5.4.0",
-    "maxEngineVersion": "5.4.0",
+    "maxEngineVersion": "5.5.0",
     "supportedBoards": [
         "jp24",
         "jc11s",

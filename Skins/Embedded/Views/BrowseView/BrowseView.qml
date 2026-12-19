@@ -64,6 +64,14 @@ FocusScope {
     readonly property string viewCollection: songEditMode ? songEditCollection : currentCollection
 
     readonly property QObjProperty pBack: Planck.getRedirectProperty("/Qml/ControlFocus/Back")
+    Connections {
+        target: browseView.pBack ? browseView.pBack.translator : null
+        function onStateChanged() {
+            if (browseView.pBack && browseView.pBack.translator && browseView.pBack.translator.state && browseView.azForceFullTrackList) {
+                browseView.azForceFullTrackList = false
+            }
+        }
+    }
 
     readonly property QObjProperty pSongListLayoutStyle: Planck.getProperty("/GUI/SongListLayoutStyle")
     readonly property string songListLayoutStyle: pSongListLayoutStyle && pSongListLayoutStyle.translator
@@ -90,7 +98,18 @@ FocusScope {
     property bool playlistBankRecallInProgress: Planck.librarianController.playlistBankController
         .playlistBankRecallInProgress
 
-    property bool showPlaylistTree: !PlanckGUI.views.browseViewController.showExtendedTrackList
+    readonly property QObjProperty pCollectionBrowseBehavior: Planck.getProperty("/Client/Preferences/Profile/Application/CollectionBrowseBehavior")
+    readonly property bool isBrowseOpenMode: pCollectionBrowseBehavior && pCollectionBrowseBehavior.translator ? (pCollectionBrowseBehavior.translator.index === 1 || String(pCollectionBrowseBehavior.translator.string).toLowerCase() === "open") : false
+    property bool azForceFullTrackList: false
+    property bool showPlaylistTree: !PlanckGUI.views.browseViewController.showExtendedTrackList && !azForceFullTrackList
+    Connections {
+        target: trackList
+        function onUpdatingChanged() {
+            if (!trackList.updating && trackList.rowCount > 0 && browseView.isBrowseOpenMode && browseView.showPlaylistTree) {
+                browseView.azForceFullTrackList = true
+            }
+        }
+    }
     property bool isCurrentRemoteHostScreenCollection: browseView.currentCollection ===
         CollectionNameRemoteHostScreenPlaylists
     onIsCurrentRemoteHostScreenCollectionChanged: {
@@ -155,6 +174,13 @@ FocusScope {
     signal resetSearch()
 
     onFocusAreaChanged: {
+        if (browseView.isBrowseOpenMode) {
+            if (focusArea === FocusAreaTracklist && trackList.rowCount > 0) {
+                browseView.azForceFullTrackList = true
+            } else if (focusArea === FocusAreaCollections) {
+                browseView.azForceFullTrackList = false
+            }
+        }
         if (!isPortraitView || browseView.currentCollection !== CollectionNameSearch || browseView.SongEditMode) {
             return
         }
@@ -246,7 +272,7 @@ FocusScope {
             readonly property int playlistMaxSize: browseView.isPortraitView
                 ? portraitPlaylistMaxHeight
                 : landscapePlaylistMaxWidth
-            property int playlistCurrentSize: browseView.showPlaylistTree ? playlistMaxSize : 0
+            property int playlistCurrentSize: (browseView.showPlaylistTree && !browseView.azForceFullTrackList) ? playlistMaxSize : 0
 
             Behavior on playlistCurrentSize {
                 enabled: !browseView.playlistBankRecallInProgress
@@ -269,6 +295,26 @@ FocusScope {
                 !playlistTreeAnimationRunning &&
                 !browseView.playlistBankRecallInProgress
             visible: playlistCurrentSize !== 0
+
+            Timer {
+                id: azPlaylistOpenTimer
+                interval: 280
+                onTriggered: {
+                    if (browseView.isBrowseOpenMode && browseView.showPlaylistTree && trackList.rowCount > 0) {
+                        browseView.azForceFullTrackList = true
+                    }
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                anchors.topMargin: 44
+                z: 50
+                propagateComposedEvents: true
+                onPressed: function(mouse) {
+                    mouse.accepted = false
+                    if (browseView.isBrowseOpenMode) azPlaylistOpenTimer.restart()
+                }
+            }
 
             function onContainerVisibleChanged(container) {
                 if (container.visible) {
@@ -489,8 +535,7 @@ FocusScope {
                 Layout.fillWidth: true
                 Layout.preferredHeight: listNameCurrentHeight
                 z: 2
-                visible: browseView.isPortraitView &&
-                    (!browseView.showPlaylistTree || playlistTree.playlistTreeAnimationRunning) &&
+                visible: (!browseView.showPlaylistTree || playlistTree.playlistTreeAnimationRunning) &&
                     browseView.currentCollection === CollectionNameRemoteHostScreenPlaylists &&
                     PlanckGUI.views.browseViewController.showSingleLibraryView
                 opacity: playlistTree.visible ? 0 : 1

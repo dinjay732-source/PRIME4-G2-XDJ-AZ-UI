@@ -106,7 +106,7 @@ FocusScope {
     readonly property bool showBrowseView: pShowBrowseView && pShowBrowseView.translator
         ? pShowBrowseView.translator.state
         : false
-    readonly property bool showOverView: showBrowseView && PlanckGUI.views.browseViewController.showTrackOverview && (typeof root === "undefined" || root.scTracklistWaveform === undefined || root.scTracklistWaveform)
+    readonly property bool showOverView: showBrowseView && (PlanckGUI.views.browseViewController.showTrackOverview || (typeof root !== "undefined" && !!root.scTracklistWaveform))
 
     readonly property QObjProperty pSongEditMode: Planck.getProperty("/Client/Librarian/SongEditMode")
     property bool songEditMode: pSongEditMode && pSongEditMode.translator && pSongEditMode.translator.state
@@ -117,6 +117,13 @@ FocusScope {
         : ""
 
     readonly property bool extendedTrackListEnabled: PlanckGUI.views.browseViewController.extendedTrackListEnabled
+    readonly property QObjProperty pAzBrowseBehavior: Planck.getProperty("/Client/Preferences/Profile/Application/CollectionBrowseBehavior")
+    readonly property bool azOpenPlaylistFullScreen: pAzBrowseBehavior && pAzBrowseBehavior.translator ? (pAzBrowseBehavior.translator.index === 1 || String(pAzBrowseBehavior.translator.string).toLowerCase() === "open") : false
+    onUpdatingChanged: {
+        if (!updating && rowCount > 0 && showBrowseView && azOpenPlaylistFullScreen && !PlanckGUI.views.browseViewController.showExtendedTrackList) {
+            PlanckGUI.views.browseViewController.showExtendedTrackList = true
+        }
+    }
 
     readonly property bool recording: Planck.recordingViewController &&
         (Planck.recordingViewController.state === RecordingViewStateController.Recording ||
@@ -1134,7 +1141,7 @@ FocusScope {
                         width: 146
                         height: parent.height - 16
                         z: 5
-                        visible: hasValidData && trackList.showOverView && row.state.indexOf("Compact") >= 0
+                        visible: hasValidData && trackList.showOverView
 
                         readonly property QObjProperty pPreviewPos: Planck.getProperty("/Client/Librarian/Preview/Position")
                         readonly property real previewPos: (pPreviewPos && pPreviewPos.translator) ? pPreviewPos.translator.value : 0

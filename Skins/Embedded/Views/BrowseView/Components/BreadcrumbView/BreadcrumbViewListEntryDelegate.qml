@@ -12,6 +12,14 @@ AIRTouchListDelegate {
         forceActiveFocus()
         if (delegate.hasChildren) {
             push()
+        } else {
+            var pBeh = Planck.getProperty("/Client/Preferences/Profile/Application/CollectionBrowseBehavior")
+            var isOpen = pBeh && pBeh.translator ? (pBeh.translator.index === 1 || String(pBeh.translator.string).toLowerCase() === "open") : false
+            if (isOpen) {
+                var p = delegate.parent
+                while (p && p.objectName !== "Browser") p = p.parent
+                if (p && p.azForceFullTrackList !== undefined) Qt.callLater(function() { p.azForceFullTrackList = true })
+            }
         }
     }
 

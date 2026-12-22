@@ -64,14 +64,6 @@ FocusScope {
     readonly property string viewCollection: songEditMode ? songEditCollection : currentCollection
 
     readonly property QObjProperty pBack: Planck.getRedirectProperty("/Qml/ControlFocus/Back")
-    Connections {
-        target: browseView.pBack ? browseView.pBack.translator : null
-        function onStateChanged() {
-            if (browseView.pBack && browseView.pBack.translator && browseView.pBack.translator.state && browseView.azForceFullTrackList) {
-                browseView.azForceFullTrackList = false
-            }
-        }
-    }
 
     readonly property QObjProperty pSongListLayoutStyle: Planck.getProperty("/GUI/SongListLayoutStyle")
     readonly property string songListLayoutStyle: pSongListLayoutStyle && pSongListLayoutStyle.translator
@@ -98,16 +90,21 @@ FocusScope {
     property bool playlistBankRecallInProgress: Planck.librarianController.playlistBankController
         .playlistBankRecallInProgress
 
-    readonly property QObjProperty pCollectionBrowseBehavior: Planck.getProperty("/Client/Preferences/Profile/Application/CollectionBrowseBehavior")
-    readonly property bool isBrowseOpenMode: pCollectionBrowseBehavior && pCollectionBrowseBehavior.translator ? (pCollectionBrowseBehavior.translator.index === 1 || String(pCollectionBrowseBehavior.translator.string).toLowerCase() === "open") : false
     property bool azForceFullTrackList: false
-    property bool showPlaylistTree: !PlanckGUI.views.browseViewController.showExtendedTrackList && !azForceFullTrackList
+    property bool azSsdReady: false
+    property bool showPlaylistTree: !azForceFullTrackList
+    Timer { id: azSsdGuardTimer; interval: 700; running: true; onTriggered: browseView.azSsdReady = true }
+    readonly property QObjProperty pPrevFocusArea: Planck.getProperty("/Qml/ControlFocus/PreviousFocusArea")
     Connections {
-        target: trackList
-        function onUpdatingChanged() {
-            if (!trackList.updating && trackList.rowCount > 0 && browseView.isBrowseOpenMode && browseView.showPlaylistTree) {
-                browseView.azForceFullTrackList = true
-            }
+        target: browseView.pPrevFocusArea ? browseView.pPrevFocusArea.translator : null
+        function onStateChanged() {
+            if (browseView.azForceFullTrackList) browseView.azForceFullTrackList = false
+        }
+    }
+    function azOpenFullScreenPlaylist() {
+        browseView.azForceFullTrackList = true
+        if (browseView.pFocusArea && browseView.pFocusArea.translator) {
+            browseView.pFocusArea.translator.string = FocusAreaTracklist
         }
     }
     property bool isCurrentRemoteHostScreenCollection: browseView.currentCollection ===
@@ -174,13 +171,7 @@ FocusScope {
     signal resetSearch()
 
     onFocusAreaChanged: {
-        if (browseView.isBrowseOpenMode) {
-            if (focusArea === FocusAreaTracklist && trackList.rowCount > 0) {
-                browseView.azForceFullTrackList = true
-            } else if (focusArea === FocusAreaCollections) {
-                browseView.azForceFullTrackList = false
-            }
-        }
+        if (focusArea === FocusAreaCollections && browseView.azForceFullTrackList) browseView.azForceFullTrackList = false
         if (!isPortraitView || browseView.currentCollection !== CollectionNameSearch || browseView.SongEditMode) {
             return
         }
@@ -254,6 +245,8 @@ FocusScope {
             }
             resetSearch()
         }
+        azSsdReady = false
+        azSsdGuardTimer.restart()
     }
 
     GridLayout {
@@ -272,7 +265,7 @@ FocusScope {
             readonly property int playlistMaxSize: browseView.isPortraitView
                 ? portraitPlaylistMaxHeight
                 : landscapePlaylistMaxWidth
-            property int playlistCurrentSize: (browseView.showPlaylistTree && !browseView.azForceFullTrackList) ? playlistMaxSize : 0
+            property int playlistCurrentSize: browseView.showPlaylistTree ? playlistMaxSize : 0
 
             Behavior on playlistCurrentSize {
                 enabled: !browseView.playlistBankRecallInProgress
@@ -296,26 +289,6 @@ FocusScope {
                 !browseView.playlistBankRecallInProgress
             visible: playlistCurrentSize !== 0
 
-            Timer {
-                id: azPlaylistOpenTimer
-                interval: 280
-                onTriggered: {
-                    if (browseView.isBrowseOpenMode && browseView.showPlaylistTree && trackList.rowCount > 0) {
-                        browseView.azForceFullTrackList = true
-                    }
-                }
-            }
-            MouseArea {
-                anchors.fill: parent
-                anchors.topMargin: 44
-                z: 50
-                propagateComposedEvents: true
-                onPressed: function(mouse) {
-                    mouse.accepted = false
-                    if (browseView.isBrowseOpenMode) azPlaylistOpenTimer.restart()
-                }
-            }
-
             function onContainerVisibleChanged(container) {
                 if (container.visible) {
                     container.updateContent()
@@ -332,6 +305,16 @@ FocusScope {
                 trackListCount: trackList.rowCount
                 onContentUpdateOnEnabled: Qt.callLater(trackList.requestViewUpdate)
                 rememberLocationViewId: "CraylistBreadcrumbViewRememberLocation"
+                Connections {
+                    target: craylist.pControllerAction ? craylist.pControllerAction.translator : null
+                    function onStateChanged() {
+                        if (craylist.pControllerAction && craylist.pControllerAction.translator && craylist.pControllerAction.translator.state) {
+                            if (browseView.azSsdReady && (!craylist.currentItemChildModel || !craylist.currentItemChildModel.hasChildren)) {
+                                Qt.callLater(browseView.azOpenFullScreenPlaylist)
+                            }
+                        }
+                    }
+                }
             }
 
             Rectangle {
@@ -354,6 +337,16 @@ FocusScope {
                 trackListCount: trackList.rowCount
                 onContentUpdateOnEnabled: Qt.callLater(trackList.requestViewUpdate)
                 rememberLocationViewId: "HistoryBreadcrumbViewRememberLocation"
+                Connections {
+                    target: history.pControllerAction ? history.pControllerAction.translator : null
+                    function onStateChanged() {
+                        if (history.pControllerAction && history.pControllerAction.translator && history.pControllerAction.translator.state) {
+                            if (browseView.azSsdReady && (!history.currentItemChildModel || !history.currentItemChildModel.hasChildren)) {
+                                Qt.callLater(browseView.azOpenFullScreenPlaylist)
+                            }
+                        }
+                    }
+                }
             }
 
             Files {
@@ -365,6 +358,17 @@ FocusScope {
                 visible: enabled && playlistTree.visible
                 trackListCount: trackList.rowCount
                 onContentUpdateOnEnabled: Qt.callLater(trackList.requestViewUpdate)
+                Connections {
+                    target: (files) && (files).pControllerAction ? (files).pControllerAction.translator : null
+                    function onStateChanged() {
+                        var ctrl = (files) ? (files).pControllerAction : null
+                        if (ctrl && ctrl.translator && ctrl.translator.state) {
+                            if (browseView.azSsdReady && (!(files).currentItemChildModel || !(files).currentItemChildModel.hasChildren)) {
+                                Qt.callLater(browseView.azOpenFullScreenPlaylist)
+                            }
+                        }
+                    }
+                }
             }
 
             Loader {
@@ -381,12 +385,24 @@ FocusScope {
                     onContentUpdateOnEnabled: Qt.callLater(trackList.requestViewUpdate)
                     isActive: enabled
 
+                    id: streamingPlaylistsItem
                     Connections {
                         target: browseView
                         function onUpdateStreamingPlaylistWhenEnabled() {
                             updateContentWhenEnabled = true
                         }
                     }
+                Connections {
+                    target: (streamingPlaylistsItem) && (streamingPlaylistsItem).pControllerAction ? (streamingPlaylistsItem).pControllerAction.translator : null
+                    function onStateChanged() {
+                        var ctrl = (streamingPlaylistsItem) ? (streamingPlaylistsItem).pControllerAction : null
+                        if (ctrl && ctrl.translator && ctrl.translator.state) {
+                            if ((!(streamingPlaylistsItem).currentItemChildModel || !(streamingPlaylistsItem).currentItemChildModel.hasChildren)) {
+                                Qt.callLater(browseView.azOpenFullScreenPlaylist)
+                            }
+                        }
+                    }
+                }
                 }
             }
 
@@ -535,7 +551,8 @@ FocusScope {
                 Layout.fillWidth: true
                 Layout.preferredHeight: listNameCurrentHeight
                 z: 2
-                visible: (!browseView.showPlaylistTree || playlistTree.playlistTreeAnimationRunning) &&
+                visible: browseView.isPortraitView &&
+                    (!browseView.showPlaylistTree || playlistTree.playlistTreeAnimationRunning) &&
                     browseView.currentCollection === CollectionNameRemoteHostScreenPlaylists &&
                     PlanckGUI.views.browseViewController.showSingleLibraryView
                 opacity: playlistTree.visible ? 0 : 1

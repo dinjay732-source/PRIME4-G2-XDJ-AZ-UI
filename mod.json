@@ -4,7 +4,7 @@
     "author": "dinjay732-source",
     "category": "ui",
     "name": "AlphaTheta XDJ-AZ UI + Beat FX & Rekordbox Blue Waveforms",
-    "description": "Compatible with Denon DJ PRIME 4 (jc11), PRIME 4+ (jc11s), and PRIME 4 G2 (jp24) on EngineX OS 5.4.0.3.",
+    "description": "AlphaTheta XDJ-AZ UI + Beat FX (AZ), Rekordbox Blue Waveforms, and Full-Screen Playlist Browse for Denon DJ PRIME 4 / 4+ / 4 G2 on EngineX OS 5.4.0.4.",
     "homepage": "https://github.com",
     "license": "MIT",
     "minEngineVersion": "5.4.0",
@@ -16,9 +16,6 @@
     ],
     "qmlFiles": {
         "qml/Embedded_Items_TimeInfo.qml": "Skins/Embedded/Items/TimeInfo.qml",
-        "qml/Embedded_Views_BrowseView_Components_TrackList.qml": "Skins/Embedded/Views/BrowseView/Components/TrackList.qml",
-        "qml/Embedded_Views_BrowseView_BrowseView.qml": "Skins/Embedded/Views/BrowseView/BrowseView.qml",
-        "qml/Embedded_Views_BrowseView_Components_Components_AlbumArt.qml": "Skins/Embedded/Views/BrowseView/Components/Components/AlbumArt.qml",
         "qml/Embedded_Views_ControlCenter_Tabs_ControlCenterTab.qml": "Skins/Embedded/Views/ControlCenter/Tabs/ControlCenterTab.qml",
         "qml/Embedded_Views_ControlCenter_Tabs_Preferences_Entries_DJFxEnable.qml": "Skins/Embedded/Views/ControlCenter/Tabs/Preferences/Entries/DJFxEnable.qml",
         "qml/Embedded_Views_ControlCenter_Tabs_Preferences_Entries_WaveformStyle.qml": "Skins/Embedded/Views/ControlCenter/Tabs/Preferences/Entries/WaveformStyle.qml",
@@ -36,6 +33,9 @@
         "qml/EngineOS_UI_CompositeControls_DeckTrackData_SplitMainDeckTrackDataContent.qml": "Skins/EngineOS/UI/CompositeControls/DeckTrackData/SplitMainDeckTrackDataContent.qml",
         "qml/EngineOS_UI_CompositeControls_DeckTrackData_SplitMiniDeckTrackDataContent.qml": "Skins/EngineOS/UI/CompositeControls/DeckTrackData/SplitMiniDeckTrackDataContent.qml",
         "qml/EngineOS_UI_CompositeControls_Waveform_Waveform.qml": "Skins/EngineOS/UI/CompositeControls/Waveform/Waveform.qml",
+        "qml/Embedded_Views_BrowseView_Components_TrackList.qml": "Skins/Embedded/Views/BrowseView/Components/TrackList.qml",
+        "qml/Embedded_Views_BrowseView_Components_Components_AlbumArt.qml": "Skins/Embedded/Views/BrowseView/Components/Components/AlbumArt.qml",
+        "qml/Embedded_Views_BrowseView_BrowseView.qml": "Skins/Embedded/Views/BrowseView/BrowseView.qml",
         "qml/Embedded_Views_BrowseView_Components_BreadcrumbView_BreadcrumbViewListEntryDelegate.qml": "Skins/Embedded/Views/BrowseView/Components/BreadcrumbView/BreadcrumbViewListEntryDelegate.qml"
     }
 }

@@ -298,7 +298,7 @@ Control {
                     {name:"Delay (AZ)",targets:["Delay","Echo"],rate:0.5,p1:0.52,p2:0.55,mod:""},
                     {name:"Echo (AZ)",targets:["Echo","Delay"],rate:0.75,p1:0.66,p2:0.58,mod:""},
                     {name:"Ping Pong (AZ)",targets:["Ping Pong","Delay","Echo"],rate:0.5,p1:0.60,p2:0.55,mod:""},
-                    {name:"Spiral (AZ)",targets:["Echo","Delay","Ping Pong"],rate:0.75,p1:0.91,p2:0.76,mod:"spiral"},
+                    {name:"Spiral (AZ)",targets:["Hold Echo","Echo Out","Echo"],rate:0.5,p1:0.83,p2:0.56,mod:"spiral"},
                     {name:"Reverb (AZ)",targets:["Reverb","Hall Reverb","Arena Reverb"],rate:1.0,p1:0.74,p2:0.65,mod:""},
                     {name:"Trans (AZ)",targets:["Flex Gate","Auto Gate","Gate","BeatBreak"],rate:0.125,p1:0.95,p2:0.55,mod:""},
                     {name:"Filter (AZ)",targets:["LFO Filter","Filter","Auto Filter","Phaser"],rate:4.0,p1:0.74,p2:0.62,mod:""},
@@ -325,7 +325,7 @@ Control {
                         azRightBeatFxPanel.azModPhase += 0.035
                         if (pr.mod === "mobius") { var sw = azRightBeatFxPanel.azModPhase - Math.floor(azRightBeatFxPanel.azModPhase); azRightBeatFxPanel.azSetNorm(ps[1], 0.14 + sw*0.82); azRightBeatFxPanel.azSetNorm(ps[2], 0.88) }
                         else if (pr.mod === "helix") { var r = Math.min(1, azRightBeatFxPanel.azModPhase*0.45); azRightBeatFxPanel.azSetNorm(ps[1], 0.68 + r*0.30); azRightBeatFxPanel.azSetNorm(ps[2], 0.52 + r*0.44) }
-                        else if (pr.mod === "spiral") { var w = 0.5 + 0.5*Math.sin(azRightBeatFxPanel.azModPhase*3.14159); azRightBeatFxPanel.azSetNorm(ps[1], 0.86 + w*0.11); azRightBeatFxPanel.azSetNorm(ps[2], 0.42 + w*0.48) }
+                        else if (pr.mod === "spiral") { }
                     }
                 }
                 readonly property string realFxName: {
@@ -413,7 +413,7 @@ Control {
                     var ratio = Math.max(0, Math.min(0.9999, mx / w))
                     var idx = Math.floor(ratio * xpadLabels.length)
                     selectedPad = idx
-                    if (!depthMode && pBeat) selectExactBeat(xpadLabels[idx])
+                    if (!depthMode && pBeat) { if (azSelectedPreset && azSelectedPreset.mod === "spiral") { var spLabels = ["2/1", "1/1", "3/4", "1/2", "3/8", "1/4", "3/16", "1/8", "1/16"]; var spIdx = Math.min(spLabels.length - 1, Math.floor(ratio * spLabels.length)); selectExactBeat(spLabels[spIdx]); if (pDepth) azSetNorm(pDepth, 0.85) } else { selectExactBeat(xpadLabels[idx]) } }
                     else if (depthMode && pDepth) { var s = pDepth.rangeStart !== undefined ? pDepth.rangeStart : 0; var e = pDepth.rangeEnd !== undefined ? pDepth.rangeEnd : 1; pDepth.value = s + (e - s) * ratio }
                 }
                 ColumnLayout {

@@ -92,16 +92,19 @@ FocusScope {
 
     property bool azForceFullTrackList: false
     property bool azSsdReady: false
-    property bool showPlaylistTree: !azForceFullTrackList
+    readonly property QObjProperty pCollectionBrowseBehavior: Planck.getProperty("/Client/Preferences/Profile/Application/CollectionBrowseBehavior")
+    readonly property bool isBrowseOpenMode: pCollectionBrowseBehavior && pCollectionBrowseBehavior.translator ? (pCollectionBrowseBehavior.translator.index === 1 || String(pCollectionBrowseBehavior.translator.string).toLowerCase() === "open") : false
+    property bool showPlaylistTree: !azForceFullTrackList && !PlanckGUI.views.browseViewController.showExtendedTrackList
     Timer { id: azSsdGuardTimer; interval: 700; running: true; onTriggered: browseView.azSsdReady = true }
     readonly property QObjProperty pPrevFocusArea: Planck.getProperty("/Qml/ControlFocus/PreviousFocusArea")
     Connections {
         target: browseView.pPrevFocusArea ? browseView.pPrevFocusArea.translator : null
         function onStateChanged() {
-            if (browseView.azForceFullTrackList) browseView.azForceFullTrackList = false
+            if (browseView.azForceFullTrackList || (PlanckGUI.views.browseViewController && PlanckGUI.views.browseViewController.showExtendedTrackList)) { browseView.azForceFullTrackList = false; if (PlanckGUI.views.browseViewController) PlanckGUI.views.browseViewController.showExtendedTrackList = false }
         }
     }
     function azOpenFullScreenPlaylist() {
+        if (!browseView.isBrowseOpenMode) return
         browseView.azForceFullTrackList = true
         if (browseView.pFocusArea && browseView.pFocusArea.translator) {
             browseView.pFocusArea.translator.string = FocusAreaTracklist
@@ -134,7 +137,6 @@ FocusScope {
             wasScrolledToBottom = distanceFromBottom <= bottomDetectionThreshold
         }
 
-        browseView.showPlaylistTree = !PlanckGUI.views.browseViewController.showExtendedTrackList
 
         if (browseView.isPortraitView && !browseView.showPlaylistTree) {
             Qt.callLater(function () {
@@ -171,7 +173,7 @@ FocusScope {
     signal resetSearch()
 
     onFocusAreaChanged: {
-        if (focusArea === FocusAreaCollections && browseView.azForceFullTrackList) browseView.azForceFullTrackList = false
+        if (focusArea === FocusAreaCollections) { browseView.azForceFullTrackList = false; if (PlanckGUI.views.browseViewController) PlanckGUI.views.browseViewController.showExtendedTrackList = false }
         if (!isPortraitView || browseView.currentCollection !== CollectionNameSearch || browseView.SongEditMode) {
             return
         }

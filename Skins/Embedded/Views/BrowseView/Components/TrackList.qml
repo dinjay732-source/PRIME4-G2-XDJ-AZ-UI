@@ -106,7 +106,7 @@ FocusScope {
     readonly property bool showBrowseView: pShowBrowseView && pShowBrowseView.translator
         ? pShowBrowseView.translator.state
         : false
-    readonly property bool showOverView: showBrowseView && PlanckGUI.views.browseViewController.showTrackOverview && (typeof root === "undefined" || root.scTracklistWaveform === undefined || root.scTracklistWaveform)
+    readonly property bool showOverView: showBrowseView && (typeof root === "undefined" || root.scTracklistWaveform === undefined || root.scTracklistWaveform)
 
     readonly property QObjProperty pSongEditMode: Planck.getProperty("/Client/Librarian/SongEditMode")
     property bool songEditMode: pSongEditMode && pSongEditMode.translator && pSongEditMode.translator.state

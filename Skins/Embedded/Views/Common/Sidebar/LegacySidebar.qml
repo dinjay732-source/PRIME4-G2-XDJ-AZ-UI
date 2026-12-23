@@ -69,5 +69,41 @@ FocusScope {
                 MouseArea { id: ma; anchors.fill: parent; onClicked: { sidebar.forceActiveFocus(); sidebar.selectAzItem(btn.itemId) } }
             }
         }
+        Rectangle {
+            id: togglePlaylistTreeButton
+            objectName: "togglePlaylistTreeButton"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 44
+            readonly property var pBeh: Planck.getProperty("/Client/Preferences/Profile/Application/CollectionBrowseBehavior")
+            readonly property bool keepOpen: pBeh && pBeh.translator ? (pBeh.translator.index === 0 || String(pBeh.translator.string).toLowerCase() === "preview") : true
+            color: toggleTreeMa.pressed ? "#4A4A4E" : "#262629"
+            Row {
+                anchors.centerIn: parent
+                spacing: 4
+                Rectangle {
+                    width: 16; height: 14; radius: 2; color: "transparent"; border.color: togglePlaylistTreeButton.keepOpen ? "#00C3E3" : "#B4B6BE"; border.width: 1.5
+                    Rectangle { x: 0; y: 0; width: togglePlaylistTreeButton.keepOpen ? 6 : 2; height: 14; color: togglePlaylistTreeButton.keepOpen ? "#00C3E3" : "#B4B6BE" }
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: togglePlaylistTreeButton.keepOpen ? "◀" : "▶"
+                    color: togglePlaylistTreeButton.keepOpen ? "#00C3E3" : "#B4B6BE"
+                    font.pixelSize: 10
+                }
+            }
+            MouseArea {
+                id: toggleTreeMa
+                anchors.fill: parent
+                onClicked: {
+                    sidebar.forceActiveFocus()
+                    if (togglePlaylistTreeButton.pBeh && togglePlaylistTreeButton.pBeh.translator) {
+                        togglePlaylistTreeButton.pBeh.translator.index = togglePlaylistTreeButton.keepOpen ? 1 : 0
+                    }
+                    if (PlanckGUI.views.browseViewController) {
+                        PlanckGUI.views.browseViewController.showExtendedTrackList = !togglePlaylistTreeButton.keepOpen
+                    }
+                }
+            }
+        }
     }
 }

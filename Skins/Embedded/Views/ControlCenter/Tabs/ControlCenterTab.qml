@@ -68,6 +68,7 @@ Item {
 		Rectangle {
 			id: scWaveTile
 			objectName: "ControlCenter_WaveformStyle"
+			visible: !(typeof root !== "undefined" && root && root.scMinimalVisuals)
 			readonly property var ids: ["denon", "rgb", "3band", "blue"]
 			readonly property string current: ids.indexOf(root.scWave) >= 0 ? root.scWave : "denon"
 			width: 256
@@ -77,7 +78,7 @@ Item {
 			Text {
 				x: 14
 				y: 8
-				text: (Math.scI18n ? Math.scI18n.t("Waveform Style") : "Waveform Style")
+				text: "Waveform Style"
 				font: Style.fontH4
 				color: Style.font01Color
 			}
@@ -102,9 +103,9 @@ Item {
 							id: swatch
 							anchors.horizontalCenter: parent.horizontalCenter
 							y: 10
-							width: 44
+							width: 38
 							height: 12
-							color: "#00c853"
+							color: seg.waveId === "blue" ? "#1A96FF" : "#00c853"
 							border {
 								width: 1
 								color: "#202020"
@@ -126,9 +127,8 @@ Item {
 								y: 1
 								Rectangle { width: 14; height: 10; color: "#ffffff" }
 								Rectangle { width: 14; height: 10; color: "#ffa500" }
-								Rectangle { width: 14; height: 10; color: "#0055e2" }
+								Rectangle { width: 20; height: 10; color: "#0055e2" }
 							}
-							Rectangle { visible: seg.waveId === "blue"; x: 1; y: 1; width: 42; height: 10; color: "#0068ff" }
 						}
 						Text {
 							anchors.horizontalCenter: parent.horizontalCenter
@@ -140,7 +140,7 @@ Item {
 						MouseArea {
 							id: segTap
 							anchors.fill: parent
-							onClicked: if (!seg.selected) { if (seg.waveId === "blue") { Math.azBlueWaveLocked = true; root.scWave = "blue" } else { Math.azBlueWaveLocked = false; if (root.scSetWave) root.scSetWave(seg.waveId); else { root.scWave = seg.waveId; root.scCall("waveform=" + seg.waveId) } } }
+							onClicked: if (!seg.selected) { root.scWave = seg.waveId; root.scCall("waveform=" + seg.waveId) }
 						}
 					}
 				}
@@ -150,7 +150,7 @@ Item {
 			Rectangle {
 				id: scUpfaderEchoTile
 				objectName: "ControlCenter_UpfaderEcho"
-				visible: root.scHasMixer && !root.scHasStockTransitionTile && !root.scHasHardwareFaderFxButtons
+				visible: !(typeof root !== "undefined" && root && root.scMinimalVisuals) && root.scHasMixer && !root.scHasStockTransitionTile && !root.scHasHardwareFaderFxButtons
 				width: 256
 				height: 104
 				radius: 16
@@ -158,7 +158,7 @@ Item {
 				Text {
 					x: 14
 					y: 8
-					text: (Math.scI18n ? Math.scI18n.t("Fader Echo") : "Fader Echo")
+					text: "Fader Echo"
 					font: Style.fontH4
 					color: Style.font01Color
 				}
@@ -202,6 +202,7 @@ Item {
 		Rectangle {
 			id: scSyncTile
 			objectName: "ControlCenter_SmartSync"
+			visible: !(typeof root !== "undefined" && root && root.scMinimalVisuals)
 			readonly property var translator: Planck.getProperty("/Client/Preferences/Profile/Application/SyncMode").translator
 			width: 256
 			height: 104
@@ -210,7 +211,7 @@ Item {
 			Text {
 				x: 14
 				y: 8
-				text: root.scT((Math.scI18n ? Math.scI18n.t("Smart Sync") : "Smart Sync"))
+				text: root.scT("Smart Sync")
 				font: Style.fontH4
 				color: Style.font01Color
 			}
@@ -255,7 +256,7 @@ Item {
 			height: 104
 			radius: 16
 			color: Style.surface03Color
-			readonly property var styleIds: root.scCfxStyleIds // ["off", "spiral", "pitch_echo", "slip_roll", "dub_echo", "space", "filter"]
+			readonly property var styleIds: root.scCfxStyleIds
 			readonly property var styleLabels: root.scCfxStyleLabels
 			readonly property var slotIds: root.scCfxSlotIds // ["all", "per_sweep", "filter", "noise", "echo", "wash"(, "reverb")]
 			readonly property var slotLabels: root.scCfxSlotLabels
@@ -304,7 +305,7 @@ Item {
 					width: Math.min(implicitWidth, parent.width - 84)
 					horizontalAlignment: Text.AlignRight
 					elide: Text.ElideRight
-					text: scColorFxTile.perSweep ? root.scT((Math.scI18n ? Math.scI18n.t("Per Sweep FX") : "Per Sweep FX")) : root.scT((Math.scI18n ? Math.scI18n.t("Sweep FX") : "Sweep FX")) + ": " + root.scT(scColorFxTile.slotLabels[Math.max(0, scColorFxTile.curSlotIdx)])
+					text: scColorFxTile.perSweep ? root.scT("Per Sweep FX") : root.scT("Sweep FX") + ": " + root.scT(scColorFxTile.slotLabels[Math.max(0, scColorFxTile.curSlotIdx)])
 					font.pixelSize: 13
 					font.bold: true
 					color: "#00c3e3"
@@ -401,10 +402,11 @@ Item {
 				objectName: "ControlCenter_ColorFx_Popup"
 				parent: root
 				anchors.centerIn: parent
-				width: Math.min((parent && parent.width > 0 ? parent.width : 800) - 48, 640)
-				// 800x480 screens: smaller buttons and gaps, the Per Sweep FX layout stays about 410 px tall.
+				// On 800x480 the expanded 18-style list needs three rows, not five.
+				readonly property bool dense: compact && width >= 708
+				width: Math.min((parent && parent.width > 0 ? parent.width : 800) - 48, compact ? 752 : 640)
 				readonly property bool compact: (parent && parent.height > 0 ? parent.height : 800) < 620
-				readonly property int btnH: compact ? 40 : 48
+				readonly property int btnH: dense ? 36 : compact ? 40 : 48
 				padding: compact ? 14 : 20
 				z: typeof ZValues !== "undefined" ? ZValues.Modal : 1000
 				modal: true
@@ -416,7 +418,7 @@ Item {
 					border { width: 1; color: "#68707c" }
 				}
 				contentItem: Column {
-					spacing: scCfxPopup.compact ? 8 : 12
+					spacing: scCfxPopup.dense ? 5 : scCfxPopup.compact ? 8 : 12
 					Item {
 						width: parent.width
 						height: 38
@@ -453,7 +455,7 @@ Item {
 					}
 					Text {
 						width: parent.width
-						text: root.scT((Math.scI18n ? Math.scI18n.t("Color FX Button") : "Color FX Button"))
+						text: root.scT("Color FX Button")
 						font: Style.fontH4
 						color: "#b8c0cc"
 					}
@@ -496,14 +498,14 @@ Item {
 						width: parent.width
 						visible: !scColorFxTile.perSweep
 						wrapMode: Text.WordWrap
-						text: root.scT((Math.scI18n ? Math.scI18n.t("Color FX plays on the chosen Sweep FX button only; All = any button") : "Color FX plays on the chosen Sweep FX button only; All = any button"))
+						text: root.scT("Color FX plays on the chosen Sweep FX button only; All = any button")
 						font.pixelSize: 13
 						color: "#8d96a4"
 					}
 					Text {
 						width: parent.width
 						visible: scColorFxTile.perSweep
-						text: root.scT((Math.scI18n ? Math.scI18n.t("Sweep FX Button") : "Sweep FX Button"))
+						text: root.scT("Sweep FX Button")
 						font: Style.fontH4
 						color: "#b8c0cc"
 					}
@@ -559,7 +561,7 @@ Item {
 					Text {
 						width: parent.width
 						elide: Text.ElideRight
-						text: scColorFxTile.perSweep ? root.scT((Math.scI18n ? Math.scI18n.t("Style for %1") : "Style for %1")).replace("%1", root.scT(scColorFxTile.scTypeLabel(scColorFxTile.selTypeId))) : root.scT((Math.scI18n ? Math.scI18n.t("Global Color FX Style") : "Global Color FX Style"))
+						text: scColorFxTile.perSweep ? root.scT("Style for %1").replace("%1", root.scT(scColorFxTile.scTypeLabel(scColorFxTile.selTypeId))) : root.scT("Global Color FX Style")
 						font: Style.fontH4
 						color: "#b8c0cc"
 					}
@@ -568,14 +570,14 @@ Item {
 					Flow {
 						id: cfxStyleGrid
 						width: parent.width
-						readonly property int columns: width >= 500 ? 4 : 3
-						spacing: 8
+						readonly property int columns: scCfxPopup.dense && width >= 680 ? 6 : width >= 500 ? 4 : 3
+						spacing: scCfxPopup.dense ? 5 : 8
 						readonly property int cell: Math.floor((width - (columns - 1) * spacing) / columns)
 						Repeater {
 							model: scColorFxTile.styleIds.length
 							Rectangle {
 								objectName: "ControlCenter_ColorFx_Style_" + scColorFxTile.styleIds[index]
-								width: index === 0 ? (cfxStyleGrid.columns === 4 ? cfxStyleGrid.cell * 2 + cfxStyleGrid.spacing : cfxStyleGrid.width) : cfxStyleGrid.cell
+								width: scCfxPopup.dense ? cfxStyleGrid.cell : index === 0 ? (cfxStyleGrid.columns === 4 ? cfxStyleGrid.cell * 2 + cfxStyleGrid.spacing : cfxStyleGrid.width) : cfxStyleGrid.cell
 								height: scCfxPopup.btnH
 								radius: 10
 								readonly property bool chosen: scColorFxTile.shownStyle === scColorFxTile.styleIds[index]
@@ -589,7 +591,7 @@ Item {
 									verticalAlignment: Text.AlignVCenter
 									elide: Text.ElideRight
 									text: root.scT(scColorFxTile.styleLabels[index])
-									font: Style.fontH3
+									font: scCfxPopup.dense ? Style.fontH4 : Style.fontH3
 									color: parent.chosen ? scColorFxTile.selTextColor : "#ffffff"
 								}
 								MouseArea {
@@ -603,6 +605,7 @@ Item {
 				}
 			}
 		}
+
     }
 
 	UberEntries {

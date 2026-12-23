@@ -94,6 +94,7 @@ FocusScope {
     property bool azSsdReady: false
     readonly property QObjProperty pCollectionBrowseBehavior: Planck.getProperty("/Client/Preferences/Profile/Application/CollectionBrowseBehavior")
     readonly property bool isBrowseOpenMode: pCollectionBrowseBehavior && pCollectionBrowseBehavior.translator ? (pCollectionBrowseBehavior.translator.index === 1 || String(pCollectionBrowseBehavior.translator.string).toLowerCase() === "open") : false
+    onIsBrowseOpenModeChanged: if (!isBrowseOpenMode) azForceFullTrackList = false
     property bool showPlaylistTree: !azForceFullTrackList && !PlanckGUI.views.browseViewController.showExtendedTrackList
     Timer { id: azSsdGuardTimer; interval: 700; running: true; onTriggered: browseView.azSsdReady = true }
     readonly property QObjProperty pPrevFocusArea: Planck.getProperty("/Qml/ControlFocus/PreviousFocusArea")
@@ -959,9 +960,29 @@ FocusScope {
         scOfflineShowToast(msg)
     }
 
+    function scOfflinePlaying(deck) {
+        const p = Planck.getProperty("/Engine/Deck%1/PlayState".arg(deck))
+        return !!(p && p.translator && p.translator.state)
+    }
+
+    function scOfflineFreeDeck(decks) {
+        for (let i = 0; i < decks.length; i++) if (!scOfflinePlaying(decks[i])) return decks[i]
+        return 0
+    }
+
+    function scOfflineMayLoad(deck, wasPlaying) {
+        const p = Planck.getProperty("/Client/Preferences/Profile/Application/LockPlayingDeck")
+        const locked = !!(p && p.translator) && p.translator.string === "On"
+        if (deck && (!scOfflinePlaying(deck) || (wasPlaying && !locked))) return true
+        const hint = "Pause playback to enable"
+        scOfflineShowToast(typeof root !== "undefined" && root && root.scT ? root.scT(hint) : hint)
+        return false
+    }
+
     function scOfflineLoadToDeck(deck, track) {
         const trackPath = (track && typeof track === "object") ? (track.path || "") : String(track || "")
-        if (!trackPath || !deck || !scOfflineActive) return
+        if (!trackPath || !scOfflineActive || !scOfflineMayLoad(deck, true)) return
+        const wasPlaying = scOfflinePlaying(deck)
         const serviceId = (track && typeof track === "object")
             ? (track.service || scOfflineSelectedService || "")
             : (scOfflineSelectedService || "")
@@ -985,7 +1006,7 @@ FocusScope {
                     if (data && data.path) loadPath = String(data.path)
                 } catch (e) {}
             }
-            scOfflineDispatchDeckLoad(deck, loadPath)
+            if (scOfflineMayLoad(deck, wasPlaying)) scOfflineDispatchDeckLoad(deck, loadPath)
         }
         try {
             x.send(JSON.stringify({ service: serviceId, id: trackId, path: trackPath }))
@@ -1664,7 +1685,7 @@ FocusScope {
                                     id: scTrackRowArea
                                     anchors.fill: parent
                                     onClicked: {
-                                        const firstDeck = scTrackRow.deckIds.length > 0 ? scTrackRow.deckIds[0] : 1
+                                        const firstDeck = browseView.scOfflineFreeDeck(scTrackRow.deckIds)
                                         browseView.scOfflineLoadToDeck(firstDeck, scTrackRow.trackItem)
                                     }
                                 }

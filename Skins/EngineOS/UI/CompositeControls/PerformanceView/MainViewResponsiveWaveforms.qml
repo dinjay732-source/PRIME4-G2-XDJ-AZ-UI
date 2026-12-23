@@ -277,7 +277,7 @@ Control {
                 control: responsiveWaveform.control.waveformController
                 showPerformanceLibrary: responsiveWaveform.control.libraryView &&
                     responsiveWaveform.control.libraryView.visible
-                decksSwapped: responsiveWaveform.scDecksSwapped
+                decksSwapped: responsiveWaveform.deckControl.decksSwapped
                 playheadPosition: responsiveWaveform.control.waveformController.playheadPosition.toFixed(4)
                 isPortrait: PlanckGUI.views.isPortrait
                 deckStyle: responsiveWaveform.deckControl.deckStyle
@@ -700,7 +700,7 @@ Control {
             sourceComponent: DeckPads {
                 id: bottomPads
                 padsModel: responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation)
-                decksSwapped: responsiveWaveform.scDecksSwapped
+                decksSwapped: responsiveWaveform.deckControl.decksSwapped
                 Connections {
                     target: responsiveWaveform.padViewController
                     function onBottomPadsIndexesChanged() { bottomPads.padsModel = responsiveWaveform.padViewController.bottomPadsIndexes(planckQuickView.screenLocation) }
@@ -724,7 +724,7 @@ Control {
         Decks {
             id: topDecks
             Layout.fillWidth: true
-            decksSwapped: responsiveWaveform.scDecksSwapped
+            decksSwapped: responsiveWaveform.deckControl.decksSwapped
             deckViewsModel: responsiveWaveform.deckControl.topDeckViews(planckQuickView.screenLocation)
             isPortrait: PlanckGUI.views.isPortrait
             Connections {
@@ -745,7 +745,7 @@ Control {
         Decks {
             id: bottomDecks
             Layout.fillWidth: true
-            decksSwapped: responsiveWaveform.scDecksSwapped
+            decksSwapped: responsiveWaveform.deckControl.decksSwapped
             deckViewsModel: responsiveWaveform.deckControl.bottomDeckViews(planckQuickView.screenLocation)
             isPortrait: PlanckGUI.views.isPortrait
             Connections {
